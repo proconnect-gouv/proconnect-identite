@@ -78,6 +78,10 @@ export const secretEnvSchema = z.object({
 
 export const paramsEnvSchema = z.object({
   ACCESS_LOG_PATH: z.string().optional(),
+  ADDITIONAL_2FA_SUGGESTION_INTERVAL_IN_MINUTES: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
   IP_RATE_LIMITER_DEFAULT_POINTS_PER_MINUTE: z.coerce
     .number()
     .int()
