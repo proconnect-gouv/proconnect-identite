@@ -2,9 +2,11 @@
   <%- include('../partials/notifications.ejs', {notifications: notifications}) %>
 
   <%- include('../mfa-settings/double-authentication-choice-layout.ejs', {
-    withInfoAlert: true,
+    showExtraSecurityStepAlert,
     isTotpAppInstalledUrl: '/users/is-totp-app-installed',
     verifyRegistrationAction: '/users/passkeys/verify-registration',
-    csrfToken: csrfToken,
+    csrfToken,
+    showTotpOption,
+    showDontKnowOption,
   }); %>
 </div>
