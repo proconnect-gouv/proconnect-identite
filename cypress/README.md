@@ -15,7 +15,7 @@ docker compose up --wait
 This will open a server on `http://localhost:3000`:
 
 ```bash
-ENABLE_DATABASE_DELETION=True npm run test:e2e:dev
+DEPLOY_ENV=e2e ENABLE_DATABASE_DELETION=True npm run test:e2e:dev
 ```
 
 You will be prompted to select the test case.
