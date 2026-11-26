@@ -76,6 +76,7 @@ jobs:
           - signup_with_certification_dirigeant
           - update_personal_information
           - use_extra_param_sp_name
+          - user_journeys_mfa
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
