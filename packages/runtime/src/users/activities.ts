@@ -8,6 +8,16 @@ import * as z from "zod";
 const ChangedUserInformationSchema = UserInformationSchema.partial();
 
 export const userActivities = {
+  "user.account_recovered": z.object({
+    inputs: z.object({}),
+    outcome: z.object({
+      previous: z.object({
+        authenticators: z.number(),
+        force_2fa: z.boolean(),
+        totp_configured: z.boolean(),
+      }),
+    }),
+  }),
   "user.force_2fa_disabled": z.object({
     inputs: z.object({
       reason: z.enum([

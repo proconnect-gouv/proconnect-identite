@@ -117,13 +117,6 @@ export const deleteUserAuthenticator = async (
   return getAuthenticatorDisplayName(authenticator);
 };
 
-export const deleteAllUserAuthenticators = async (user_id: number) => {
-  await authenticators.deleteAllByUserId(user_id);
-
-  if (!(await is2FACapable(user_id))) {
-    await disableForce2fa(user_id, "account_recovery");
-  }
-};
 export const renameUserAuthenticator = async (
   user_id: number,
   credential_id: string,

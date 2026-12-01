@@ -1,10 +1,65 @@
-import { users } from "@proconnect-gouv/proconnect.identite.database/drizzle";
+import {
+  authenticators,
+  recovery_words,
+  users,
+} from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import {
   activityContextSchemas,
   procedure,
 } from "@proconnect-gouv/proconnect.identite.runtime";
+import { UserNotFoundError } from "@proconnect-gouv/proconnect.identite/errors";
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+
+const recovered = activityContextSchemas["user.account_recovered"];
+
+export const userAccountRecovered = procedure
+  .input(recovered.shape.inputs.extend({ user_id: z.number() }))
+  .journal(recovered)
+  .mutation(async ({ input: { user_id }, tx }) => {
+    const [previous] = await tx
+      .select({
+        force_2fa: users.force_2fa,
+        totp_configured: sql<boolean>`${users.encrypted_totp_key} is not null`,
+      })
+      .from(users)
+      .where(eq(users.id, user_id))
+      .for("update");
+
+    if (!previous) throw new UserNotFoundError();
+
+    const removedAuthenticators = await tx
+      .delete(authenticators)
+      .where(eq(authenticators.user_id, user_id))
+      .returning({ credential_id: authenticators.credential_id });
+
+    await tx.delete(recovery_words).where(eq(recovery_words.user_id, user_id));
+
+    await tx
+      .update(users)
+      .set({
+        encrypted_totp_key: null,
+        force_2fa: false,
+        totp_display_name: null,
+        totp_key_verified_at: null,
+        updated_at: sql`now()`,
+      })
+      .where(eq(users.id, user_id));
+
+    return {
+      journal: {
+        inputs: {},
+        outcome: {
+          previous: {
+            authenticators: removedAuthenticators.length,
+            ...previous,
+          },
+        },
+        targets: { user_id },
+      },
+      kind: "account_recovered",
+    } as const;
+  });
 
 const disabled = activityContextSchemas["user.force_2fa_disabled"];
 

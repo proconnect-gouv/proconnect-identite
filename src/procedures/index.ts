@@ -12,7 +12,11 @@ import {
 } from "./moderation";
 import { officialContactCodeSent } from "./official-contact";
 import { userInfoChanged, userPasswordChanged } from "./profile";
-import { userForce2faDisabled, userForce2faEnabled } from "./second-factor";
+import {
+  userAccountRecovered,
+  userForce2faDisabled,
+  userForce2faEnabled,
+} from "./second-factor";
 
 export const identiteProcedures = {
   certification_dirigeant: {
@@ -29,6 +33,7 @@ export const identiteProcedures = {
   },
   official_contact: { code_sent: officialContactCodeSent },
   user: {
+    account_recovered: userAccountRecovered,
     force_2fa_disabled: userForce2faDisabled,
     force_2fa_enabled: userForce2faEnabled,
     info_changed: userInfoChanged,

@@ -88,10 +88,7 @@ export const confirmTotpRegistration = async (
   });
 };
 
-export const deleteTotpConfiguration = async (
-  user_id: number,
-  reason: "account_recovery" | "totp_removed",
-) => {
+export const deleteTotpConfiguration = async (user_id: number) => {
   let user = await users.getById(user_id);
 
   user = await users.update(user_id, {
@@ -101,7 +98,7 @@ export const deleteTotpConfiguration = async (
   });
 
   if (!(await is2FACapable(user_id))) {
-    user = await disableForce2fa(user_id, reason);
+    user = await disableForce2fa(user_id, "totp_removed");
   }
 
   return user;
