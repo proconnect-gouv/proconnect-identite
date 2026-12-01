@@ -127,7 +127,7 @@ export const postDeleteTotpConfigurationController = async (
 ) => {
   const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-  const updatedUser = await deleteTotpConfiguration(user_id, "totp_removed");
+  const updatedUser = await deleteTotpConfiguration(user_id);
 
   updateUserInAuthenticatedSession(req, updatedUser);
 
