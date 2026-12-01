@@ -16,6 +16,8 @@ import {
   userAccountRecovered,
   userForce2faDisabled,
   userForce2faEnabled,
+  userTotpAdded,
+  userTotpRemoved,
 } from "./second-factor";
 
 export const identiteProcedures = {
@@ -38,5 +40,7 @@ export const identiteProcedures = {
     force_2fa_enabled: userForce2faEnabled,
     info_changed: userInfoChanged,
     password_changed: userPasswordChanged,
+    totp_added: userTotpAdded,
+    totp_removed: userTotpRemoved,
   },
 };
