@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026.12.0](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.11.5...2026.12.0) (2026-12-01)
+
+### Dépendances
+
+- :arrow_up: Bump @hono/node-server from 2.1.6 to 2.1.11 ([#2574](https://github.com/proconnect-gouv/proconnect-identite/issues/2574)) ([9e09e8b](https://github.com/proconnect-gouv/proconnect-identite/commit/9e09e8b3385ab26669ca24b9057054be6c1f9a41))
+
+### Documentation
+
+- 📝 Document the app release in the README ([3505f95](https://github.com/proconnect-gouv/proconnect-identite/commit/3505f95ccf420b6f731e17639383181668fe7339))
+
+### Divers
+
+- 💬 announce a one-week average delay for moderation requests ([#2576](https://github.com/proconnect-gouv/proconnect-identite/issues/2576)) ([e476de1](https://github.com/proconnect-gouv/proconnect-identite/commit/e476de1de3fa979f97044529793a0e6314ff2318))
+
 ## [2026.11.5](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.11.4...2026.11.5) (2026-11-27)
 
 ### Changements
