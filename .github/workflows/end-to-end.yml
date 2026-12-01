@@ -27,6 +27,7 @@ jobs:
           - broken_standard_client
           - check_email_deliverability
           - connect_franceconnect_account
+          - consent_skip_across_clients
           - delete_account
           - delete_totp
           - generate_recovery_words
@@ -53,7 +54,9 @@ jobs:
           - recovery_words_incentive
           - recovery_words_incentive_disabled
           - redirect_after_session_expiration
+          - rename_mfa
           - reset_password
+          - session_survives_grant_expiry
           - set_info_after_account_provisioning
           - signin_from_proconnect_federation_client
           - signin_from_standard_client
@@ -95,7 +98,7 @@ jobs:
       - run: npm run build:workspaces
       - run: npm run migrate up
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.9
+        uses: cypress-io/github-action@v7.4.10
         with:
           wait-on: http://localhost:3000/users/start-sign-in
           build: npm run build:assets

@@ -6,7 +6,7 @@ import {
   deleteAuthenticatorFactory,
   findAuthenticatorFactory,
   findAuthenticatorsByUserIdFactory,
-  updateAuthenticatorFactory,
+  renameAuthenticatorFactory,
 } from "#src/repositories/authenticator";
 import { findEmailDomainsByOrganizationIdFactory } from "#src/repositories/email-domain";
 import { findFranceconnectUserinfoFactory } from "#src/repositories/franceconnect_userinfo";
@@ -69,7 +69,7 @@ export function createContext({
         deleteAllByUserId: deleteAllAuthenticatorsByUserIdFactory({ pg }),
         find: findAuthenticatorFactory({ pg }),
         findByUserId: findAuthenticatorsByUserIdFactory({ pg }),
-        update: updateAuthenticatorFactory({ pg }),
+        rename: renameAuthenticatorFactory({ pg }),
       },
       email_domains: {
         findEmailDomainsByOrganizationId:

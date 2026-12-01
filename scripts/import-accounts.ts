@@ -138,13 +138,18 @@ const maxInseeCallRateInMs = rateInMsFromArgs !== 0 ? rateInMsFromArgs : 125;
         // 1. add user if it does not exist
         let user = await users.findByEmail(email);
         if (isEmpty(user)) {
-          user = await users.create({ email });
-          await users.update(user.id, {
-            given_name: first_name,
-            family_name: last_name,
-            needs_inclusionconnect_welcome_page: true,
-            needs_inclusionconnect_onboarding_help: true,
-          });
+          [user] = await db
+            .insert(schema.users)
+            .values({
+              created_at: sql`now()`,
+              email,
+              family_name: last_name,
+              given_name: first_name,
+              needs_inclusionconnect_onboarding_help: true,
+              needs_inclusionconnect_welcome_page: true,
+              updated_at: sql`now()`,
+            })
+            .returning();
         }
 
         const sirets: string[] = rawSirets
