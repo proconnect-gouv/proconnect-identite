@@ -5,6 +5,7 @@ import {
   compareCriteria,
   MatchCriteria,
 } from "@proconnect-gouv/proconnect.identite/managers/certification";
+import type { IdentityVector } from "@proconnect-gouv/proconnect.identite/types";
 import * as z from "zod";
 
 //
@@ -13,6 +14,11 @@ const ComparedValue = z.object({
   compared: z.string().nullable(),
   raw: z.string().nullable(),
 });
+
+const CloseMatchDiff = z.partialRecord(
+  MatchCriteria,
+  z.object({ franceconnect: ComparedValue, source: ComparedValue }),
+);
 
 export const certificationDirigeantActivities = {
   "certification_dirigeant.certified": z.object({
@@ -24,10 +30,7 @@ export const certificationDirigeantActivities = {
   "certification_dirigeant.close_matched": z.object({
     inputs: z.object({}),
     outcome: z.object({
-      diff: z.partialRecord(
-        MatchCriteria,
-        z.object({ franceconnect: ComparedValue, source: ComparedValue }),
-      ),
+      diff: CloseMatchDiff,
       source: CertificationDirigeantDataSource,
     }),
   }),
@@ -46,14 +49,10 @@ export const certificationDirigeantActivities = {
 
 //
 
-type CloseMatchDiff = z.infer<
-  (typeof certificationDirigeantActivities)["certification_dirigeant.close_matched"]
->["outcome"]["diff"];
-
 export function closeMatchDiff(
-  identity: Parameters<typeof compareCriteria>[0],
-  dirigeant: Parameters<typeof compareCriteria>[1],
-): CloseMatchDiff {
+  identity: IdentityVector,
+  dirigeant: IdentityVector,
+): z.output<typeof CloseMatchDiff> {
   return Object.fromEntries(
     compareCriteria(identity, dirigeant)
       .filter(({ matched }) => !matched)

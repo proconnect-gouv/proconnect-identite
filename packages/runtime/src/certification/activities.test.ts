@@ -1,12 +1,13 @@
 //
 
+import type { IdentityVector } from "@proconnect-gouv/proconnect.identite/types";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { closeMatchDiff } from "./activities.js";
 
 //
 
-const ulysse: Parameters<typeof closeMatchDiff>[0] = {
+const ulysse: IdentityVector = {
   birthcountry: "99100",
   birthdate: new Date("1992-09-07"),
   birthplace: "13055",
