@@ -7,14 +7,22 @@ import * as z from "zod";
 
 //
 
+const joined = z.object({
+  inputs: z.object({ is_external: z.boolean(), verification_type: z.string() }),
+  outcome: z.object({}),
+});
+
 export const memberJoined = procedure
-  .inputs(z.object({ is_external: z.boolean(), verification_type: z.string() }))
-  .private(z.object({ organization_id: z.number(), user_id: z.number() }))
-  .outcome(z.object({}))
+  .input(
+    joined.shape.inputs.extend({
+      organization_id: z.number(),
+      user_id: z.number(),
+    }),
+  )
+  .journal(joined)
   .mutation(
     async ({
-      inputs: { is_external, verification_type },
-      private: { organization_id, user_id },
+      input: { is_external, organization_id, user_id, verification_type },
       tx,
     }) => {
       const [membership] = await tx
@@ -48,7 +56,11 @@ export const memberJoined = procedure
       }
 
       return {
-        journal: { outcome: {}, targets: { organization_id, user_id } },
+        journal: {
+          inputs: { is_external, verification_type },
+          outcome: {},
+          targets: { organization_id, user_id },
+        },
         kind: "member_joined",
         membership,
       } as const;

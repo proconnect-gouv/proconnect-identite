@@ -45,11 +45,18 @@ async function given() {
   };
 }
 
+const renamed = z.object({
+  inputs: z.object({ job: z.string() }),
+  outcome: z.object({ previous: z.string().nullable() }),
+});
+
 const jobRenamed = procedure
-  .inputs(z.object({ job: z.string() }))
-  .private(z.object({ secret: z.string(), user_id: z.number() }))
-  .outcome(z.object({ previous: z.string().nullable() }))
-  .mutation(async ({ inputs: { job }, private: { secret, user_id }, tx }) => {
+  .input(
+    renamed.shape.inputs.extend({ secret: z.string(), user_id: z.number() }),
+  )
+  .journal(renamed)
+  .mutation(async ({ input, tx }) => {
+    const { job, secret, user_id } = input;
     if (job === "unchanged") return { kind: "job_unchanged" } as const;
     const [previous] = await tx
       .select({ encrypted_password: schema.users.encrypted_password })
@@ -62,6 +69,8 @@ const jobRenamed = procedure
     if (job === "explode") throw new Error("boom");
     return {
       journal: {
+        // the whole call leaks the secret unless the journal schema strips it
+        inputs: input,
         // the whole row leaks the old hash unless the context schema strips it
         outcome: { previous: null, ...previous },
         targets: { user_id },
@@ -71,7 +80,7 @@ const jobRenamed = procedure
   });
 
 describe("procedure", () => {
-  it("✅ journals the inputs and the parsed outcome, never the private part", async () => {
+  it("✅ journals what the journal schema declares, never the rest of the call", async () => {
     const { journal, runtime } = await given();
 
     const outcome = await runtime.test.job_renamed.mutate({
@@ -136,8 +145,8 @@ describe("procedure", () => {
   it("✅ composes with a shared procedure in the same transaction", async () => {
     const { db, journal, users } = await given();
     const quitAndExplode = procedure
-      .inputs(z.object({}))
-      .outcome(z.object({}))
+      .input(z.object({}))
+      .journal(z.object({ inputs: z.object({}), outcome: z.object({}) }))
       .mutation(async ({ actor, tx }) => {
         await createIdentiteRuntime({ app: "proconnect-identite", db: tx })
           .as(actor)

@@ -6,22 +6,21 @@ import {
 import { sql } from "drizzle-orm";
 import { z } from "zod";
 
-const sent = activityContextSchemas["official_contact.code_sent"].shape;
+const sent = activityContextSchemas["official_contact.code_sent"];
 
 export const officialContactCodeSent = procedure
-  .inputs(sent.inputs)
-  .private(
-    z.object({
+  .input(
+    sent.shape.inputs.extend({
       contact_email: z.string(),
       organization_id: z.number(),
       token: z.string(),
       user_id: z.number(),
     }),
   )
-  .outcome(sent.outcome)
+  .journal(sent)
   .mutation(
     async ({
-      private: { contact_email, organization_id, token, user_id },
+      input: { contact_email, organization_id, token, user_id },
       tx,
     }) => {
       await tx
@@ -37,6 +36,7 @@ export const officialContactCodeSent = procedure
 
       return {
         journal: {
+          inputs: {},
           outcome: { contact_email },
           targets: { organization_id, user_id },
         },

@@ -10,19 +10,17 @@ import { FranceConnectUserInfoResponseSchema } from "@proconnect-gouv/proconnect
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-const { inputs, outcome } =
-  activityContextSchemas["franceconnect.connected"].shape;
+const connected = activityContextSchemas["franceconnect.connected"];
 
 export const franceconnectConnected = procedure
-  .inputs(inputs)
-  .private(
-    z.object({
+  .input(
+    connected.shape.inputs.extend({
       user_id: z.number(),
       user_info: FranceConnectUserInfoResponseSchema,
     }),
   )
-  .outcome(outcome)
-  .mutation(async ({ private: { user_id, user_info }, tx }) => {
+  .journal(connected)
+  .mutation(async ({ input: { user_id, user_info }, tx }) => {
     const user = await tx.query.users.findFirst({
       columns: { id: true },
       where: (table, { eq }) => eq(table.id, user_id),
@@ -65,7 +63,7 @@ export const franceconnectConnected = procedure
 
     return {
       connected_at,
-      journal: { outcome: { connected_at }, targets: { user_id } },
+      journal: { inputs: {}, outcome: { connected_at }, targets: { user_id } },
       kind: "franceconnect_connected",
       user: { family_name, given_name },
     } as const;

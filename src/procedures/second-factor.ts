@@ -6,13 +6,12 @@ import {
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-const disabled = activityContextSchemas["user.force_2fa_disabled"].shape;
+const disabled = activityContextSchemas["user.force_2fa_disabled"];
 
 export const userForce2faDisabled = procedure
-  .inputs(disabled.inputs)
-  .private(z.object({ user_id: z.number() }))
-  .outcome(disabled.outcome)
-  .mutation(async ({ private: { user_id }, tx }) => {
+  .input(disabled.shape.inputs.extend({ user_id: z.number() }))
+  .journal(disabled)
+  .mutation(async ({ input: { reason, user_id }, tx }) => {
     const [user] = await tx
       .update(users)
       .set({ force_2fa: false, updated_at: sql`now()` })
@@ -22,19 +21,18 @@ export const userForce2faDisabled = procedure
     if (!user) return { kind: "force_2fa_unchanged" } as const;
 
     return {
-      journal: { outcome: {}, targets: { user_id } },
+      journal: { inputs: { reason }, outcome: {}, targets: { user_id } },
       kind: "force_2fa_disabled",
       user,
     } as const;
   });
 
-const enabled = activityContextSchemas["user.force_2fa_enabled"].shape;
+const enabled = activityContextSchemas["user.force_2fa_enabled"];
 
 export const userForce2faEnabled = procedure
-  .inputs(enabled.inputs)
-  .private(z.object({ user_id: z.number() }))
-  .outcome(enabled.outcome)
-  .mutation(async ({ private: { user_id }, tx }) => {
+  .input(enabled.shape.inputs.extend({ user_id: z.number() }))
+  .journal(enabled)
+  .mutation(async ({ input: { user_id }, tx }) => {
     const [user] = await tx
       .update(users)
       .set({ force_2fa: true, updated_at: sql`now()` })
@@ -44,7 +42,7 @@ export const userForce2faEnabled = procedure
     if (!user) return { kind: "force_2fa_unchanged" } as const;
 
     return {
-      journal: { outcome: {}, targets: { user_id } },
+      journal: { inputs: {}, outcome: {}, targets: { user_id } },
       kind: "force_2fa_enabled",
       user,
     } as const;
