@@ -10,6 +10,7 @@ import {
   moderationOpened,
   moderationReopened,
 } from "./moderation";
+import { officialContactCodeSent } from "./official-contact";
 import { userInfoChanged, userPasswordChanged } from "./profile";
 import { userForce2faDisabled, userForce2faEnabled } from "./second-factor";
 
@@ -26,6 +27,7 @@ export const identiteProcedures = {
     opened: moderationOpened,
     reopened: moderationReopened,
   },
+  official_contact: { code_sent: officialContactCodeSent },
   user: {
     force_2fa_disabled: userForce2faDisabled,
     force_2fa_enabled: userForce2faEnabled,
