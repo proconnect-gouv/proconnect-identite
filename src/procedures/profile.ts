@@ -8,11 +8,16 @@ import { UserInformationSchema } from "@proconnect-gouv/proconnect.identite/type
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
+const infoChanged = activityContextSchemas["user.info_changed"];
+
 export const userInfoChanged = procedure
-  .inputs(activityContextSchemas["user.info_changed"].shape.inputs)
-  .private(UserInformationSchema.partial().extend({ user_id: z.number() }))
-  .outcome(activityContextSchemas["user.info_changed"].shape.outcome)
-  .mutation(async ({ private: { user_id, ...information }, tx }) => {
+  .input(
+    infoChanged.shape.inputs
+      .extend(UserInformationSchema.partial().shape)
+      .extend({ user_id: z.number() }),
+  )
+  .journal(infoChanged)
+  .mutation(async ({ input: { user_id, ...information }, tx }) => {
     const [previous] = await tx
       .select({
         family_name: users.family_name,
@@ -47,6 +52,7 @@ export const userInfoChanged = procedure
     const changedFields = UserInformationSchema.partial();
     return {
       journal: {
+        inputs: {},
         outcome: {
           next: changedFields.parse(
             Object.fromEntries(changed.map((key) => [key, next[key]])),
@@ -63,43 +69,46 @@ export const userInfoChanged = procedure
     } as const;
   });
 
+const passwordChanged = activityContextSchemas["user.password_changed"];
+
 export const userPasswordChanged = procedure
-  .inputs(activityContextSchemas["user.password_changed"].shape.inputs)
-  .private(z.object({ encrypted_password: z.string(), user_id: z.number() }))
-  .outcome(activityContextSchemas["user.password_changed"].shape.outcome)
-  .mutation(
-    async ({
-      inputs: { source },
-      private: { encrypted_password, user_id },
-      tx,
-    }) => {
-      const [previous] = await tx
-        .select({ email_verified: users.email_verified })
-        .from(users)
-        .where(eq(users.id, user_id))
-        .for("update");
+  .input(
+    passwordChanged.shape.inputs.extend({
+      encrypted_password: z.string(),
+      user_id: z.number(),
+    }),
+  )
+  .journal(passwordChanged)
+  .mutation(async ({ input: { encrypted_password, source, user_id }, tx }) => {
+    const [previous] = await tx
+      .select({ email_verified: users.email_verified })
+      .from(users)
+      .where(eq(users.id, user_id))
+      .for("update");
 
-      if (!previous) {
-        throw new UserNotFoundError(`user ${user_id} not found`);
-      }
+    if (!previous) {
+      throw new UserNotFoundError(`user ${user_id} not found`);
+    }
 
-      await tx
-        .update(users)
-        .set({
-          email_verified: source === "reset_password",
-          email_verified_at: source === "reset_password" ? sql`now()` : null,
-          encrypted_password,
-          reset_password_sent_at:
-            source === "reset_password" ? null : undefined,
-          reset_password_token: source === "reset_password" ? null : undefined,
-          updated_at: sql`now()`,
-        })
-        .where(eq(users.id, user_id));
+    await tx
+      .update(users)
+      .set({
+        email_verified: source === "reset_password",
+        email_verified_at: source === "reset_password" ? sql`now()` : null,
+        encrypted_password,
+        reset_password_sent_at: source === "reset_password" ? null : undefined,
+        reset_password_token: source === "reset_password" ? null : undefined,
+        updated_at: sql`now()`,
+      })
+      .where(eq(users.id, user_id));
 
-      return {
-        journal: { outcome: { previous }, targets: { user_id } },
-        kind: "password_changed",
-        previous,
-      } as const;
-    },
-  );
+    return {
+      journal: {
+        inputs: { source },
+        outcome: { previous },
+        targets: { user_id },
+      },
+      kind: "password_changed",
+      previous,
+    } as const;
+  });

@@ -7,23 +7,26 @@ import * as z from "zod";
 
 //
 
+const deleted = z.object({
+  inputs: z.object({ user_id: z.number() }),
+  outcome: z.object({
+    email: z.string(),
+    family_name: z.string().nullable(),
+    given_name: z.string().nullable(),
+    memberships: z.array(
+      z.object({
+        is_external: z.boolean(),
+        organization_id: z.number(),
+        verification_type: z.string(),
+      }),
+    ),
+  }),
+});
+
 export const userDeleted = procedure
-  .inputs(z.object({ user_id: z.number() }))
-  .outcome(
-    z.object({
-      email: z.string(),
-      family_name: z.string().nullable(),
-      given_name: z.string().nullable(),
-      memberships: z.array(
-        z.object({
-          is_external: z.boolean(),
-          organization_id: z.number(),
-          verification_type: z.string(),
-        }),
-      ),
-    }),
-  )
-  .mutation(async ({ inputs: { user_id }, tx }) => {
+  .input(deleted.shape.inputs)
+  .journal(deleted)
+  .mutation(async ({ input: { user_id }, tx }) => {
     const memberships = await tx.query.users_organizations.findMany({
       columns: {
         is_external: true,
@@ -49,7 +52,7 @@ export const userDeleted = procedure
 
     const previous = { ...user, memberships };
     return {
-      journal: { outcome: previous, targets: { user_id } },
+      journal: { inputs: { user_id }, outcome: previous, targets: { user_id } },
       kind: "user_deleted",
       previous,
     } as const;

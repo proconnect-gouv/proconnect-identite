@@ -8,27 +8,37 @@ import * as z from "zod";
 
 //
 
+const updated = z.object({
+  inputs: z.object({
+    is_external: z.boolean().optional(),
+    renew_verification: z.boolean().optional(),
+    verification_type: z.string().optional(),
+  }),
+  outcome: z.object({
+    previous: z.object({
+      is_external: z.boolean(),
+      verification_type: z.string(),
+    }),
+  }),
+});
+
 export const memberUpdated = procedure
-  .inputs(
-    z.object({
-      is_external: z.boolean().optional(),
-      renew_verification: z.boolean().optional(),
-      verification_type: z.string().optional(),
+  .input(
+    updated.shape.inputs.extend({
+      organization_id: z.number(),
+      user_id: z.number(),
     }),
   )
-  .private(z.object({ organization_id: z.number(), user_id: z.number() }))
-  .outcome(
-    z.object({
-      previous: z.object({
-        is_external: z.boolean(),
-        verification_type: z.string(),
-      }),
-    }),
-  )
+  .journal(updated)
   .mutation(
     async ({
-      inputs: { is_external, renew_verification, verification_type },
-      private: { organization_id, user_id },
+      input: {
+        is_external,
+        organization_id,
+        renew_verification,
+        user_id,
+        verification_type,
+      },
       tx,
     }) => {
       const link = and(
@@ -88,6 +98,7 @@ export const memberUpdated = procedure
 
       return {
         journal: {
+          inputs: { is_external, renew_verification, verification_type },
           outcome: { previous },
           targets: { organization_id, user_id },
         },

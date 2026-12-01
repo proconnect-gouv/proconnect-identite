@@ -7,13 +7,12 @@ import { ModerationStatusSchema } from "@proconnect-gouv/proconnect.identite/typ
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 
-const cancelled = activityContextSchemas["moderation.cancelled"].shape;
+const cancelled = activityContextSchemas["moderation.cancelled"];
 
 export const moderationCancelled = procedure
-  .inputs(cancelled.inputs)
-  .private(z.object({ moderation_id: z.number() }))
-  .outcome(cancelled.outcome)
-  .mutation(async ({ private: { moderation_id }, tx }) => {
+  .input(cancelled.shape.inputs.extend({ moderation_id: z.number() }))
+  .journal(cancelled)
+  .mutation(async ({ input: { moderation_id }, tx }) => {
     const [moderation] = await tx
       .delete(moderations)
       .where(eq(moderations.id, moderation_id))
@@ -31,6 +30,7 @@ export const moderationCancelled = procedure
     const { organization_id, status, type, user_id } = moderation;
     return {
       journal: {
+        inputs: {},
         outcome: { previous: { status, type } },
         targets: { moderation_id, organization_id, user_id },
       },
@@ -38,22 +38,20 @@ export const moderationCancelled = procedure
     } as const;
   });
 
-const { inputs, outcome } = activityContextSchemas["moderation.opened"].shape;
+const opened = activityContextSchemas["moderation.opened"];
 
 export const moderationOpened = procedure
-  .inputs(inputs)
-  .private(
-    z.object({
+  .input(
+    opened.shape.inputs.extend({
       organization_id: z.number(),
       ticket_id: z.string().nullable(),
       user_id: z.number(),
     }),
   )
-  .outcome(outcome)
+  .journal(opened)
   .mutation(
     async ({
-      inputs: { sp_name, type },
-      private: { organization_id, ticket_id, user_id },
+      input: { organization_id, sp_name, ticket_id, type, user_id },
       tx,
     }) => {
       const [moderation] = await tx
@@ -70,6 +68,7 @@ export const moderationOpened = procedure
 
       return {
         journal: {
+          inputs: { sp_name, type },
           outcome: {},
           targets: { moderation_id: moderation.id, organization_id, user_id },
         },
@@ -79,23 +78,21 @@ export const moderationOpened = procedure
     },
   );
 
-const reopened = activityContextSchemas["moderation.reopened"].shape;
+const reopened = activityContextSchemas["moderation.reopened"];
 
 export const moderationReopened = procedure
-  .inputs(reopened.inputs)
-  .private(
-    z.object({
+  .input(
+    reopened.shape.inputs.extend({
       cause_activity_id: z.number(),
       moderation_id: z.number(),
       user_email: z.string(),
       user_id: z.number(),
     }),
   )
-  .outcome(reopened.outcome)
+  .journal(reopened)
   .mutation(
     async ({
-      inputs: { cause },
-      private: { cause_activity_id, moderation_id, user_email, user_id },
+      input: { cause, cause_activity_id, moderation_id, user_email, user_id },
       tx,
     }) => {
       const [moderation] = await tx
@@ -129,6 +126,7 @@ export const moderationReopened = procedure
       return {
         journal: {
           cause_activity_id,
+          inputs: { cause },
           outcome: { previous: { status: moderation.status } },
           targets: {
             moderation_id,

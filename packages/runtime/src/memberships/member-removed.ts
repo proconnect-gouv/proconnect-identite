@@ -7,21 +7,23 @@ import * as z from "zod";
 
 //
 
+const removed = z.object({
+  inputs: z.object({}),
+  outcome: z.object({
+    is_external: z.boolean(),
+    verification_type: z.string(),
+  }),
+});
+
 export const memberRemoved = procedure
-  .inputs(z.object({}))
-  .private(
-    z.object({
+  .input(
+    removed.shape.inputs.extend({
       organization_id: z.number(),
       user_id: z.number(),
     }),
   )
-  .outcome(
-    z.object({
-      is_external: z.boolean(),
-      verification_type: z.string(),
-    }),
-  )
-  .mutation(async ({ private: { organization_id, user_id }, tx }) => {
+  .journal(removed)
+  .mutation(async ({ input: { organization_id, user_id }, tx }) => {
     const [previous] = await tx
       .delete(users_organizations)
       .where(
@@ -44,7 +46,11 @@ export const memberRemoved = procedure
     }
 
     return {
-      journal: { outcome: previous, targets: { organization_id, user_id } },
+      journal: {
+        inputs: {},
+        outcome: previous,
+        targets: { organization_id, user_id },
+      },
       kind: "member_removed",
       previous,
     } as const;

@@ -16,18 +16,27 @@ type ActivityContext = ContextMap[string];
 
 type SchemaMap = Record<string, z.ZodType<ActivityContext>>;
 
-type Journal<Outcome> = {
+// The row the mutation writes, whole: `inputs` and `outcome` are parsed by the
+// action's context schema, `targets` fill the row's columns. Every `inputs`
+// key is named, optional ones included (`undefined` when absent), so a port
+// cannot drop a field the schema journals.
+type Journal<Context extends ActivityContext> = {
   cause_activity_id?: number;
-  outcome: Outcome;
+  inputs: {
+    [Key in keyof Required<Context["inputs"]>]: Context["inputs"][Key];
+  };
+  outcome: Context["outcome"];
   targets: ActivityTargets;
 };
 
-type Result<Outcome> = { kind: string; journal?: Journal<Outcome> };
+type Result<Context extends ActivityContext> = {
+  kind: string;
+  journal?: Journal<Context>;
+};
 
-type Mutation<Inputs, Private, Returned> = (args: {
+type Mutation<Input, Returned> = (args: {
   actor: Actor;
-  inputs: Inputs;
-  private: Private;
+  input: Input;
   tx: IdentiteTransaction;
 }) => Promise<Returned>;
 
@@ -35,8 +44,7 @@ type Mutation<Inputs, Private, Returned> = (args: {
 // it publishes and a runner that parses the call, then mutates inside `tx`.
 type Leaf = {
   context: z.ZodType<ActivityContext>;
-  inputs: z.ZodType;
-  outcome: z.ZodType;
+  input: z.ZodType;
   prepare: (
     raw: unknown,
     actor: Actor,
@@ -51,33 +59,24 @@ type Leaf = {
 };
 
 export type Procedure<
-  Inputs,
-  Private,
-  Outcome,
-  Returned extends Result<Outcome>,
-> = Omit<Leaf, "inputs" | "outcome"> & {
-  inputs: z.ZodType<Inputs>;
-  mutation: Mutation<Inputs, Private, Returned>;
-  outcome: z.ZodType<Outcome>;
+  Input,
+  Context extends ActivityContext,
+  Returned extends Result<Context>,
+> = Omit<Leaf, "context" | "input"> & {
+  context: z.ZodType<Context>;
+  input: z.ZodType<Input>;
+  mutation: Mutation<Input, Returned>;
 };
 
 export type Procedures = { [key: string]: Procedures | Leaf };
 
 export type Client<R> = {
   [Key in keyof R]: R[Key] extends {
-    mutation: Mutation<infer Inputs, infer Private, infer Returned>;
+    mutation: Mutation<infer Input, infer Returned>;
   }
-    ? {
-        mutate: (
-          inputs: CallArgument<Inputs> & CallArgument<Private>,
-        ) => Promise<MutateResult<Returned>>;
-      }
+    ? { mutate: (input: Input) => Promise<MutateResult<Returned>> }
     : Client<R[Key]>;
 };
-
-type CallArgument<Schema> = [Schema] extends [Record<string, never>]
-  ? unknown
-  : Schema;
 
 type MutateResult<Returned> = Returned extends { journal: unknown }
   ? Omit<Returned, "journal"> & { activity_id: number }
@@ -104,8 +103,8 @@ export type Disjoint<A, B> = [Extract<keyof A, keyof B>] extends [never]
   ? unknown
   : { duplicate_action: Extract<keyof A, keyof B> };
 
-// A local procedure writing a published action builds its `inputs` and
-// `outcome` from that action's schema; other types fail to compile.
+// A local procedure writing a published action journals with a schema of the
+// same type as that action's; other types fail to compile.
 export type FromPublished<R, Published extends SchemaMap> = [
   Drifted<R, Published>,
 ] extends [never]
@@ -114,14 +113,11 @@ export type FromPublished<R, Published extends SchemaMap> = [
 
 type Drifted<R, Published extends SchemaMap, Prefix extends string = ""> = {
   [Key in keyof R & string]: R[Key] extends {
-    inputs: z.ZodType<infer Inputs>;
-    outcome: z.ZodType<infer Outcome>;
+    context: z.ZodType<infer Context>;
+    prepare: unknown;
   }
     ? `${Prefix}${Key}` extends keyof Published
-      ? Same<
-          { inputs: Inputs; outcome: Outcome },
-          z.output<Published[`${Prefix}${Key}`]>
-        > extends true
+      ? Same<Context, z.output<Published[`${Prefix}${Key}`]>> extends true
         ? never
         : `${Prefix}${Key}`
       : never
@@ -130,73 +126,47 @@ type Drifted<R, Published extends SchemaMap, Prefix extends string = ""> = {
 
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
 
-// One flat call, split by schema: `inputs` is journaled as `context.inputs`,
-// `private` (secrets, target ids) reaches the mutation and is never stored.
-const noPrivate: z.ZodType<unknown> = z.object({});
-
+// `input` validates the whole call; nothing in it is journaled by itself.
+// The mutation writes the row's `inputs` and `outcome` in `journal`, parsed by
+// the `journal` schema, so a field reaches the row only where it is named
+// there and the schema has a key for it. That holds because published schemas
+// are plain `z.object`s, which strip unknown keys: a loose or catch-all one
+// would store whatever the mutation names.
 export const procedure = {
-  inputs: <Inputs>(inputs: z.ZodType<Inputs>) => ({
-    outcome: <Outcome>(outcome: z.ZodType<Outcome>) =>
-      withOutcome(inputs, noPrivate, outcome),
-    private: <Private>(secret: z.ZodType<Private>) => {
-      const shared = sharedKeys(inputs, secret);
-      if (shared.length > 0) {
-        throw new Error(`keys both journaled and private: ${shared}`);
-      }
-      return {
-        outcome: <Outcome>(outcome: z.ZodType<Outcome>) =>
-          withOutcome(inputs, secret, outcome),
-      };
-    },
+  input: <Input>(input: z.ZodType<Input>) => ({
+    journal: <Context extends ActivityContext>(
+      context: z.ZodType<Context>,
+    ) => ({
+      mutation: <Returned extends Result<Context>>(
+        mutation: Mutation<Input, Returned>,
+      ): Procedure<Input, Context, Returned> => ({
+        context,
+        input,
+        mutation,
+        prepare: (raw, actor) => {
+          const parsed = input.parse(raw);
+          return async (tx) => {
+            const { journal, ...returned } = await mutation({
+              actor,
+              input: parsed,
+              tx,
+            });
+            if (!journal) return { returned };
+            const { cause_activity_id, inputs, outcome, targets } = journal;
+            return {
+              journal: {
+                cause_activity_id,
+                context: context.parse({ inputs, outcome }),
+                targets,
+              },
+              returned,
+            };
+          };
+        },
+      }),
+    }),
   }),
 };
-
-function sharedKeys(a: z.ZodType, b: z.ZodType) {
-  if (!(a instanceof z.ZodObject) || !(b instanceof z.ZodObject)) return [];
-  return Object.keys(a.shape).filter((key) => key in b.shape);
-}
-
-function withOutcome<Inputs, Private, Outcome>(
-  inputs: z.ZodType<Inputs>,
-  secret: z.ZodType<Private>,
-  outcome: z.ZodType<Outcome>,
-) {
-  const context = z.object({ inputs, outcome });
-  return {
-    mutation: <Returned extends Result<Outcome>>(
-      mutation: Mutation<Inputs, Private, Returned>,
-    ): Procedure<Inputs, Private, Outcome, Returned> => ({
-      context,
-      inputs,
-      mutation,
-      outcome,
-      prepare: (raw, actor) => {
-        const parsed = inputs.parse(raw);
-        const hidden = secret.parse(raw);
-        return async (tx) => {
-          const { journal, ...returned } = await mutation({
-            actor,
-            inputs: parsed,
-            private: hidden,
-            tx,
-          });
-          if (!journal) return { returned };
-          return {
-            journal: {
-              cause_activity_id: journal.cause_activity_id,
-              context: context.parse({
-                inputs: parsed,
-                outcome: journal.outcome,
-              }),
-              targets: journal.targets,
-            },
-            returned,
-          };
-        };
-      },
-    }),
-  };
-}
 
 export function contextSchemasOf<P extends Procedures>(
   procedures: P,
