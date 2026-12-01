@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.crisp
 
+## 1.1.0
+
+### Minor Changes
+
+- [#2552](https://github.com/proconnect-gouv/proconnect-identite/pull/2552) [`b057d1e`](https://github.com/proconnect-gouv/proconnect-identite/commit/b057d1e0a9d4e93f52c137b6240b72763e105f0e) Thanks [@douglasduteil](https://github.com/douglasduteil)! - Le corps de `send_message` accepte maintenant `type: "note"` comme `type: "text"`, avec un contenu textuel. Les notes privées n'ont plus besoin d'un cast côté appelant.
+
 ## 1.0.2
 
 ### Patch Changes

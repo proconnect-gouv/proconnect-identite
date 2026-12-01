@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.email
 
+## 1.5.0
+
+### Minor Changes
+
+- [#2556](https://github.com/proconnect-gouv/proconnect-identite/pull/2556) [`eccfd87`](https://github.com/proconnect-gouv/proconnect-identite/commit/eccfd878a510446a924ba34e9f4f1d5b9dfe1042) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - ✨ Ajout d'un template d'email pour signaler une connexion depuis un nouvel appareil
+
 ## 1.4.0
 
 ### Minor Changes
