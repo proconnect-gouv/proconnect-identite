@@ -62,4 +62,19 @@ export const userActivities = {
       previous: z.object({ email_verified: z.boolean() }),
     }),
   }),
+  "user.totp_added": z.object({
+    inputs: z.object({ totp_display_name: z.string().nullable() }),
+    outcome: z.object({
+      previous: z.object({
+        totp_configured: z.boolean(),
+        totp_display_name: z.string().nullable(),
+      }),
+    }),
+  }),
+  "user.totp_removed": z.object({
+    inputs: z.object({}),
+    outcome: z.object({
+      previous: z.object({ totp_display_name: z.string().nullable() }),
+    }),
+  }),
 };

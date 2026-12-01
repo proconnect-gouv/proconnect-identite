@@ -1,10 +1,12 @@
+import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import { NotFoundError } from "@proconnect-gouv/proconnect.identite/errors";
+import { and, eq, isNotNull, sql } from "drizzle-orm";
 import { isEmpty } from "lodash-es";
 import { Secret, TOTP } from "otpauth";
 import qrcode from "qrcode";
 import { APPLICATION_NAME, SYMMETRIC_ENCRYPTION_KEY } from "../config/env";
 import { InvalidTotpTokenError } from "../config/errors";
-import { context } from "../connectors/context";
+import { context, db, runtime } from "../connectors/context";
 import {
   decryptSymmetric,
   encryptSymmetric,
@@ -57,9 +59,6 @@ export const confirmTotpRegistration = async (
   totpToken: string,
   totp_display_name: string | null = DEFAULT_TOTP_DISPLAY_NAME,
 ) => {
-  // ASSERTION: user exists
-  await users.getById(user_id);
-
   if (!temporaryTotpKey) {
     throw new InvalidTotpTokenError();
   }
@@ -81,21 +80,25 @@ export const confirmTotpRegistration = async (
     temporaryTotpKey,
   );
 
-  return await users.update(user_id, {
-    encrypted_totp_key,
-    totp_display_name,
-    totp_key_verified_at: new Date(),
-  });
+  const { user } = await runtime
+    .as({ type: "user", user_id })
+    .user.totp_added.mutate({
+      encrypted_totp_key,
+      totp_display_name,
+      user_id,
+    });
+
+  return user;
 };
 
 export const deleteTotpConfiguration = async (user_id: number) => {
-  let user = await users.getById(user_id);
-
-  user = await users.update(user_id, {
-    encrypted_totp_key: null,
-    totp_display_name: null,
-    totp_key_verified_at: null,
-  });
+  const outcome = await runtime
+    .as({ type: "user", user_id })
+    .user.totp_removed.mutate({ user_id });
+  let user =
+    outcome.kind === "totp_removed"
+      ? outcome.user
+      : await users.getById(user_id);
 
   if (!(await is2FACapable(user_id))) {
     user = await disableForce2fa(user_id, "totp_removed");
@@ -108,11 +111,20 @@ export const renameTotpConfiguration = async (
   user_id: number,
   totp_display_name: string | null,
 ) => {
-  if (!(await isTotpConfiguredForUser(user_id))) {
-    throw new NotFoundError();
-  }
+  const [user] = await db
+    .update(schema.users)
+    .set({ totp_display_name, updated_at: sql`now()` })
+    .where(
+      and(
+        eq(schema.users.id, user_id),
+        isNotNull(schema.users.encrypted_totp_key),
+      ),
+    )
+    .returning();
 
-  return await users.update(user_id, { totp_display_name });
+  if (!user) throw new NotFoundError();
+
+  return user;
 };
 
 export const isTotpConfiguredForUser = async (user_id: number) => {
