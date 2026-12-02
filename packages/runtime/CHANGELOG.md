@@ -1,5 +1,14 @@
 # @proconnect-gouv/proconnect.identite.runtime
 
+## 0.7.2
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+- Updated dependencies [[`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6)]:
+  - @proconnect-gouv/proconnect.identite@17.1.1
+  - @proconnect-gouv/proconnect.identite.database@3.1.1
+
 ## 0.7.1
 
 ### Patch Changes
