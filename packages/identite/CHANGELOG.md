@@ -1,5 +1,17 @@
 # @proconnect-gouv/proconnect.identite
 
+## 17.1.1
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+- Updated dependencies [[`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6)]:
+  - @proconnect-gouv/proconnect.annuaire_entreprises@3.0.12
+  - @proconnect-gouv/proconnect.api_entreprise@2.3.1
+  - @proconnect-gouv/proconnect.core@1.1.2
+  - @proconnect-gouv/proconnect.insee@2.0.1
+  - @proconnect-gouv/proconnect.registre_national_entreprises@4.1.1
+
 ## 17.1.0
 
 ### Minor Changes
