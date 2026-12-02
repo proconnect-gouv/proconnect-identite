@@ -1,5 +1,23 @@
 # Changelog
 
+## [2026.12.1](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.0...2026.12.1) (2026-12-02)
+
+### Ajouté
+
+- ✨ Add an email template to notify a sign-in from a new XDA device ([eccfd87](https://github.com/proconnect-gouv/proconnect-identite/commit/eccfd878a510446a924ba34e9f4f1d5b9dfe1042))
+- ✨ accept private notes in crisp send-message type ([#2552](https://github.com/proconnect-gouv/proconnect-identite/issues/2552)) ([b057d1e](https://github.com/proconnect-gouv/proconnect-identite/commit/b057d1e0a9d4e93f52c137b6240b72763e105f0e))
+
+### Supprimé
+
+- 🔥 remove the npm token from the release workflow ([#2585](https://github.com/proconnect-gouv/proconnect-identite/issues/2585)) ([01ed18b](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6))
+
+### Dépendances
+
+- :arrow_up: Bump cross-spawn from 7.0.6 to 7.1.2 ([#2577](https://github.com/proconnect-gouv/proconnect-identite/issues/2577)) ([34fce99](https://github.com/proconnect-gouv/proconnect-identite/commit/34fce99fb17c7d78511cea7ec1cdd1dc65af8e02))
+- :arrow_up: Bump openid-client from 6.8.8 to 6.9.1 ([483008e](https://github.com/proconnect-gouv/proconnect-identite/commit/483008ef8777f277cde299e92a7ff6d92dd920aa))
+- :arrow_up: Bump rate-limiter-flexible from 11.2.3 to 11.5.0 ([c313b87](https://github.com/proconnect-gouv/proconnect-identite/commit/c313b87c8a508bb271219054dbb4429ec010438b))
+- :arrow_up: Bump axios from 1.20.0 to 1.21.1 ([7cda045](https://github.com/proconnect-gouv/proconnect-identite/commit/7cda04541b43b6490fab2b96cf92598f1473a387))
+
 ## [2026.12.0](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.11.5...2026.12.0) (2026-12-01)
 
 ### Dépendances
