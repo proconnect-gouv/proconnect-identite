@@ -8,7 +8,14 @@ import { Button, Link, Text } from "./components/index.js";
 export default function VerifiedDeviceLink(props: Props) {
   const { xda_link } = props;
   return (
-    <Layout>
+    <Layout
+      footer={
+        <>
+          Si vous n'êtes pas à l'origine de cette demande, vous pouvez ignorer
+          ce message.
+        </>
+      }
+    >
       <Text>
         Bonjour,
         <br />
