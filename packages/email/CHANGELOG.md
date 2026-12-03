@@ -1,5 +1,13 @@
 # @proconnect-gouv/proconnect.email
 
+## 1.5.2
+
+### Patch Changes
+
+- [#2587](https://github.com/proconnect-gouv/proconnect-identite/pull/2587) [`422fb79`](https://github.com/proconnect-gouv/proconnect-identite/commit/422fb799180c6e9fa8bea675683789a34fff6864) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - 💬 Le template VerifiedDeviceLink attend désormais une URL complète dans `xda_link` (avec `https://`) et mentionne les postes Néo
+
+- [#2590](https://github.com/proconnect-gouv/proconnect-identite/pull/2590) [`747afd5`](https://github.com/proconnect-gouv/proconnect-identite/commit/747afd544070736823f2ff744dbd5ec837bfded3) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - 💬 Le template VerifiedDeviceLink indique d'ignorer l'email si l'utilisateur n'est pas à l'origine de la demande
+
 ## 1.5.1
 
 ### Patch Changes
