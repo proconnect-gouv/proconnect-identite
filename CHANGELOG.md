@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.12.2](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.1...2026.12.2) (2026-12-03)
+
+### Divers
+
+- 💬 tell users to ignore the verified device email if they did not ask for it ([747afd5](https://github.com/proconnect-gouv/proconnect-identite/commit/747afd544070736823f2ff744dbd5ec837bfded3))
+- 💬 pass the full xda link to the verified device email ([422fb79](https://github.com/proconnect-gouv/proconnect-identite/commit/422fb799180c6e9fa8bea675683789a34fff6864))
+
 ## [2026.12.1](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.0...2026.12.1) (2026-12-02)
 
 ### Ajouté
