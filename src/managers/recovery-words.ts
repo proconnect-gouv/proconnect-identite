@@ -9,11 +9,9 @@ import {
   InvalidRecoveryWordsError,
   UserIsNot2faCapableError,
 } from "../config/errors";
-import { context } from "../connectors/context";
+import { context, runtime } from "../connectors/context";
 import { is2FACapable } from "./2fa";
-import { deleteTotpConfiguration } from "./totp";
 import { sendRecoveryWordsGeneratedMail } from "./user";
-import { deleteAllUserAuthenticators } from "./webauthn";
 
 export const hasRecoveryWordsConfiguredForUser = async (user_id: number) => {
   const recoveryWords =
@@ -72,11 +70,7 @@ export const recoverUserAccount = async (user_id: number, input: string) => {
     throw new InvalidRecoveryWordsError();
   }
 
-  await deleteAllUserAuthenticators(user_id);
-
-  const updatedUser = await deleteTotpConfiguration(user_id);
-
-  await context.repository.recovery_words.deleteByUserId(user_id);
-
-  return updatedUser;
+  await runtime
+    .as({ type: "user", user_id })
+    .user.account_recovered.mutate({ user_id });
 };
