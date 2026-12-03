@@ -9,6 +9,6 @@ export default {
   title: "Verified Device Link",
   render: VerifiedDeviceLink,
   args: {
-    xda_link: "proconnect.gouv.fr/xda",
+    xda_link: "https://proconnect.gouv.fr/xda",
   } as Props,
 } as ComponentAnnotations<Renderer, Props>;
