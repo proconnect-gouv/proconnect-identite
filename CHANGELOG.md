@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026.12.3](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.2...2026.12.3) (2026-12-04)
+
+### Changements
+
+- ✨ Si vous ne savez pas quelle méthode de connexion renforcée choisir, ProConnect vous recommande directement celle qui convient à votre ordinateur
+
+### Ajouté
+
+- ✨ add common free email domains to mostUsedFreeEmailDomains ([#2594](https://github.com/proconnect-gouv/proconnect-identite/issues/2594)) ([9b1432c](https://github.com/proconnect-gouv/proconnect-identite/commit/9b1432c7b9a74b4abedba917a840d084a274134c))
+- ✨ Redirect MFA decision helper based on detected OS ([#2551](https://github.com/proconnect-gouv/proconnect-identite/issues/2551)) ([ab62fe7](https://github.com/proconnect-gouv/proconnect-identite/commit/ab62fe704d236d06200dcc795146a2e2794c6388))
+
+### Dépendances
+
+- ⬆️ Synchronisation du Grist contenant la liste des administrations ([#2592](https://github.com/proconnect-gouv/proconnect-identite/issues/2592)) ([f4cc749](https://github.com/proconnect-gouv/proconnect-identite/commit/f4cc749d5e82d394ac6c7144728f0c33ddb0da07))
+
 ## [2026.12.2](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.1...2026.12.2) (2026-12-03)
 
 ### Divers
