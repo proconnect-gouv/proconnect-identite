@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 env:
+  DEPLOY_ENV: development
   DATABASE_URL: postgres://proconnect-identite:proconnect-identite@127.0.0.1:5432/proconnect-identite
   PGDATABASE: proconnect-identite
   PGHOST: 127.0.0.1

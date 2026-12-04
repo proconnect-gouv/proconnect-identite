@@ -76,7 +76,7 @@ export ENTREPRISE_API_TRACKING_CONTEXT="testing"
 export ENTREPRISE_API_TRACKING_RECIPIENT="your-siret"
 
 # Add establishment data
-npx tsx scripts/testing.ts entreprise add 49430870300052
+DEPLOY_ENV=development npx tsx scripts/testing.ts entreprise add 49430870300052
 ```
 
 This command:
@@ -91,7 +91,7 @@ This command:
 Fetch the real mairies of a commune and save them as test data:
 
 ```bash
-npx tsx scripts/testing.ts annuaire add 34126 --url https://api-lannuaire.service-public.fr
+DEPLOY_ENV=development npx tsx scripts/testing.ts annuaire add 34126 --url https://api-lannuaire.service-public.fr
 ```
 
 The `--url` override is needed because `.env.development` points
