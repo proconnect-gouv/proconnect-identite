@@ -7,7 +7,8 @@ import {
   LOG_LEVEL,
   NODE_ENV,
   SENTRY_DSN,
-  SENTRY_ENVIRONMENT,
+  SENTRY_PROFILES_SAMPLE_RATE,
+  SENTRY_TRACES_SAMPLE_RATE,
 } from "./config/env";
 
 // Ensure to call this before importing any other modules!
@@ -31,7 +32,7 @@ Sentry.init({
   },
   debug: LOG_LEVEL === "debug",
   dsn: SENTRY_DSN,
-  environment: SENTRY_ENVIRONMENT,
+  environment: DEPLOY_ENV,
   release: packageJson.version,
   initialScope: { tags: { DEPLOY_ENV, NODE_ENV, HOST } },
   integrations: [
@@ -47,7 +48,7 @@ Sentry.init({
   ],
   // Continuous profiling (profile_chunk) postdates self-hosted 24.8.0; the
   // legacy span profiling attaches profiles to transactions instead.
-  profilesSampleRate: SENTRY_ENVIRONMENT === "localhost" ? 1 : 0.5,
+  profilesSampleRate: SENTRY_PROFILES_SAMPLE_RATE,
   traceLifecycle: "static",
-  tracesSampleRate: SENTRY_ENVIRONMENT === "localhost" ? 1 : 0.2,
+  tracesSampleRate: SENTRY_TRACES_SAMPLE_RATE,
 });

@@ -121,7 +121,7 @@ export const paramsEnvSchema = z.object({
   MAX_DURATION_BETWEEN_TWO_EMAIL_ADDRESS_VERIFICATION_IN_MINUTES: z.coerce
     .number()
     .int()
-    .nonnegative(), // 20 minutes in seconds,
+    .nonnegative(),
   MAX_SUGGESTED_ORGANIZATIONS: z.coerce.number().int().nonnegative(),
   MIN_DURATION_BETWEEN_TWO_VERIFICATION_CODE_SENDING_IN_SECONDS: z.coerce
     .number()
@@ -136,7 +136,8 @@ export const paramsEnvSchema = z.object({
     .number()
     .int()
     .nonnegative(),
-  SENTRY_ENVIRONMENT: z.enum(["localhost", "preview", "production", "sandbox"]),
+  SENTRY_PROFILES_SAMPLE_RATE: z.coerce.number().min(0).max(1),
+  SENTRY_TRACES_SAMPLE_RATE: z.coerce.number().min(0).max(1),
   SESSION_MAX_AGE_IN_SECONDS: z.coerce.number().int().nonnegative(),
   SMTP_FROM_ALT_RATIO_PERCENT: z.coerce.number().min(0).max(100),
   TEST_CONTACT_EMAIL: z.string(),
