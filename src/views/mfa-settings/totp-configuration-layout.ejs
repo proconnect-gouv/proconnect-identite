@@ -9,36 +9,73 @@
     </p>
 <% } %>
 
-<form action="<%= totpConfigurationUrl %>" method="post">
-    <input type="hidden" name="_csrf" value="<%= csrfToken; %>">
-    <input type="hidden" name="totp-tool-type" value="<%= locals.totpToolType; %>">
-    <div class="fr-input-group">
-        <label class="fr-label" for="totpDisplayName">
-            Nom de votre application d’authentification
-        </label>
-        <input
-            class="fr-input"
-            type="text"
-            id="totpDisplayName"
-            name="totpDisplayName"
-            maxlength="50"
-            autocomplete="off"
-            placeholder="ex : FreeOTP, Authenticator, etc."
-            data-1p-ignore
-            data-lpignore="true"
-            data-bwignore
-            data-form-type="other"
-        >
-        <div class="fr-messages-group" id="input-2-messages" aria-live="polite">
-            <p class="fr-message fr-message--info" id="input-2-message-info">Personnaliser le nom de votre outil pour le retrouver plus facilement</p>
+<div class="fr-input-group">
+    <label class="fr-label" for="totpDisplayName">
+        Nom de votre application d’authentification
+    </label>
+    <input
+        class="fr-input"
+        type="text"
+        id="totpDisplayName"
+        name="totpDisplayName"
+        form="totp-configuration-form"
+        maxlength="50"
+        autocomplete="off"
+        placeholder="ex : FreeOTP, Authenticator, etc."
+        data-1p-ignore
+        data-lpignore="true"
+        data-bwignore
+        data-form-type="other"
+    >
+    <div class="fr-messages-group" id="input-2-messages" aria-live="polite">
+        <p class="fr-message fr-message--info" id="input-2-message-info">Personnaliser le nom de votre outil pour le retrouver plus facilement</p>
+    </div>
+</div>
+
+<p class="fr-mb-2w">
+    Ajoutez ProConnect à votre application d’authentification<% if (totpToolType === "smartphone") { %> sur votre smartphone<% } %>, de l’une de ces deux façons :
+</p>
+
+<div class="border fr-p-3w fr-mb-3w">
+    <div class="fr-grid-row">
+        <div class="fr-col-12 fr-col-md-5 centered-content">
+            <h3 class="fr-h6 fr-mb-2w">Scanner le QR code</h3>
+            <img
+            class="border fr-responsive-img"
+            src="<%= locals.qrCodeDataUrl; %>"
+            alt="QR code de configuration. Si vous ne pouvez pas le scanner, utilisez la clé de configuration."
+            >
+        </div>
+
+        <div class="fr-col-12 fr-col-md-2 fr-py-2w">
+            <p class="fr-mb-0 fr-text--bold centered-container">ou</p>
+        </div>
+
+        <div class="fr-col-12 fr-col-md-5 centered-content">
+            <h3 class="fr-h6 fr-mb-2w">Saisir la clé</h3>
+            <p class="fr-mb-2w fr-background-contrast--grey fr-p-2w">
+                <code id="humanReadableTotpKey"><%= locals.humanReadableTotpKey; %></code>
+            </p>
+            <p class="fr-hint-text fr-mb-0">
+                Type : TOTP<br>
+                Algorithme : SHA1
+            </p>
+            <button
+                type="button"
+                class="fr-btn fr-btn--secondary fr-btn--sm btn--fullwidth fr-mt-2w"
+                id="copy-totp-key-button"
+            >
+                Copier la clé
+            </button>
+            <p id="copy-totp-key-status" class="fr-sr-only" aria-live="polite"></p>
         </div>
     </div>
-    <% if (totpToolType === "smartphone") { %>
-        <p class="fr-mb-0">Scannez le QR Code avec votre smartphone</p>
-    <% } else { %>
-        <p class="fr-mb-0">Scannez le QR Code</p>
-    <% } %>
-    <img src="<%= locals.qrCodeDataUrl; %>" alt="Code QR à utiliser dans l’appli FreeOTP">
+</div>
+
+<form id="totp-configuration-form" action="<%= totpConfigurationUrl %>" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken; %>">
+    <input type="hidden" name="totp-tool-type" value="<%= locals.totpToolType; %>">
+
     <div class="fr-input-group<% if (locals.hasCodeError) { %>  fr-input-group--error<% } %>">
         <label class="fr-label" for="totpToken">
             Insérer ensuite le code généré par l’application *
@@ -46,6 +83,7 @@
         <input
                 class="fr-input"
                 type="text"
+                id="totpToken"
                 name="totpToken"
                 pattern="^(\s*\d){6}$"
                 title="code composé de 6 chiffres"
@@ -59,7 +97,7 @@
         >
         <% if (locals.hasCodeError) { %>
             <p class="fr-error-text" id="email-error" role="alert">
-                Code invalide. 
+                Code invalide.
                 <a href="https://proconnect.crisp.help/fr/article/quest-ce-que-la-double-authentification-1m5mpmj/#2-comment-faire-si-le-code-a-usage-unique-ne-fonctionne-pas"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -76,21 +114,6 @@
         <button class="fr-btn" type="submit">Valider le code</button>
     </div>
 </form>
-<div class="fr-accordion fr-mt-3w">
-    <h3 class="fr-accordion__title">
-        <button class="fr-accordion__btn" aria-expanded="false" aria-controls="vous-ne-pouvez-pas-scanner">
-            Vous ne pouvez pas scanner le code ?
-        </button>
-    </h3>
-    <div class="fr-collapse" id="vous-ne-pouvez-pas-scanner">
-        <b>
-            <p>Pour configurer manuellement votre application d’authentification mobile :</p>
-            <p>Clé/secret : <span id="humanReadableTotpKey"><%= locals.humanReadableTotpKey; %></span></p>
-            <p>Type : TOTP</p>
-            <p>Algorithme : SHA1</p>
-        </b>
-    </div>
-</div>
 
 <div class="fr-p-2w fr-mt-2w fr-grid-row fr-background-alt--blue-france">
     <div class="fr-col-1 fr-px-1w">
@@ -108,3 +131,5 @@
         >
     </div>
 </div>
+
+<script type="module" src="<%= js('copy-totp-key.js') %>"></script>
