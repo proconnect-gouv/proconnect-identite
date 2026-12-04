@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.core
 
+## 1.1.3
+
+### Patch Changes
+
+- [#2594](https://github.com/proconnect-gouv/proconnect-identite/pull/2594) [`9b1432c`](https://github.com/proconnect-gouv/proconnect-identite/commit/9b1432c7b9a74b4abedba917a840d084a274134c) Thanks [@douglasduteil](https://github.com/douglasduteil)! - ✨ `mostUsedFreeEmailDomains` contient 42 domaines de messagerie gratuite courants de plus, dont `yopmail.com`
+
 ## 1.1.2
 
 ### Patch Changes
