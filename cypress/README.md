@@ -15,7 +15,7 @@ docker compose up --wait
 This will open a server on `http://localhost:3000`:
 
 ```bash
-DEPLOY_ENV=e2e ENABLE_DATABASE_DELETION=True npm run test:e2e:dev
+ENABLE_DATABASE_DELETION=True npm run test:e2e:dev
 ```
 
 You will be prompted to select the test case.
@@ -39,7 +39,7 @@ Here we recommend choosing the `<my_cypress_test_case>` you launched.
 On your host, run the tests:
 
 ```bash
-npm run e2e:run <my_cypress_test_case>
+npm run test:e2e <my_cypress_test_case>
 ```
 
 ### Run all test cases sequentially
@@ -58,6 +58,7 @@ Server logs are written to `cypress/logs/<test_case>.log`.
 Load the specific fixtures in the database using
 
 ```bash
+export DEPLOY_ENV=e2e
 npm run build:workspaces
 npm run migrate up
 ENABLE_DATABASE_DELETION=True npm run delete-database

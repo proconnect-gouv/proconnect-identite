@@ -4,10 +4,14 @@ import dotenvFlow from "dotenv-flow";
 import { fromZodError } from "zod-validation-error";
 import { envSchema } from "./env.zod";
 
-// DEPLOY_ENV (not NODE_ENV) selects the `.env.<DEPLOY_ENV>` file to load
-dotenvFlow.config({
-  node_env: process.env["DEPLOY_ENV"] || "development",
-});
+// DEPLOY_ENV (not NODE_ENV) selects the `.env.<DEPLOY_ENV>` file to load.
+// No default: a deployed app missing it must not start with development values.
+if (!process.env["DEPLOY_ENV"]) {
+  throw new Error(
+    "DEPLOY_ENV must be set: it selects the .env.<DEPLOY_ENV> file to load",
+  );
+}
+dotenvFlow.config({ node_env: process.env["DEPLOY_ENV"] });
 
 const parsedEnv = envSchema.safeParse(process.env);
 

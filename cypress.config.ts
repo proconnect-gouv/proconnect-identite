@@ -11,10 +11,12 @@ import { promisify } from "util";
 
 // Load the same `.env.<DEPLOY_ENV>` files as the app, so that the tasks below
 // connect to the same database and redis (DATABASE_URL, REDIS_URL)
-dotenvFlow.config({
-  node_env: process.env["DEPLOY_ENV"] || "development",
-  silent: true,
-});
+if (!process.env["DEPLOY_ENV"]) {
+  throw new Error(
+    "DEPLOY_ENV must be set: it selects the .env.<DEPLOY_ENV> file to load",
+  );
+}
+dotenvFlow.config({ node_env: process.env["DEPLOY_ENV"], silent: true });
 const RECORD = process.env["CYPRESS_RECORD"] === "true";
 
 async function npm_run(args: string[], env?: NodeJS.ProcessEnv) {

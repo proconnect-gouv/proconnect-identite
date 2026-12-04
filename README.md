@@ -94,7 +94,7 @@ npm run build
 2. **Database Initialization**: The database will be automatically initialized with data from `scripts/fixtures.sql`.
 
 ```bash
-npm run fixtures:load
+DEPLOY_ENV=development npm run fixtures:load
 ```
 
 ### Running the Application
@@ -146,7 +146,9 @@ docker compose exec redis redis-cli -h redis -p 6379
 
 ### Configuring different environment variables
 
-The default environment variables are defined in the `.env` file, which applies to all environments. Based on the `DEPLOY_ENV` variable (`development` when unset), the corresponding file is selected: `.env.development`, `.env.test`, `.env.e2e`, `.env.sandbox`, `.env.showcase`, `.env.preprod` or `.env.production`. `NODE_ENV` is set by each of these files and no longer selects the file.
+The default environment variables are defined in the `.env` file, which applies to all environments. Based on the `DEPLOY_ENV` variable, the corresponding file is selected: `.env.development`, `.env.test`, `.env.e2e`, `.env.sandbox`, `.env.showcase`, `.env.preprod` or `.env.production`.
+
+`DEPLOY_ENV` has no default, so that a deployed app missing it fails to start instead of running with development values. The scripts used while coding set it for you: `npm run dev` (`development`), `npm run test:unit` (`test`) and the `npm run test:e2e*` scripts (`e2e`). Other commands that load the environment, such as `npm run migrate` or `npx tsx scripts/testing.ts`, need it explicitly, e.g. `DEPLOY_ENV=development npm run migrate up`. `NODE_ENV` is set by each of these files and no longer selects the file.
 
 To customize or override these defaults, we recommend using the `.env*.local` files. The file `.env.<DEPLOY_ENV>.local` will have higher priority over both `.env.local` and `.env.<DEPLOY_ENV>`.
 
@@ -216,7 +218,7 @@ Remember to request production API credentials from a colleague.
 Use the testing cli to add additional data needed for dev or tests.
 
 ```bash
-$ npx tsx scripts/testing.ts --help
+$ DEPLOY_ENV=development npx tsx scripts/testing.ts --help
 ```
 
 Note that the ./packages/testing/src/api/data/people.ts file contains a list of people that are used to anonymize data.
