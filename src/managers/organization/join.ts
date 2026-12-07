@@ -335,7 +335,7 @@ export const joinOrganization = async ({
       if (!usesAFreeEmailProvider(contactEmail)) {
         const outcome = await runtime
           .as({ type: "app", job: "join.official_contact" })
-          .changeEmailDomainVerification({
+          .domain.verified.mutate({
             organization_id,
             domain: contactDomain,
             verification_type:
@@ -343,21 +343,19 @@ export const joinOrganization = async ({
           });
         match(outcome)
           .with(
-            { kind: "domain_verification_changed" },
+            { kind: "domain_verified" },
             ({
               activity_id,
-              email_domain,
-              promoted_members,
+              email_domain_id,
+              promoted_user_ids,
               replaced_verification_types,
             }) =>
               track("join.official_contact_domain.verified", {
                 activity_id,
                 domain: contactDomain,
-                email_domain_id: email_domain.id,
+                email_domain_id,
                 organization_id,
-                promoted_user_ids: promoted_members.map(({ user_id }) =>
-                  String(user_id),
-                ),
+                promoted_user_ids: promoted_user_ids.map(String),
                 replaced_verification_types,
               }),
           )

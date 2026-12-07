@@ -10,7 +10,6 @@ import {
   type RuntimeContext,
 } from "#src/activity";
 import type { IdentiteTransaction } from "#src/database";
-import { changeEmailDomainVerificationFactory } from "#src/domains";
 import { insertActivity } from "#src/journal";
 import {
   bindProcedures,
@@ -46,12 +45,7 @@ export function createIdentiteRuntime<
   return {
     as(actor: Actor) {
       return {
-        ...bindProcedures(merged, { actor, app, db }),
-        changeEmailDomainVerification: changeEmailDomainVerificationFactory({
-          actor,
-          app,
-          db,
-        }),
+        ...bindProcedures(merged, { actor, app, db }, activityContextSchemas),
         record: (
           tx: IdentiteTransaction,
           activity: ActivityOf<OwnContexts> & ActivityTargets,
