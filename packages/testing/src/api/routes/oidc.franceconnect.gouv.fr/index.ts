@@ -22,6 +22,7 @@ export interface FranceConnectBindings {
 
 //
 
+const CODE_MAP_CAPACITY = 1_000;
 const CODE_MAP = new Map<
   string,
   { client_id: string; nonce: string; state: string; redirect_uri: string }
@@ -86,8 +87,10 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       if (!sameHostUrl(redirect_uri, req.url))
         return text("redirect_uri must be on this host", 400);
 
-      const codeValue = `_${Date.now()}`;
+      const codeValue = crypto.randomUUID();
       CODE_MAP.set(codeValue, { client_id, nonce, redirect_uri, state });
+      if (CODE_MAP.size > CODE_MAP_CAPACITY)
+        CODE_MAP.delete(CODE_MAP.keys().next().value ?? "");
 
       return redirect(`../../interaction/${codeValue}/login`);
     },
