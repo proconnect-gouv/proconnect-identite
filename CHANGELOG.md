@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.4](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.3...2026.12.4) (2026-12-07)
+
+### Modifié
+
+- 🔧 Version the showcase mocked API credentials ([4a02b6d](https://github.com/proconnect-gouv/proconnect-identite/commit/4a02b6d35658f74dcea383f97f88533712875586))
+
 ## [2026.12.3](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.2...2026.12.3) (2026-12-07)
 
 ### Changements
