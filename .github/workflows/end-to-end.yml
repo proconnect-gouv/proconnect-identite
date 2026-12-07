@@ -7,13 +7,9 @@ permissions:
   contents: read
 
 env:
-  ANNUAIRE_SERVICE_PUBLIC_API_URL: http://localhost:3000/___testing___/api-lannuaire.service-public.fr
   CYPRESS_RECORD: true
-  DATABASE_URL: postgres://proconnect-identite:proconnect-identite@localhost:5432/proconnect-identite
-  ENTREPRISE_API_URL: http://localhost:3000/___testing___/entreprise.api.gouv.fr
-  FRANCECONNECT_ISSUER: http://localhost:3000/___testing___/oidc.franceconnect.gouv.fr/api/v2
-  RNE_API_BASE_URL: http://localhost:3000/___testing___/registre-national-entreprises.inpi.fr
-  SMTP_URL: smtp://localhost:1025
+  # Selects the .env.e2e file
+  DEPLOY_ENV: e2e
 
 jobs:
   test:
@@ -27,6 +23,7 @@ jobs:
           - broken_standard_client
           - check_email_deliverability
           - connect_franceconnect_account
+          - consent_skip_across_clients
           - delete_account
           - delete_totp
           - generate_recovery_words
@@ -43,14 +40,19 @@ jobs:
           - join_with_free_email_domain
           - join_with_gouv_domain
           - join_with_official_contact_email
+          - logout
           - mfa_decision_helper_account
           - mfa_decision_helper_signin
           - quit-organization
           - rate_limit_by_email
           - rate_limit_by_ip
           - reauthenticate_on_admin_page
+          - recovery_words_incentive
+          - recovery_words_incentive_disabled
           - redirect_after_session_expiration
+          - rename_mfa
           - reset_password
+          - session_survives_grant_expiry
           - set_info_after_account_provisioning
           - signin_from_proconnect_federation_client
           - signin_from_standard_client
@@ -67,6 +69,7 @@ jobs:
           - signin_with_totp
           - signin_with_totp_enrollment
           - signin_with_webauthn
+          - signin_with_webauthn_enrollment
           - signin_with_webauthn_without_uv
           - signup_entreprise_unipersonnelle
           - signup_from_standard_client
@@ -91,15 +94,13 @@ jobs:
       - run: npm run build:workspaces
       - run: npm run migrate up
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.8
+        uses: cypress-io/github-action@v7.4.10
         with:
           wait-on: http://localhost:3000/users/start-sign-in
           build: npm run build:assets
           start: npx dotenvx run -f cypress/e2e/${{ matrix.e2e_test }}/env.conf --overload -- npm run start
           install: false
           spec: cypress/e2e/${{ matrix.e2e_test }}/index.cy.ts
-        env:
-          NODE_ENV: production
       # Store tests runs in case of failure
       - uses: actions/upload-artifact@v7
         if: failure()

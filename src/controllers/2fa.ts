@@ -1,21 +1,30 @@
 import type { NextFunction, Request, Response } from "express";
 import HttpErrors from "http-errors";
 import { z } from "zod";
-import { UserIsNot2faCapableError } from "../config/errors";
+import {
+  InvalidRecoveryWordsError,
+  UserIsNot2faCapableError,
+} from "../config/errors";
 import { disableForce2fa, enableForce2fa } from "../managers/2fa";
 import {
-  createRecoveryWordsForUser,
   hasRecoveryWordsConfiguredForUser,
+  recoverUserAccount,
   verifyRecoveryWordsForUser,
 } from "../managers/recovery-words";
 import {
   getUserFromAuthenticatedSession,
+  regenerateAsUnauthenticatedSession,
   updateUserInAuthenticatedSession,
 } from "../managers/session/authenticated";
+import { setLoginHintInUnauthenticatedSession } from "../managers/session/unauthenticated";
 import { isTotpConfiguredForUser } from "../managers/totp";
-import { sendDisable2faMail } from "../managers/user";
+import { sendAccountRecoveredMail, sendDisable2faMail } from "../managers/user";
 import { csrfToken } from "../middlewares/csrf-protection";
-import { recoveryWordsSchema } from "../services/custom-zod-schemas";
+import {
+  dicewareWordsSchema,
+  optionalBooleanSchema,
+} from "../services/custom-zod-schemas";
+import { getDeviceTypeStep } from "../services/detect-platform";
 import getNotificationsFromRequest from "../services/get-notifications-from-request";
 
 export const getDoubleAuthenticationController = async (
@@ -27,7 +36,7 @@ export const getDoubleAuthenticationController = async (
     const { id: user_id } = getUserFromAuthenticatedSession(req);
 
     return res.render("double-authentication-choice", {
-      pageTitle: "Double authentification",
+      pageTitle: "Connexion renforcée",
       notifications: await getNotificationsFromRequest(req),
       isAuthenticatorConfigured: await isTotpConfiguredForUser(user_id),
       csrfToken: csrfToken(req),
@@ -72,9 +81,25 @@ export const getMfaDecisionHelperController = async (
         return res.redirect("/mfa-decision-helper/can-install-software");
     }
 
+    const schema = z.object({
+      query: z.object({
+        manual: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { manual },
+    } = await schema.parseAsync({ query: req.query });
+
+    const step = getDeviceTypeStep(req.headers["user-agent"], manual);
+
+    if (step.kind === "redirect") {
+      return res.redirect(`/mfa-decision-helper/${step.to}?detected=true`);
+    }
+
     return res.render("mfa-decision-helper/index", {
       pageTitle: "Trouver la meilleure méthode de 2FA",
       csrfToken: csrfToken(req),
+      showMacOption: step.showMacOption,
     });
   } catch (error) {
     next(error);
@@ -86,11 +111,21 @@ export const getMfaDecisionHelperPasskeyController = async (
   res: Response,
   next: NextFunction,
 ) => {
+  const schema = z.object({
+    query: z.object({
+      detected: optionalBooleanSchema(),
+    }),
+  });
+  const {
+    query: { detected },
+  } = await schema.parseAsync({ query: req.query });
+
   try {
     return res.render("mfa-decision-helper/passkey", {
-      pageTitle: "Passkey de votre ordinateur",
+      pageTitle: "Clé d'accès de votre ordinateur",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);
@@ -116,10 +151,20 @@ export const getMfaDecisionHelperCanInstallSoftwareController = async (
         );
     }
 
+    const schema = z.object({
+      query: z.object({
+        detected: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { detected },
+    } = await schema.parseAsync({ query: req.query });
+
     return res.render("mfa-decision-helper/can-install-software/index", {
       pageTitle: "Choisir la meilleure méthode pour vous",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);
@@ -133,7 +178,7 @@ export const getMfaDecisionHelperCanInstallSoftwareSoftwareController = async (
 ) => {
   try {
     return res.render("mfa-decision-helper/can-install-software/software", {
-      pageTitle: "Codes à usage unique (TOTP)",
+      pageTitle: "Codes à usage unique",
       csrfToken: csrfToken(req),
     });
   } catch (error) {
@@ -173,7 +218,7 @@ export const getMfaDecisionHelperCanInstallSoftwareSmartphoneAppController =
       return res.render(
         "mfa-decision-helper/can-install-software/smartphone-app",
         {
-          pageTitle: "Codes à usage unique (TOTP)",
+          pageTitle: "Codes à usage unique",
           csrfToken: csrfToken(req),
         },
       );
@@ -233,27 +278,6 @@ export const postSetForce2faController = async (
   }
 };
 
-export const postRecoveryWordsController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
-
-    const recoveryWords = await createRecoveryWordsForUser(user_id);
-
-    return res.render("recovery-words", {
-      pageTitle: "Sauvegarder vos mots de secours",
-      recoveryWords: recoveryWords.split("-"),
-    });
-  } catch (error) {
-    if (error instanceof UserIsNot2faCapableError) {
-      return next(new HttpErrors.UnprocessableEntity());
-    }
-    next(error);
-  }
-};
 export const getVerifyRecoveryWordsController = async (
   req: Request,
   res: Response,
@@ -289,7 +313,7 @@ export const postVerifyRecoveryWordsController = async (
     }
 
     const schema = z.object({
-      recovery_words: recoveryWordsSchema(),
+      recovery_words: dicewareWordsSchema(),
     });
 
     const { recovery_words } = await schema.parseAsync(req.body);
@@ -297,11 +321,65 @@ export const postVerifyRecoveryWordsController = async (
     const isValid = await verifyRecoveryWordsForUser(user_id, recovery_words);
 
     return res.redirect(
-      `/recovery-words/verify?notification=${
+      `/recovery-words-verification?notification=${
         isValid ? "recovery_words_valid" : "invalid_recovery_words"
       }`,
     );
   } catch (error) {
     next(error);
   }
+};
+
+export const getRecoverUserAccountController = async (
+  req: Request,
+  res: Response,
+) => {
+  return res.render("user/recover-user-account", {
+    pageTitle: "Utiliser vos mots de secours",
+    notifications: await getNotificationsFromRequest(req),
+    csrfToken: csrfToken(req),
+  });
+};
+
+export const postRecoverUserAccountController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const schema = z.object({
+      recovery_words: dicewareWordsSchema(),
+    });
+    const { recovery_words } = await schema.parseAsync(req.body);
+
+    const { id: user_id, email } = getUserFromAuthenticatedSession(req);
+
+    await recoverUserAccount(user_id, recovery_words);
+
+    // The recovered account has no second factor anymore: invalidate the
+    // previous session id and start a fresh unauthenticated session.
+    // The login hint lets the user sign in again without retyping their email.
+    await regenerateAsUnauthenticatedSession(req);
+    setLoginHintInUnauthenticatedSession(req, email);
+
+    await sendAccountRecoveredMail({ user_id });
+
+    return res.redirect("/users/account-recovered");
+  } catch (error) {
+    if (error instanceof InvalidRecoveryWordsError) {
+      return res.redirect(
+        "/users/recover-user-account?notification=invalid_recovery_words",
+      );
+    }
+    next(error);
+  }
+};
+
+export const getAccountRecoveredController = async (
+  _req: Request,
+  res: Response,
+) => {
+  return res.render("user/account-recovered", {
+    pageTitle: "Votre compte est récupéré",
+  });
 };

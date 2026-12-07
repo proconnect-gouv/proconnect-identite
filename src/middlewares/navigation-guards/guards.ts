@@ -1,12 +1,18 @@
+import { isEmailValid } from "@proconnect-gouv/proconnect.core/security";
+import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import {
   type BaseUserOrganizationLink,
   LinkEnum,
   type Organization,
 } from "@proconnect-gouv/proconnect.identite/types";
+import { eq, sql } from "drizzle-orm";
 import HttpErrors from "http-errors";
 import isEmpty from "lodash-es/isEmpty";
-import { CERTIFICATION_DIRIGEANT_MAX_AGE_IN_MINUTES } from "../../config/env";
-import { context } from "../../connectors/context";
+import {
+  CERTIFICATION_DIRIGEANT_MAX_AGE_IN_MINUTES,
+  FEATURE_SUGGEST_RECOVERY_WORDS_CONFIGURATION,
+} from "../../config/env";
+import { context, db } from "../../connectors/context";
 import {
   doesOrganizationRequireForced2fa,
   is2FACapable,
@@ -14,6 +20,7 @@ import {
 } from "../../managers/2fa";
 import { isBrowserTrustedForUser } from "../../managers/browser-authentication";
 import { selectOrganization } from "../../managers/organization/main";
+import { hasRecoveryWordsConfiguredForUser } from "../../managers/recovery-words";
 import {
   getCurrentAAL,
   getCurrentAssuranceLevels,
@@ -41,9 +48,9 @@ import {
 import { isExpired } from "../../services/is-expired";
 import { usesAuthHeaders } from "../../services/uses-auth-headers";
 import { Pass, type RequestContext } from "./internals";
-import { processPendingCertificationDirigeantGuard } from "./processPendingCertificationDirigeantGuard";
+import { processPendingCertificationDirigeantGuard } from "./process";
 
-const { franceconnect_userinfo, organizations, users, users_organizations } =
+const { franceconnect_userinfo, organizations, users_organizations } =
   context.repository;
 
 export const isUserGuard = ({ data: { req }, pass }: Pass<RequestContext>) => {
@@ -63,6 +70,9 @@ export const userHasProvidedAnEmailGuard = (prev: Pass<RequestContext>) => {
   } = prev;
   if (isEmpty(getEmailFromUnauthenticatedSession(req))) {
     return haltTo("/users/start-sign-in");
+  }
+  if (!isEmailValid(getEmailFromUnauthenticatedSession(req))) {
+    return haltTo("/users/start-sign-in?notification=invalid_email");
   }
   return pass("user_has_provided_an_email");
 };
@@ -122,6 +132,28 @@ export const userHasAuthenticatedRecentlyGuard = async (
   }
 
   return pass("user_has_authenticated_recently");
+};
+
+export const userIsMfaAuthenticatedGuard = async (
+  prev: Pass<RequestContext>,
+) => {
+  const {
+    data: { req },
+    pass,
+    haltTo,
+  } = prev;
+
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+  if (!isWithinTwoFactorAuthenticatedSession(req)) {
+    if (await is2FACapable(user_id)) {
+      return haltTo("/users/2fa-sign-in?notification=2fa_required_to_continue");
+    } else {
+      return haltTo("/users/double-authentication-choice");
+    }
+  }
+
+  return pass("user_is_mfa_authenticated");
 };
 
 export const userIsMfaAuthenticatedIfCapableGuard = async (
@@ -225,6 +257,35 @@ export const userIsMfaAuthenticatedIfRequiredGuard = async (
   return pass("user_is_mfa_authenticated_if_required");
 };
 
+export const userHasSeenRecoveryWordsIncentiveGuard = async (
+  prev: Pass<RequestContext>,
+) => {
+  const {
+    data: { req },
+    pass,
+    haltTo,
+  } = prev;
+
+  if (
+    !FEATURE_SUGGEST_RECOVERY_WORDS_CONFIGURATION ||
+    req.session.hasSeenRecoveryWordsIncentive
+  ) {
+    return pass("user_has_seen_recovery_words_incentive");
+  }
+
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+  const shouldConfigureRecoveryWords =
+    (await is2FACapable(user_id)) &&
+    !(await hasRecoveryWordsConfiguredForUser(user_id));
+
+  if (!shouldConfigureRecoveryWords) {
+    return pass("user_has_seen_recovery_words_incentive");
+  }
+
+  return haltTo("/users/recovery-words-incentive");
+};
+
 export const userHasSeenInclusionconnectOnboardingHelpGuard = async (
   prev: Pass<RequestContext>,
 ) => {
@@ -236,9 +297,14 @@ export const userHasSeenInclusionconnectOnboardingHelpGuard = async (
   const { id: user_id, needs_inclusionconnect_onboarding_help } =
     getUserFromAuthenticatedSession(req);
   if (needs_inclusionconnect_onboarding_help) {
-    const user = await users.update(user_id, {
-      needs_inclusionconnect_onboarding_help: false,
-    });
+    const [user] = await db
+      .update(schema.users)
+      .set({
+        needs_inclusionconnect_onboarding_help: false,
+        updated_at: sql`now()`,
+      })
+      .where(eq(schema.users.id, user_id))
+      .returning();
     updateUserInAuthenticatedSession(req, user);
 
     return haltTo("/users/welcome?show_inclusion_connect_onboarding_help=true");
@@ -285,19 +351,17 @@ export const userBelongsToHintedOrganizationGuard = async <
     pass,
     haltTo,
   } = context;
-  if (req.session.siretHint) {
-    const hintedOrganization = await organizations.findBySiret(
-      req.session.siretHint,
-    );
+  const { siretHint } = req.session;
+  if (siretHint) {
+    const hintedOrganization = await db.query.organizations.findFirst({
+      columns: { id: true },
+      where: (table, { eq }) => eq(table.siret, siretHint),
+    });
     if (isEmpty(hintedOrganization))
-      return haltTo(
-        `/users/join-organization?siret_hint=${req.session.siretHint}`,
-      );
+      return haltTo(`/users/join-organization?siret_hint=${siretHint}`);
 
     if (!userOrganizations.some((org) => org.id === hintedOrganization.id)) {
-      return haltTo(
-        `/users/join-organization?siret_hint=${req.session.siretHint}`,
-      );
+      return haltTo(`/users/join-organization?siret_hint=${siretHint}`);
     }
 
     await selectOrganization({ req, organization_id: hintedOrganization.id });

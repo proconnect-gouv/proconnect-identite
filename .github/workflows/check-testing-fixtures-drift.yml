@@ -39,6 +39,8 @@ jobs:
         run: npm run build:workspaces
 
       - name: 🔄 Regenerate records from the real API
+        env:
+          DEPLOY_ENV: development
         run: |
           for record in packages/testing/src/api/routes/api-lannuaire.service-public.fr/records/*.json; do
             npx tsx scripts/testing.ts annuaire add "$(basename "$record" .json)" \

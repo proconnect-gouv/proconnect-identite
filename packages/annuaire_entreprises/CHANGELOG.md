@@ -1,5 +1,41 @@
 # @proconnect-gouv/proconnect.annuaire_entreprises
 
+## 3.0.13
+
+### Patch Changes
+
+- [#2592](https://github.com/proconnect-gouv/proconnect-identite/pull/2592) [`f4cc749`](https://github.com/proconnect-gouv/proconnect-identite/commit/f4cc749d5e82d394ac6c7144728f0c33ddb0da07) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
+## 3.0.12
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+
+## 3.0.11
+
+### Patch Changes
+
+- [#2550](https://github.com/proconnect-gouv/proconnect-identite/pull/2550) [`e99f185`](https://github.com/proconnect-gouv/proconnect-identite/commit/e99f18557009db9739646be66f9b1e0bde50489f) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
+## 3.0.10
+
+### Patch Changes
+
+- [#2525](https://github.com/proconnect-gouv/proconnect-identite/pull/2525) [`f0d7e30`](https://github.com/proconnect-gouv/proconnect-identite/commit/f0d7e308dbd94fa6d729371d9806fd5915eb0c40) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
+## 3.0.9
+
+### Patch Changes
+
+- [#2430](https://github.com/proconnect-gouv/proconnect-identite/pull/2430) [`90c09db`](https://github.com/proconnect-gouv/proconnect-identite/commit/90c09db080498402ed8a6827d7d6f01bcfff942d) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
+## 3.0.8
+
+### Patch Changes
+
+- [#2427](https://github.com/proconnect-gouv/proconnect-identite/pull/2427) [`df695a6`](https://github.com/proconnect-gouv/proconnect-identite/commit/df695a6a705481e4a4c63076376a17474ce2662b) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
 ## 3.0.7
 
 ### Patch Changes

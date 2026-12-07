@@ -2,12 +2,12 @@
 
 import {
   createAuthenticatorFactory,
+  deleteAllAuthenticatorsByUserIdFactory,
   deleteAuthenticatorFactory,
   findAuthenticatorFactory,
   findAuthenticatorsByUserIdFactory,
-  updateAuthenticatorFactory,
+  renameAuthenticatorFactory,
 } from "#src/repositories/authenticator";
-import { findEmailInDeliverabilityWhiteListFactory } from "#src/repositories/email-deliverability-whitelist";
 import {
   addDomainFactory,
   findEmailDomainsByOrganizationIdFactory,
@@ -16,8 +16,6 @@ import { findFranceconnectUserinfoFactory } from "#src/repositories/franceconnec
 import {
   deleteModerationFactory,
   findModerationByIdFactory,
-  findPendingModerationFactory,
-  findRejectedModerationFactory,
   getModerationByIdFactory,
   reopenModerationFactory,
 } from "#src/repositories/moderation";
@@ -31,10 +29,8 @@ import {
   upsertAuthorizationRequestFactory,
 } from "#src/repositories/oidc-client";
 import {
-  findBySiretFactory,
   findByUserIdFactory,
   findOrganizationByIdFactory,
-  findPendingByUserIdFactory,
   getOrganizationByIdFactory,
   upsertFactory,
 } from "#src/repositories/organization";
@@ -47,7 +43,6 @@ import {
   createUserFactory,
   findByEmailFactory,
   findByMagicLinkTokenFactory,
-  findByResetPasswordTokenFactory,
   findByIdFactory as findUserByIdFactory,
   getByIdFactory,
   updateUserFactory,
@@ -84,13 +79,10 @@ export function createContext({
       authenticators: {
         create: createAuthenticatorFactory({ pg }),
         delete: deleteAuthenticatorFactory({ pg }),
+        deleteAllByUserId: deleteAllAuthenticatorsByUserIdFactory({ pg }),
         find: findAuthenticatorFactory({ pg }),
         findByUserId: findAuthenticatorsByUserIdFactory({ pg }),
-        update: updateAuthenticatorFactory({ pg }),
-      },
-      email_deliverability_whitelist: {
-        findEmailInDeliverabilityWhiteList:
-          findEmailInDeliverabilityWhiteListFactory({ pg }),
+        rename: renameAuthenticatorFactory({ pg }),
       },
       email_domains: {
         addDomain: addDomainFactory({ pg }),
@@ -100,8 +92,6 @@ export function createContext({
       moderations: {
         delete: deleteModerationFactory({ pg }),
         findById: findModerationByIdFactory({ pg }),
-        findPending: findPendingModerationFactory({ pg }),
-        findRejected: findRejectedModerationFactory({ pg }),
         getById: getModerationByIdFactory({ pg }),
         reopen: reopenModerationFactory({ pg }),
       },
@@ -116,9 +106,7 @@ export function createContext({
       },
       organizations: {
         findById: findOrganizationByIdFactory({ pg }),
-        findBySiret: findBySiretFactory({ pg }),
         findByUserId: findByUserIdFactory({ pg }),
-        findPendingByUserId: findPendingByUserIdFactory({ pg }),
         getById: getOrganizationByIdFactory({ pg }),
         upsert: upsertFactory({ pg }),
       },
@@ -136,7 +124,6 @@ export function createContext({
         findByEmail: findByEmailFactory({ pg }),
         findById: findUserByIdFactory({ pg }),
         findByMagicLinkToken: findByMagicLinkTokenFactory({ pg }),
-        findByResetPasswordToken: findByResetPasswordTokenFactory({ pg }),
         getById: getByIdFactory({ pg }),
         update: updateUserFactory({ pg }),
       },

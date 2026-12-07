@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
+import { hasRecoveryWordsConfiguredForUser } from "../../managers/recovery-words";
 import {
   getUserFromAuthenticatedSession,
   isPasskeyAuthenticatedSession,
@@ -36,14 +37,18 @@ export const get2faSignInController = async (
       !isPasskeyAuthenticatedSession(req) &&
       (await isWebauthnConfiguredForUser(id));
 
+    const showsRecoveryWordsSection =
+      await hasRecoveryWordsConfiguredForUser(id);
+
     return res.render("user/2fa-sign-in", {
-      pageTitle: "Se connecter avec la double authentification",
+      pageTitle: "Se connecter avec la connexion renforcée",
       notifications,
       hasCodeError,
       csrfToken: csrfToken(req),
       email,
       showsTotpSection,
       showsPasskeySection,
+      showsRecoveryWordsSection,
     });
   } catch (error) {
     next(error);

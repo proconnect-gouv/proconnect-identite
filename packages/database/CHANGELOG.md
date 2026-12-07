@@ -1,5 +1,29 @@
 # @proconnect-gouv/proconnect.identite.database
 
+## 3.1.1
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+
+## 3.1.0
+
+### Minor Changes
+
+- [#2424](https://github.com/proconnect-gouv/proconnect-identite/pull/2424) [`97bfc2c`](https://github.com/proconnect-gouv/proconnect-identite/commit/97bfc2ca795440d853f8e295f26f2be7a5048b67) Thanks [@rebeccadumazert](https://github.com/rebeccadumazert)! - Ajoute la colonne `users.totp_display_name`, le champ `totp_display_name` à `UserSchema` (`null` par défaut) et `authenticators.rename`, qui renomme une clé d'accès sans toucher à ses compteurs. La réinitialisation de la double authentification remet aussi ce nom à `null`.
+
+## 3.0.0
+
+### Major Changes
+
+- [#2474](https://github.com/proconnect-gouv/proconnect-identite/pull/2474) [`b214548`](https://github.com/proconnect-gouv/proconnect-identite/commit/b214548ebe9fbcf93cff73053502fcb3e2643ab5) Thanks [@douglasduteil](https://github.com/douglasduteil)! - Les colonnes horodatées de `users` (`created_at`, `updated_at`, `email_verified_at`, `last_sign_in_at`, `magic_link_sent_at`, `reset_password_sent_at`, `totp_key_verified_at`, `verify_email_sent_at`) sont typées en `Date` : Drizzle convertit les timestamps à la lecture, et une écriture `.returning()` renvoie directement un `User`. `build:schema` réapplique ce typage après `drizzle-kit pull`.
+
+## 2.1.0
+
+### Minor Changes
+
+- [#2429](https://github.com/proconnect-gouv/proconnect-identite/pull/2429) [`304e89d`](https://github.com/proconnect-gouv/proconnect-identite/commit/304e89d2169c5a112af5d1465799151ebf9a871a) Thanks [@douglasduteil](https://github.com/douglasduteil)! - AuthorizationRequestOutcomeEnum gagne la valeur signed_out : une ligne de users_oidc_clients avec outcome = 'signed_out' enregistre une déconnexion demandée par un service ; un match exhaustif sur l'enum doit traiter ce cas. Ajout de la colonne sid à users_oidc_clients (identifiant de session oidc-provider propre au service) : BaseAuthorizationRequest gagne sid obligatoire, et upsertAuthorizationRequest le conserve quand une écriture suivante de la même interaction n'en a pas
+
 ## 2.0.0
 
 ### Major Changes

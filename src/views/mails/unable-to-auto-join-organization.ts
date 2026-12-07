@@ -17,7 +17,7 @@ export function unableToAutoJoinOrganizationMd({
 Bonjour,
 
 Nous vérifions votre lien à l’organisation ${cached_libelle ? `${cached_libelle} (${siret})` : `(${siret})`}, vous recevrez un email de confirmation dès que votre compte sera validé.
-(délai moyen : 1 jour ouvré)
+(délai moyen : 1 semaine)
 
 Cordialement,
 L’équipe ProConnect

@@ -37,6 +37,10 @@ export const authenticators = pgTable(
     user_verified: boolean().default(true).notNull(),
   },
   (table) => [
+    index("idx_authenticators_user_id").using(
+      "btree",
+      table.user_id.asc().nullsLast().op("int4_ops"),
+    ),
     uniqueIndex("index_authenticators_on_credential_id").using(
       "btree",
       table.credential_id.asc().nullsLast().op("text_ops"),
@@ -56,29 +60,33 @@ export const users = pgTable(
     email: varchar().notNull(),
     encrypted_password: varchar(),
     reset_password_token: varchar(),
-    reset_password_sent_at: timestamp({ withTimezone: true, mode: "string" }),
+    reset_password_sent_at: timestamp({ withTimezone: true, mode: "date" }),
     sign_in_count: integer().default(0).notNull(),
-    last_sign_in_at: timestamp({ withTimezone: true, mode: "string" }),
-    created_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
-    updated_at: timestamp({ withTimezone: true, mode: "string" }).notNull(),
+    last_sign_in_at: timestamp({ withTimezone: true, mode: "date" }),
+    created_at: timestamp({ withTimezone: true, mode: "date" }).notNull(),
+    updated_at: timestamp({ withTimezone: true, mode: "date" }).notNull(),
     email_verified: boolean().default(false).notNull(),
     verify_email_token: varchar(),
-    verify_email_sent_at: timestamp({ withTimezone: true, mode: "string" }),
+    verify_email_sent_at: timestamp({ withTimezone: true, mode: "date" }),
     given_name: varchar(),
     family_name: varchar(),
     phone_number: varchar(),
     job: varchar(),
     magic_link_token: varchar(),
-    magic_link_sent_at: timestamp({ withTimezone: true, mode: "string" }),
-    email_verified_at: timestamp({ withTimezone: true, mode: "string" }),
+    magic_link_sent_at: timestamp({ withTimezone: true, mode: "date" }),
+    email_verified_at: timestamp({ withTimezone: true, mode: "date" }),
     current_challenge: varchar(),
     needs_inclusionconnect_welcome_page: boolean().default(false).notNull(),
     needs_inclusionconnect_onboarding_help: boolean().default(false).notNull(),
     encrypted_totp_key: varchar(),
-    totp_key_verified_at: timestamp({ withTimezone: true, mode: "string" }),
+    totp_key_verified_at: timestamp({ withTimezone: true, mode: "date" }),
     force_2fa: boolean().default(false).notNull(),
+    totp_display_name: varchar({ length: 50 }),
   },
   (table) => [
+    index("idx_users_magic_link_token")
+      .using("btree", table.magic_link_token.asc().nullsLast().op("text_ops"))
+      .where(sql`(magic_link_token IS NOT NULL)`),
     uniqueIndex("index_users_on_email").using(
       "btree",
       table.email.asc().nullsLast().op("text_ops"),
@@ -281,6 +289,38 @@ export const recovery_words = pgTable(
   ],
 );
 
+export const activity_logs = pgTable(
+  "activity_logs",
+  {
+    id: serial().primaryKey().notNull(),
+    action: varchar().notNull(),
+    actor_ref: varchar().notNull(),
+    actor_type: varchar().notNull(),
+    app: varchar().notNull(),
+    context: jsonb().notNull(),
+    created_at: timestamp({ withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    interaction_cid: varchar(),
+    moderation_id: integer(),
+    organization_id: integer(),
+    user_id: integer(),
+    cause_activity_id: integer(),
+  },
+  (table) => [
+    index("idx_activity_logs_organization_id_created_at").using(
+      "btree",
+      table.organization_id.asc().nullsLast().op("int4_ops"),
+      table.created_at.asc().nullsLast().op("timestamptz_ops"),
+    ),
+    index("idx_activity_logs_user_id_created_at").using(
+      "btree",
+      table.user_id.asc().nullsLast().op("timestamptz_ops"),
+      table.created_at.asc().nullsLast().op("int4_ops"),
+    ),
+  ],
+);
+
 export const users_oidc_clients = pgTable(
   "users_oidc_clients",
   {
@@ -294,6 +334,7 @@ export const users_oidc_clients = pgTable(
     user_ip_address: varchar(),
     interaction_cid: varchar(),
     outcome: varchar(),
+    sid: varchar(),
   },
   (table) => [
     uniqueIndex("idx_users_oidc_clients_interaction_cid")
@@ -325,38 +366,6 @@ export const users_oidc_clients = pgTable(
     })
       .onUpdate("cascade")
       .onDelete("set null"),
-  ],
-);
-
-export const activity_logs = pgTable(
-  "activity_logs",
-  {
-    id: serial().primaryKey().notNull(),
-    action: varchar().notNull(),
-    actor_ref: varchar().notNull(),
-    actor_type: varchar().notNull(),
-    app: varchar().notNull(),
-    context: jsonb().notNull(),
-    created_at: timestamp({ withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    interaction_cid: varchar(),
-    moderation_id: integer(),
-    organization_id: integer(),
-    user_id: integer(),
-    cause_activity_id: integer(),
-  },
-  (table) => [
-    index("idx_activity_logs_organization_id_created_at").using(
-      "btree",
-      table.organization_id.asc().nullsLast().op("int4_ops"),
-      table.created_at.asc().nullsLast().op("timestamptz_ops"),
-    ),
-    index("idx_activity_logs_user_id_created_at").using(
-      "btree",
-      table.user_id.asc().nullsLast().op("timestamptz_ops"),
-      table.created_at.asc().nullsLast().op("int4_ops"),
-    ),
   ],
 );
 

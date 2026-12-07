@@ -18,23 +18,28 @@ import {
   deleteTotpConfiguration,
   generateTotpRegistrationOptions,
   isTotpConfiguredForUser,
+  renameTotpConfiguration,
 } from "../managers/totp";
 import {
   sendAddFreeTOTPEmail,
   sendDeleteFreeTOTPApplicationEmail,
 } from "../managers/user";
 import { csrfToken } from "../middlewares/csrf-protection";
-import { codeSchema } from "../services/custom-zod-schemas";
+import {
+  codeSchema,
+  mfaDisplayNameSchema,
+} from "../services/custom-zod-schemas";
 import getNotificationsFromRequest, {
   getNotificationLabelFromRequest,
 } from "../services/get-notifications-from-request";
 
-export const getTotpConfigurationController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
+export const getTotpConfigurationControllerFactory =
+  ({
+    template,
+  }: {
+    template: "user/totp-configuration" | "totp-configuration";
+  }) =>
+  async (req: Request, res: Response) => {
     const { id: user_id, email } = getUserFromAuthenticatedSession(req);
 
     const existingTemporaryTotpKey = getTemporaryTotpKey(req);
@@ -49,8 +54,8 @@ export const getTotpConfigurationController = async (
 
     const { "totp-tool-type": totpToolType } = req.query;
 
-    return res.render("totp-configuration", {
-      pageTitle: "Configuration TOTP",
+    return res.render(template, {
+      pageTitle: "Configurer un code à usage unique",
       notifications: await getNotificationsFromRequest(req),
       hasCodeError,
       csrfToken: csrfToken(req),
@@ -59,78 +64,98 @@ export const getTotpConfigurationController = async (
       qrCodeDataUrl,
       totpToolType,
     });
-  } catch (error) {
-    next(error);
-  }
-};
+  };
 
-export const postTotpConfigurationController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const schema = z.object({
-      totpToken: codeSchema(),
-    });
-    const { totpToken } = await schema.parseAsync(req.body);
+export const postTotpConfigurationMiddlewareFactory =
+  ({
+    successRedirectUrl,
+    errorRedirectUrl,
+  }: {
+    successRedirectUrl?: string;
+    errorRedirectUrl: string;
+  }) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const schema = z.object({
+        totpToken: codeSchema(),
+        totpDisplayName: mfaDisplayNameSchema(),
+      });
+      const { totpToken, totpDisplayName } = schema.parse(req.body);
 
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
-    const temporaryTotpKey = getTemporaryTotpKey(req);
+      const { id: user_id } = getUserFromAuthenticatedSession(req);
+      const temporaryTotpKey = getTemporaryTotpKey(req);
 
-    if (!temporaryTotpKey) {
-      throw new NotFoundError();
-    }
+      if (!temporaryTotpKey) {
+        throw new NotFoundError();
+      }
 
-    const updatedUser = await confirmTotpRegistration(
-      user_id,
-      temporaryTotpKey,
-      totpToken,
-    );
-
-    deleteTemporaryTotpKey(req);
-    addAuthenticationMethodReferenceInSession(req, res, updatedUser, "totp");
-
-    await sendAddFreeTOTPEmail({ user_id });
-
-    return res.redirect(
-      "/connection-and-account?notification=authenticator_added",
-    );
-  } catch (error) {
-    if (error instanceof InvalidTotpTokenError) {
-      const { "totp-tool-type": totpToolType } = req.body;
-      const totpToolTypeParam = totpToolType
-        ? `&totp-tool-type=${encodeURIComponent(totpToolType)}`
-        : "";
-      return res.redirect(
-        `/totp-configuration?notification=invalid_totp_token${totpToolTypeParam}`,
+      const updatedUser = await confirmTotpRegistration(
+        user_id,
+        temporaryTotpKey,
+        totpToken,
+        totpDisplayName,
       );
-    }
 
-    next(error);
-  }
-};
+      deleteTemporaryTotpKey(req);
+      addAuthenticationMethodReferenceInSession(req, res, updatedUser, "totp");
+
+      await sendAddFreeTOTPEmail({ user_id });
+
+      req.session.pendingGreetingsForConfiguredMfa = true;
+
+      if (successRedirectUrl) {
+        return res.redirect(successRedirectUrl);
+      }
+
+      return next();
+    } catch (error) {
+      if (error instanceof InvalidTotpTokenError) {
+        const { "totp-tool-type": totpToolType } = req.body;
+        const totpToolTypeParam = totpToolType
+          ? `&totp-tool-type=${encodeURIComponent(totpToolType)}`
+          : "";
+        return res.redirect(`${errorRedirectUrl}${totpToolTypeParam}`);
+      }
+
+      next(error);
+    }
+  };
 
 export const postDeleteTotpConfigurationController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-    const updatedUser = await deleteTotpConfiguration(user_id);
+  const updatedUser = await deleteTotpConfiguration(user_id);
 
-    updateUserInAuthenticatedSession(req, updatedUser);
+  updateUserInAuthenticatedSession(req, updatedUser);
 
-    await sendDeleteFreeTOTPApplicationEmail({ user_id });
+  await sendDeleteFreeTOTPApplicationEmail({ user_id });
 
-    return res.redirect(
-      `/connection-and-account?notification=authenticator_successfully_deleted`,
-    );
-  } catch (error) {
-    next(error);
-  }
+  return res.redirect(
+    `/connection-and-account?notification=authenticator_successfully_deleted`,
+  );
+};
+
+export const postRenameTotpConfigurationController = async (
+  req: Request,
+  res: Response,
+) => {
+  const schema = z.object({
+    totpDisplayName: mfaDisplayNameSchema(),
+  });
+  const { totpDisplayName } = schema.parse(req.body);
+
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+  const updatedUser = await renameTotpConfiguration(user_id, totpDisplayName);
+
+  updateUserInAuthenticatedSession(req, updatedUser);
+
+  return res.redirect(
+    "/connection-and-account?notification=authenticator_successfully_renamed",
+  );
 };
 
 export const postSignInWithTotpController = async (
@@ -143,7 +168,7 @@ export const postSignInWithTotpController = async (
       totpToken: codeSchema(),
     });
 
-    const { totpToken } = await schema.parseAsync(req.body);
+    const { totpToken } = schema.parse(req.body);
 
     const { id: user_id } = getUserFromAuthenticatedSession(req);
 

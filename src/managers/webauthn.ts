@@ -1,3 +1,4 @@
+import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import {
   NotFoundError,
   UserNotFoundError,
@@ -15,6 +16,7 @@ import {
   verifyRegistrationResponse,
   type WebAuthnCredential,
 } from "@simplewebauthn/server";
+import { eq, sql } from "drizzle-orm";
 import { isEmpty } from "lodash-es";
 import { AssertionError } from "node:assert";
 import { APPLICATION_NAME, HOST, WEBSITE_IDENTIFIER } from "../config/env";
@@ -22,7 +24,7 @@ import {
   WebauthnAuthenticationFailedError,
   WebauthnRegistrationFailedError,
 } from "../config/errors";
-import { context } from "../connectors/context";
+import { context, db } from "../connectors/context";
 import { getAuthenticatorFriendlyName } from "../connectors/github-passkey-authenticator-aaguids";
 import { formatDate } from "../services/date-format";
 import { logger, track } from "../services/log";
@@ -115,6 +117,30 @@ export const deleteUserAuthenticator = async (
   return getAuthenticatorDisplayName(authenticator);
 };
 
+export const deleteAllUserAuthenticators = async (user_id: number) => {
+  await authenticators.deleteAllByUserId(user_id);
+
+  if (!(await is2FACapable(user_id))) {
+    await disableForce2fa(user_id);
+  }
+};
+export const renameUserAuthenticator = async (
+  user_id: number,
+  credential_id: string,
+  display_name: string | null,
+) => {
+  const authenticator = await authenticators.rename(
+    user_id,
+    credential_id,
+    display_name,
+  );
+
+  if (isEmpty(authenticator)) {
+    throw new NotFoundError();
+  }
+
+  return authenticator;
+};
 export const getRegistrationOptions = async (email: string) => {
   const user = await users.findByEmail(email);
 
@@ -376,12 +402,15 @@ export const verifyAuthentication = async ({
     userVerified,
   } = authenticationInfo;
 
-  await authenticators.update(newCredentialID, {
-    // for some reason, newCounter is not incremented in authenticationInfo
-    counter: newCounter,
-    last_used_at: new Date(),
-    usage_count: authenticator.usage_count + 1,
-  });
+  await db
+    .update(schema.authenticators)
+    .set({
+      // for some reason, newCounter is not incremented in authenticationInfo
+      counter: newCounter,
+      last_used_at: sql`now()`,
+      usage_count: sql`${schema.authenticators.usage_count} + 1`,
+    })
+    .where(eq(schema.authenticators.credential_id, newCredentialID));
 
   return { userVerified, user };
 };

@@ -1,26 +1,17 @@
-import { NotFoundError } from "@proconnect-gouv/proconnect.identite/errors";
 import type { NextFunction, Request, Response } from "express";
+import HttpErrors from "http-errors";
 import { z } from "zod";
-import { InvalidTotpTokenError } from "../../config/errors";
+import { UserIsNot2faCapableError } from "../../config/errors";
+import { isUserInAdministrationEtat } from "../../managers/organization/main";
 import {
-  addAuthenticationMethodReferenceInSession,
-  getUserFromAuthenticatedSession,
-} from "../../managers/session/authenticated";
-import {
-  deleteTemporaryTotpKey,
-  getTemporaryTotpKey,
-  setTemporaryTotpKey,
-} from "../../managers/session/temporary-totp-key";
-import {
-  confirmTotpRegistration,
-  generateTotpRegistrationOptions,
-} from "../../managers/totp";
-import { sendAddFreeTOTPEmail } from "../../managers/user";
+  createRecoveryWordsForUser,
+  markRecoveryWordsIncentiveAsSeen,
+} from "../../managers/recovery-words";
+import { getUserFromAuthenticatedSession } from "../../managers/session/authenticated";
 import { csrfToken } from "../../middlewares/csrf-protection";
-import { codeSchema } from "../../services/custom-zod-schemas";
-import getNotificationsFromRequest, {
-  getNotificationLabelFromRequest,
-} from "../../services/get-notifications-from-request";
+import { optionalBooleanSchema } from "../../services/custom-zod-schemas";
+import { getDeviceTypeStep } from "../../services/detect-platform";
+import getNotificationsFromRequest from "../../services/get-notifications-from-request";
 
 export const getTwoFactorsAuthenticationChoiceController = async (
   req: Request,
@@ -29,7 +20,7 @@ export const getTwoFactorsAuthenticationChoiceController = async (
 ) => {
   try {
     return res.render("user/double-authentication-choice", {
-      pageTitle: "Choisir un mode de double authentification",
+      pageTitle: "Choisir un mode de connexion renforcée",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
       spName: req.session.spName,
@@ -58,81 +49,6 @@ export const getIsTotpAppInstalledController = async (
   }
 };
 
-export const getTotpConfigurationController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { email } = getUserFromAuthenticatedSession(req);
-    const existingTemporaryTotpKey = getTemporaryTotpKey(req);
-    const { totpKey, humanReadableTotpKey, qrCodeDataUrl } =
-      await generateTotpRegistrationOptions(email, existingTemporaryTotpKey);
-    setTemporaryTotpKey(req, totpKey);
-
-    const notificationLabel = await getNotificationLabelFromRequest(req);
-    const hasCodeError = notificationLabel === "invalid_totp_token";
-
-    const { "totp-tool-type": totpToolType } = req.query;
-
-    return res.render("user/totp-configuration", {
-      pageTitle: "Configurer un code à usage unique",
-      notifications: await getNotificationsFromRequest(req),
-      hasCodeError,
-      csrfToken: csrfToken(req),
-      humanReadableTotpKey,
-      qrCodeDataUrl,
-      totpToolType,
-    });
-  } catch (error) {
-    next(error);
-  }
-};
-
-export const postTotpConfigurationController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const schema = z.object({
-      totpToken: codeSchema(),
-    });
-    const { totpToken } = await schema.parseAsync(req.body);
-
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
-    const temporaryTotpKey = getTemporaryTotpKey(req);
-
-    if (!temporaryTotpKey) {
-      throw new NotFoundError();
-    }
-
-    const updatedUser = await confirmTotpRegistration(
-      user_id,
-      temporaryTotpKey,
-      totpToken,
-    );
-    deleteTemporaryTotpKey(req);
-    addAuthenticationMethodReferenceInSession(req, res, updatedUser, "totp");
-
-    await sendAddFreeTOTPEmail({ user_id });
-
-    return res.redirect("/users/2fa-successfully-configured");
-  } catch (error) {
-    if (error instanceof InvalidTotpTokenError) {
-      const { "totp-tool-type": totpToolType } = req.body;
-      const totpToolTypeParam = totpToolType
-        ? `&totp-tool-type=${encodeURIComponent(totpToolType)}`
-        : "";
-      return res.redirect(
-        `/users/totp-configuration?notification=invalid_totp_token${totpToolTypeParam}`,
-      );
-    }
-
-    next(error);
-  }
-};
-
 export const get2faSuccessfullyConfiguredController = async (
   req: Request,
   res: Response,
@@ -140,10 +56,62 @@ export const get2faSuccessfullyConfiguredController = async (
 ) => {
   try {
     return res.render("user/2fa-successfully-configured", {
-      pageTitle: "Votre double authentification est bien configurée",
+      pageTitle: "Votre connexion renforcée est bien configurée",
       csrfToken: csrfToken(req),
       spName: req.session.spName,
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getRecoveryWordsIncentiveController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    return res.render("user/recovery-words-incentive", {
+      pageTitle: "Sauvegardez vos mots de secours",
+      csrfToken: csrfToken(req),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const postRecoveryWordsSetupController = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+    const recoveryWords = await createRecoveryWordsForUser(user_id);
+
+    return res.render("user/recovery-words-setup", {
+      pageTitle: "Sauvegarder vos mots de secours",
+      csrfToken: csrfToken(req),
+      recoveryWords: recoveryWords.split("-"),
+      isAdministrationEtat: await isUserInAdministrationEtat(user_id),
+    });
+  } catch (error) {
+    if (error instanceof UserIsNot2faCapableError) {
+      return next(new HttpErrors.UnprocessableEntity());
+    }
+    next(error);
+  }
+};
+
+export const postRecoveryWordsSkipMiddleware = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) => {
+  try {
+    markRecoveryWordsIncentiveAsSeen(req);
+    return next();
   } catch (error) {
     next(error);
   }
@@ -177,9 +145,26 @@ export const getMfaDecisionHelperController = async (
         return res.redirect("/users/mfa-decision-helper/can-install-software");
     }
 
+    const schema = z.object({
+      query: z.object({
+        manual: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { manual },
+    } = await schema.parseAsync({ query: req.query });
+
+    const step = getDeviceTypeStep(req.headers["user-agent"], manual);
+
+    if (step.kind === "redirect") {
+      return res.redirect(
+        `/users/mfa-decision-helper/${step.to}?detected=true`,
+      );
+    }
     return res.render("user/mfa-decision-helper/index", {
       pageTitle: "Trouver la meilleure méthode de 2FA",
       csrfToken: csrfToken(req),
+      showMacOption: step.showMacOption,
     });
   } catch (error) {
     next(error);
@@ -192,10 +177,20 @@ export const getMfaDecisionHelperPasskeyController = async (
   next: NextFunction,
 ) => {
   try {
+    const schema = z.object({
+      query: z.object({
+        detected: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { detected },
+    } = await schema.parseAsync({ query: req.query });
+
     return res.render("user/mfa-decision-helper/passkey", {
-      pageTitle: "Passkey de votre ordinateur",
+      pageTitle: "Clé d'accès de votre ordinateur",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);
@@ -221,10 +216,20 @@ export const getMfaDecisionHelperCanInstallSoftwareController = async (
         );
     }
 
+    const schema = z.object({
+      query: z.object({
+        detected: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { detected },
+    } = await schema.parseAsync({ query: req.query });
+
     return res.render("user/mfa-decision-helper/can-install-software/index", {
       pageTitle: "Choisir la meilleure méthode pour vous",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);
@@ -240,7 +245,7 @@ export const getMfaDecisionHelperCanInstallSoftwareSoftwareController = async (
     return res.render(
       "user/mfa-decision-helper/can-install-software/software",
       {
-        pageTitle: "Codes à usage unique (TOTP)",
+        pageTitle: "Codes à usage unique",
         csrfToken: csrfToken(req),
       },
     );
@@ -299,7 +304,7 @@ export const getMfaDecisionHelperCanInstallSoftwareSmartphoneAppController =
       return res.render(
         "user/mfa-decision-helper/can-install-software/smartphone-app",
         {
-          pageTitle: "Codes à usage unique (TOTP)",
+          pageTitle: "Codes à usage unique",
           csrfToken: csrfToken(req),
         },
       );

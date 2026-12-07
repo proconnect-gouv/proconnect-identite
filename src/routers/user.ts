@@ -17,9 +17,18 @@ import {
   postJoinOrganizationMiddleware,
   postQuitUserOrganizationController,
 } from "../controllers/organization";
-import { postSignInWithTotpController } from "../controllers/totp";
+import {
+  getTotpConfigurationControllerFactory,
+  postSignInWithTotpController,
+  postTotpConfigurationMiddlewareFactory,
+} from "../controllers/totp";
 import { postDeleteUserController } from "../controllers/user/delete";
 
+import {
+  getAccountRecoveredController,
+  getRecoverUserAccountController,
+  postRecoverUserAccountController,
+} from "../controllers/2fa";
 import { get2faSignInController } from "../controllers/user/2fa-sign-in";
 import {
   postCancelModerationAndRedirectControllerFactory,
@@ -68,10 +77,11 @@ import {
   getMfaDecisionHelperCanInstallSoftwareSoftwareController,
   getMfaDecisionHelperController,
   getMfaDecisionHelperPasskeyController,
-  getTotpConfigurationController,
+  getRecoveryWordsIncentiveController,
   getTwoFactorsAuthenticationChoiceController,
   post2faSuccessfullyConfiguredMiddleware,
-  postTotpConfigurationController,
+  postRecoveryWordsSetupController,
+  postRecoveryWordsSkipMiddleware,
 } from "../controllers/user/two-factors-authentication-configuration";
 import {
   getChangePasswordController,
@@ -91,7 +101,7 @@ import {
 import { getWelcomeController } from "../controllers/user/welcome";
 import {
   postVerifyFirstFactorAuthenticationController,
-  postVerifyRegistrationControllerFactory,
+  postVerifyRegistrationMiddlewareFactory,
   postVerifySecondFactorAuthenticationController,
 } from "../controllers/webauthn";
 import { csrfProtectionMiddleware } from "../middlewares/csrf-protection";
@@ -104,6 +114,7 @@ import {
   userCanSeeInclusionConnectWelcomePageGuardMiddleware,
   userCanSelectAnOrganizationGuardMiddleware,
   userCanSetupMfaGuardMiddleware,
+  userCanSetupRecoveryWordsGuardMiddleware,
   userComplyWithAllRequirementsGuardMiddleware,
   userIsAuthenticatedGuardMiddleware,
 } from "../middlewares/navigation-guards";
@@ -111,6 +122,7 @@ import {
   authenticatorRateLimiterMiddleware,
   officialContactEmailVerificationRateLimiterMiddleware,
   passwordRateLimiterMiddleware,
+  recoveryWordsRateLimiterMiddleware,
   sendEmailVerificationRateLimiterMiddleware,
   sendMagicLinkRateLimiterMiddleware,
   verifyEmailRateLimiterMiddleware,
@@ -196,7 +208,9 @@ export const userRouter = () => {
     "/totp-configuration",
     userCanSetupMfaGuardMiddleware,
     csrfProtectionMiddleware,
-    getTotpConfigurationController,
+    getTotpConfigurationControllerFactory({
+      template: "user/totp-configuration",
+    }),
   );
 
   userRouter.post(
@@ -204,7 +218,43 @@ export const userRouter = () => {
     userCanSetupMfaGuardMiddleware,
     csrfProtectionMiddleware,
     authenticatorRateLimiterMiddleware,
-    postTotpConfigurationController,
+    postTotpConfigurationMiddlewareFactory({
+      errorRedirectUrl:
+        "/users/totp-configuration?notification=invalid_totp_token",
+    }),
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
+  );
+
+  userRouter.get(
+    "/recovery-words-incentive",
+    userCanBePromptedForMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    getRecoveryWordsIncentiveController,
+  );
+
+  userRouter.post(
+    "/recovery-words-skip",
+    userCanBePromptedForMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    postRecoveryWordsSkipMiddleware,
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
+  );
+
+  userRouter.post(
+    "/recovery-words-setup",
+    userCanSetupRecoveryWordsGuardMiddleware,
+    csrfProtectionMiddleware,
+    postRecoveryWordsSetupController,
+  );
+
+  userRouter.post(
+    "/recovery-words-setup-completion",
+    userCanAccessAppGuardMiddleware,
+    csrfProtectionMiddleware,
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
   );
 
   userRouter.get(
@@ -247,6 +297,27 @@ export const userRouter = () => {
     postVerifySecondFactorAuthenticationController,
     userComplyWithAllRequirementsGuardMiddleware,
     issueSessionOrRedirectController,
+  );
+
+  userRouter.get(
+    "/recover-user-account",
+    userCanBePromptedForMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    getRecoverUserAccountController,
+  );
+
+  userRouter.post(
+    "/recover-user-account",
+    userCanBePromptedForMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    recoveryWordsRateLimiterMiddleware,
+    postRecoverUserAccountController,
+  );
+
+  userRouter.get(
+    "/account-recovered",
+    isUserGuardMiddleware,
+    getAccountRecoveredController,
   );
 
   userRouter.get(
@@ -312,10 +383,12 @@ export const userRouter = () => {
     "/passkeys/verify-registration",
     userCanSetupMfaGuardMiddleware,
     csrfProtectionMiddleware,
-    postVerifyRegistrationControllerFactory(
-      "/users/2fa-successfully-configured",
-      "/users/double-authentication-choice?notification=invalid_passkey",
-    ),
+    postVerifyRegistrationMiddlewareFactory({
+      errorRedirectUrl:
+        "/users/double-authentication-choice?notification=invalid_passkey",
+    }),
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
   );
 
   userRouter.get(
