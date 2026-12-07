@@ -1,11 +1,14 @@
 //
 
 import { createTestingHandler } from "#src/api";
+import { FRANCECONNECT_CITIZENS } from "#src/api/data/franceconnect";
+import { FranceConnectUserInfoResponseSchema } from "@proconnect-gouv/proconnect.identite/types";
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
 import { deepEqual, equal, ok } from "node:assert/strict";
 import { describe, it } from "node:test";
 import { join } from "path";
+import { z } from "zod";
 
 //
 async function HttpTestingServer() {
@@ -181,6 +184,8 @@ describe("oidc.franceconnect.gouv.fr", () => {
   it("POST /api/v2/token with another redirect_uri --> 400 invalid_grant, code kept", async () => {
     using http = await HttpTestingServer();
     const redirect_uri = `${http.origin}/callback`;
+    const [citizen] = FRANCECONNECT_CITIZENS.values();
+    ok(citizen);
     const authorize = await http.fetch(
       `/oidc.franceconnect.gouv.fr/api/v2/authorize?${new URLSearchParams({
         acr_values: "eidas1",
@@ -193,7 +198,24 @@ describe("oidc.franceconnect.gouv.fr", () => {
       })}`,
       { redirect: "manual" },
     );
-    const code = authorize.headers.get("location")?.split("/").at(-2) ?? "";
+    const sign_in = await fetch(
+      new URL(authorize.headers.get("location") ?? "", authorize.url),
+      {
+        body: new URLSearchParams(
+          Object.fromEntries(
+            Object.entries(citizen.user_info).map(([key, value]) => [
+              key,
+              String(value),
+            ]),
+          ),
+        ),
+        method: "POST",
+        redirect: "manual",
+      },
+    );
+    const code =
+      new URL(sign_in.headers.get("location") ?? "").searchParams.get("code") ??
+      "";
     const token = (redirect_uri: string) =>
       http.fetch("/oidc.franceconnect.gouv.fr/api/v2/token", {
         body: new URLSearchParams({
@@ -206,10 +228,23 @@ describe("oidc.franceconnect.gouv.fr", () => {
 
     const rejected = await token(`${http.origin}/other`);
     const accepted = await token(redirect_uri);
+    const { access_token } = z
+      .object({ access_token: z.string() })
+      .parse(await accepted.json());
+    const userinfo = await http.fetch(
+      "/oidc.franceconnect.gouv.fr/api/v2/userinfo",
+      {
+        headers: { authorization: `Bearer ${access_token}` },
+      },
+    );
 
     equal(rejected.status, 400);
     deepEqual(await rejected.json(), { error: "invalid_grant" });
     equal(accepted.status, 200);
+    deepEqual(
+      FranceConnectUserInfoResponseSchema.parse(await userinfo.json()),
+      citizen.user_info,
+    );
   });
 
   it("GET /interaction/unknown/login --> 500 Internal Server Error", async () => {
