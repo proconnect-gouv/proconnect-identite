@@ -4,4 +4,14 @@
     "local>proconnect-gouv/renovate-config",
     "local>proconnect-gouv/renovate-config:scalingo",
   ],
+  packageRules: [
+    {
+      enabled: false,
+      matchPackageNames: ["@simplewebauthn/**"],
+    },
+    {
+      groupName: "maildev",
+      matchPackageNames: ["*maildev*"],
+    },
+  ],
 }
