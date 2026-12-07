@@ -3,7 +3,7 @@
 import { createTestingHandler } from "#src/api";
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
-import { equal, ok } from "node:assert/strict";
+import { deepEqual, equal, ok } from "node:assert/strict";
 import { describe, it } from "node:test";
 import { join } from "path";
 
@@ -23,6 +23,7 @@ async function HttpTestingServer() {
   const address = server.address() as AddressInfo;
 
   return {
+    origin: `http://localhost:${address.port}`,
     fetch(path: string, init?: RequestInit) {
       return fetch(
         join(`http://localhost:${address.port}`, basePath, path),
@@ -158,6 +159,66 @@ describe("oidc.franceconnect.gouv.fr", () => {
     equal(response.status, 200);
     equal(response.statusText, "OK");
     equal(await response.text(), "ok");
+  });
+
+  it("POST /api/v2/token with an unknown code --> 400 invalid_grant", async () => {
+    using http = await HttpTestingServer();
+    const response = await http.fetch(
+      "/oidc.franceconnect.gouv.fr/api/v2/token",
+      {
+        body: new URLSearchParams({
+          code: "unknown",
+          grant_type: "authorization_code",
+          redirect_uri: "http://localhost/callback",
+        }),
+        method: "POST",
+      },
+    );
+    equal(response.status, 400);
+    deepEqual(await response.json(), { error: "invalid_grant" });
+  });
+
+  it("POST /api/v2/token with another redirect_uri --> 400 invalid_grant, code kept", async () => {
+    using http = await HttpTestingServer();
+    const redirect_uri = `${http.origin}/callback`;
+    const authorize = await http.fetch(
+      `/oidc.franceconnect.gouv.fr/api/v2/authorize?${new URLSearchParams({
+        acr_values: "eidas1",
+        client_id: "client",
+        nonce: "n".repeat(22),
+        redirect_uri,
+        response_type: "code",
+        scope: "openid",
+        state: "s".repeat(22),
+      })}`,
+      { redirect: "manual" },
+    );
+    const code = authorize.headers.get("location")?.split("/").at(-2) ?? "";
+    const token = (redirect_uri: string) =>
+      http.fetch("/oidc.franceconnect.gouv.fr/api/v2/token", {
+        body: new URLSearchParams({
+          code,
+          grant_type: "authorization_code",
+          redirect_uri,
+        }),
+        method: "POST",
+      });
+
+    const rejected = await token(`${http.origin}/other`);
+    const accepted = await token(redirect_uri);
+
+    equal(rejected.status, 400);
+    deepEqual(await rejected.json(), { error: "invalid_grant" });
+    equal(accepted.status, 200);
+  });
+
+  it("GET /interaction/unknown/login --> 500 Internal Server Error", async () => {
+    using http = await HttpTestingServer();
+    const response = await http.fetch(
+      "/oidc.franceconnect.gouv.fr/interaction/unknown/login",
+    );
+    equal(response.status, 500);
+    equal(await response.text(), "Internal Server Error");
   });
 
   it("GET /api/v2/.well-known/openid-configuration --> 200 OK", async () => {
