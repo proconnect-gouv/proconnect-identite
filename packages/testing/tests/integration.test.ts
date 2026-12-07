@@ -23,6 +23,7 @@ async function HttpTestingServer() {
   const address = server.address() as AddressInfo;
 
   return {
+    origin: `http://localhost:${address.port}`,
     fetch(path: string, init?: RequestInit) {
       return fetch(
         join(`http://localhost:${address.port}`, basePath, path),
@@ -170,6 +171,77 @@ describe("oidc.franceconnect.gouv.fr", () => {
     const body = (await response.json()) as { issuer: string };
     ok(body);
     equal(body.issuer, "oidc.franceconnect.localhost");
+  });
+
+  it("POST /interaction/:code/login --> 302 to the redirect_uri with the code", async () => {
+    using http = await HttpTestingServer();
+    const state = "s".repeat(22);
+    const authorize = await http.fetch(
+      `/oidc.franceconnect.gouv.fr/api/v2/authorize?${new URLSearchParams({
+        acr_values: "eidas1",
+        client_id: "client",
+        nonce: "n".repeat(22),
+        redirect_uri: `${http.origin}/callback`,
+        response_type: "code",
+        scope: "openid",
+        state,
+      })}`,
+      { redirect: "manual" },
+    );
+    const login_url = new URL(
+      authorize.headers.get("location") ?? "",
+      authorize.url,
+    );
+    const code = login_url.pathname.split("/").at(-2);
+
+    const response = await fetch(login_url, {
+      body: new URLSearchParams({
+        birthcountry: "99100",
+        birthdate: "2001-01-01",
+        birthplace: "75107",
+        family_name: "Dupont",
+        gender: "male",
+        given_name: "Jean",
+        sub: "sub",
+      }),
+      method: "POST",
+      redirect: "manual",
+    });
+
+    equal(response.status, 302);
+    equal(
+      response.headers.get("location"),
+      `${http.origin}/callback?code=${code}&iss=oidc.franceconnect.localhost&state=${state}`,
+    );
+  });
+
+  it("GET /api/v2/authorize with a quote in the redirect_uri host --> 400 Bad Request", async () => {
+    using http = await HttpTestingServer();
+    const response = await http.fetch(
+      `/oidc.franceconnect.gouv.fr/api/v2/authorize?${new URLSearchParams({
+        acr_values: "eidas1",
+        client_id: "client",
+        nonce: "n".repeat(22),
+        redirect_uri: `http://a"onmouseover=alert(1)//x`,
+        response_type: "code",
+        scope: "openid",
+        state: "s".repeat(22),
+      })}`,
+      { redirect: "manual" },
+    );
+    equal(response.status, 400);
+  });
+
+  it("GET /api/v2/session/end with a post_logout_redirect_uri on another host --> 400 Bad Request", async () => {
+    using http = await HttpTestingServer();
+    const response = await http.fetch(
+      `/oidc.franceconnect.gouv.fr/api/v2/session/end?${new URLSearchParams({
+        id_token_hint: "id_token",
+        post_logout_redirect_uri: "https://evil.example/",
+        state: "state",
+      })}`,
+    );
+    equal(response.status, 400);
   });
 });
 

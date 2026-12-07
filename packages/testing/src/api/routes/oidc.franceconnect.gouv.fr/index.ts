@@ -52,11 +52,18 @@ const AuthorizationEndpointQueryParams = z.object({
   client_id: z.string(),
   nonce: z.string().min(22),
   prompt: z.string().default("login"),
-  redirect_uri: z.string(),
+  redirect_uri: z.url({ protocol: /^https?$/ }),
   response_type: z.string(),
   scope: z.string(),
   state: z.string().min(22),
 });
+
+//
+
+function sameHostUrl(uri: string, request_url: string) {
+  const url = new URL(uri);
+  return url.host === new URL(request_url).host ? url : null;
+}
 
 //
 
@@ -79,8 +86,11 @@ export const TestingOidcFranceConnectRouter = new Hono<{
   .get(
     "/api/v2/authorize",
     zValidator("query", AuthorizationEndpointQueryParams),
-    async ({ req, redirect }) => {
+    async ({ req, redirect, text }) => {
       const { client_id, redirect_uri, state, nonce } = req.valid("query");
+      if (!sameHostUrl(redirect_uri, req.url))
+        return text("redirect_uri must be on this host", 400);
+
       const codeValue = `_${Date.now()}`;
       CODE_MAP.set(codeValue, { client_id, nonce, redirect_uri, state });
 
@@ -93,14 +103,16 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       "query",
       z.object({
         id_token_hint: z.string(),
-        post_logout_redirect_uri: z.string().url(),
+        post_logout_redirect_uri: z.url({ protocol: /^https?$/ }),
         state: z.string(),
       }),
     ),
-    ({ req }) => {
+    ({ req, text }) => {
       const { post_logout_redirect_uri, state } = req.valid("query");
 
-      const redirect_url = new URL(post_logout_redirect_uri);
+      const redirect_url = sameHostUrl(post_logout_redirect_uri, req.url);
+      if (!redirect_url)
+        return text("post_logout_redirect_uri must be on this host", 400);
       redirect_url.searchParams.set("state", state);
 
       const html = new TextEncoder().encode(
@@ -180,22 +192,24 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       },
     }),
     zValidator("param", z.object({ code: z.string() })),
-    async ({ env: { ISSUER }, html, req }) => {
+    async ({ env: { ISSUER }, html, req, text }) => {
       const { code } = req.valid("param");
       const codeObj = CODE_MAP.get(code);
       if (!codeObj) throw new Error("Invalid authorization code");
 
-      const { redirect_uri } = codeObj;
-      const redirect_to_sp_params = new URLSearchParams({
+      const redirect_to_sp_url = sameHostUrl(codeObj.redirect_uri, req.url);
+      if (!redirect_to_sp_url)
+        return text("redirect_uri must be on this host", 400);
+      redirect_to_sp_url.search = new URLSearchParams({
         error: "access_denied",
         error_description: "User auth aborted",
         iss: ISSUER,
         state: codeObj.state,
-      });
+      }).toString();
       return html(
         SelectPage({
           citizens: Array.from(FRANCECONNECT_CITIZENS.values()),
-          redirect_to_sp_url: `${redirect_uri}?${redirect_to_sp_params}`,
+          redirect_to_sp_url: redirect_to_sp_url.href,
         }),
       );
     },
@@ -204,10 +218,13 @@ export const TestingOidcFranceConnectRouter = new Hono<{
     "/interaction/:code/login",
     zValidator("param", z.object({ code: z.string() })),
     zValidator("form", FranceConnectUserInfoResponseSchema),
-    async ({ env: { ISSUER }, req, redirect }) => {
+    async ({ env: { ISSUER }, req, redirect, text }) => {
       const { code } = req.valid("param");
       const codeObj = CODE_MAP.get(code);
       if (!codeObj) throw new Error("Invalid authorization code");
+
+      const redirect_url = sameHostUrl(codeObj.redirect_uri, req.url);
+      if (!redirect_url) return text("redirect_uri must be on this host", 400);
 
       const info = req.valid("form");
 
@@ -217,12 +234,11 @@ export const TestingOidcFranceConnectRouter = new Hono<{
         sub: SUB_VALUE,
       };
 
-      const { redirect_uri } = codeObj;
-      const redirectParams = new URLSearchParams({
+      redirect_url.search = new URLSearchParams({
         code,
         iss: ISSUER,
         state: codeObj.state,
-      });
-      return redirect(`${redirect_uri}?${redirectParams}`);
+      }).toString();
+      return redirect(redirect_url.href);
     },
   );
