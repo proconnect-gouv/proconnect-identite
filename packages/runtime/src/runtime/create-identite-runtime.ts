@@ -21,7 +21,6 @@ import {
   type Procedures,
 } from "#src/procedure";
 import { runtimeProcedures } from "#src/procedures";
-import { resetMfaFactory } from "#src/users";
 
 //
 
@@ -56,7 +55,6 @@ export function createIdentiteRuntime<
           tx: IdentiteTransaction,
           activity: ActivityOf<OwnContexts> & ActivityTargets,
         ) => insertActivity<OwnContexts>(tx, { ...activity, actor, app }),
-        resetMfa: resetMfaFactory({ actor, app, db }),
       };
     },
   };

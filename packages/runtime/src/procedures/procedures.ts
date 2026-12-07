@@ -6,7 +6,7 @@ import {
   organizationCreated,
   organizationInfoChanged,
 } from "#src/organizations";
-import { userDeleted } from "#src/users";
+import { userDeleted, userMfaReset } from "#src/users";
 
 //
 
@@ -21,5 +21,5 @@ export const runtimeProcedures = {
     created: organizationCreated,
     info_changed: organizationInfoChanged,
   },
-  user: { deleted: userDeleted },
+  user: { deleted: userDeleted, mfa_reset: userMfaReset },
 };

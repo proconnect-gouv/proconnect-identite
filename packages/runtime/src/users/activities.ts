@@ -33,20 +33,6 @@ export const userActivities = {
       previous: ChangedUserInformationSchema,
     }),
   }),
-  "user.mfa_reset": z.object({
-    inputs: z.object({
-      user_id: z.number(),
-    }),
-    outcome: z.object({
-      previous: z.object({
-        authenticators: z.number(),
-        email_verified: z.boolean(),
-        force_2fa: z.boolean(),
-        password_configured: z.boolean(),
-        totp_configured: z.boolean(),
-      }),
-    }),
-  }),
   "user.passkey_added": z.object({
     inputs: z.object({}),
     outcome: z.object({

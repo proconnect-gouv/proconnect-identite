@@ -50,11 +50,11 @@ async function setup() {
   };
 }
 
-describe("resetMfa", () => {
+describe("user.mfa_reset", () => {
   it("✅ clears the credentials and the MFA factors and journals them under the moderator", async () => {
     const { db, runtime } = await setup();
 
-    const outcome = await runtime.resetMfa({ user_id: 1 });
+    const outcome = await runtime.user.mfa_reset.mutate({ user_id: 1 });
 
     const previous = {
       authenticators: 1,
@@ -104,7 +104,7 @@ describe("resetMfa", () => {
     const { db, runtime } = await setup();
     const before = await mfaState(db);
 
-    const outcome = await runtime.resetMfa({ user_id: 999 });
+    const outcome = await runtime.user.mfa_reset.mutate({ user_id: 999 });
 
     assert.deepEqual(outcome, { kind: "user_not_found", user_id: 999 });
     assert.deepEqual(await mfaState(db), before);
