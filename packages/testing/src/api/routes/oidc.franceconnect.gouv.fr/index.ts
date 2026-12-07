@@ -188,7 +188,13 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       .header("authorization")
       ?.match(/^Bearer (.+)$/)?.[1];
     if (!access_token) return text("Unauthorized", 401);
-    return json(JSON.parse(Buffer.from(access_token, "base64url").toString()));
+    try {
+      return json(
+        JSON.parse(Buffer.from(access_token, "base64url").toString()),
+      );
+    } catch {
+      return text("Unauthorized", 401);
+    }
   })
   .get(
     "/interaction/:code/login",
