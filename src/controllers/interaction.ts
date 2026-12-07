@@ -45,6 +45,7 @@ export const interactionStartControllerFactory =
       const { client_id, login_hint, siret_hint, sp_name } =
         params as OIDCContextParams;
 
+      req.session.certificationOffer = undefined;
       req.session.certificationDirigeantRequested =
         certificationDirigeantRequested(prompt);
       // unlike the uid, the cid is shared by every interaction of one authorization request

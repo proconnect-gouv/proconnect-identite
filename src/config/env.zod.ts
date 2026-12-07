@@ -46,6 +46,7 @@ export const featureTogglesEnvSchema = z.object({
   FEATURE_ALLOW_INSECURE_REQUESTS_TO_FRANCECONNECT: zodTrueFalseBoolean(),
   FEATURE_AUTHENTICATE_BROWSER: zodTrueFalseBoolean(),
   FEATURE_BYPASS_MODERATION: zodTrueFalseBoolean(),
+  FEATURE_CERTIFIED_CONNECTION_FLOW: zodTrueFalseBoolean(),
   FEATURE_CONSIDER_ALL_EMAIL_DOMAINS_AS_FREE: zodTrueFalseBoolean(),
   FEATURE_CONSIDER_ALL_EMAIL_DOMAINS_AS_NON_FREE: zodTrueFalseBoolean(),
   FEATURE_DISPLAY_TEST_ENV_WARNING: zodTrueFalseBoolean(),

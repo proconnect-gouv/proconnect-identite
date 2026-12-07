@@ -329,4 +329,32 @@ export const FRANCECONNECT_CITIZENS = new Map<string, Citizen>([
       })}`,
     },
   ],
+  [
+    "Jacky Guérin",
+    {
+      user_info: {
+        birthcountry: "99100",
+        birthdate: new Date("1964-03-21"),
+        birthplace: "53077",
+        family_name: "Guérin",
+        gender: "male",
+        given_name: "Jacky",
+        preferred_username: "",
+        sub: "🎭 FranceConnect Sub",
+      },
+      avataaars: `https://avataaars.io/?${new URLSearchParams({
+        avatarStyle: "Circle",
+        topType: "Hat",
+        accessoriesType: "Blank",
+        facialHairType: "MoustacheFancy",
+        facialHairColor: "BrownDark",
+        clotheType: "Overall",
+        clotheColor: "Blue03",
+        eyeType: "Happy",
+        eyebrowType: "DefaultNatural",
+        mouthType: "Smile",
+        skinColor: "Light",
+      })}`,
+    },
+  ],
 ]);
