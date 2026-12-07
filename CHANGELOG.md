@@ -1,5 +1,37 @@
 # Changelog
 
+## [2026.12.3](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.2...2026.12.3) (2026-12-07)
+
+### Changements
+
+- ✨ Si vous ne savez pas quelle méthode de connexion renforcée choisir, ProConnect vous recommande directement celle qui convient à votre ordinateur
+
+### Ajouté
+
+- ✨ add common free email domains to mostUsedFreeEmailDomains ([#2594](https://github.com/proconnect-gouv/proconnect-identite/issues/2594)) ([9b1432c](https://github.com/proconnect-gouv/proconnect-identite/commit/9b1432c7b9a74b4abedba917a840d084a274134c))
+- ✨ Redirect MFA decision helper based on detected OS ([#2551](https://github.com/proconnect-gouv/proconnect-identite/issues/2551)) ([ab62fe7](https://github.com/proconnect-gouv/proconnect-identite/commit/ab62fe704d236d06200dcc795146a2e2794c6388))
+
+### Modifié
+
+- ⚡ Index magic link tokens and authenticator user ids ([#2601](https://github.com/proconnect-gouv/proconnect-identite/issues/2601)) ([04cf4ef](https://github.com/proconnect-gouv/proconnect-identite/commit/04cf4ef49566cfcda5163012eacf506b2c2f5717))
+- 🔧 Require DEPLOY_ENV to start the app ([bf5a92d](https://github.com/proconnect-gouv/proconnect-identite/commit/bf5a92d6664b6c957992d94e76237f854a443383))
+- 🔧 Align env files across environments ([4158d74](https://github.com/proconnect-gouv/proconnect-identite/commit/4158d74471798b3920619a386e7b6029dec36df0))
+- 🔧 Move env defaults into per-environment .env files ([660a1a4](https://github.com/proconnect-gouv/proconnect-identite/commit/660a1a4b5a97fd4a2389728dd2bbf274778fa559))
+
+### Dépendances
+
+- :arrow_up: Bump @tsconfig/strictest from 2.0.8 to 2.0.9 ([#2596](https://github.com/proconnect-gouv/proconnect-identite/issues/2596)) ([004a522](https://github.com/proconnect-gouv/proconnect-identite/commit/004a522f5cb552b399087b76bbdd6fa29742d0af))
+- :arrow_up: Bump ts-pattern from 5.9.0 to 5.9.2 ([#2599](https://github.com/proconnect-gouv/proconnect-identite/issues/2599)) ([7dadd43](https://github.com/proconnect-gouv/proconnect-identite/commit/7dadd4395722e1e241374f3809bd6a752552f7ef))
+- ⬆️ Synchronisation du Grist contenant la liste des administrations ([#2592](https://github.com/proconnect-gouv/proconnect-identite/issues/2592)) ([f4cc749](https://github.com/proconnect-gouv/proconnect-identite/commit/f4cc749d5e82d394ac6c7144728f0c33ddb0da07))
+
+### CI/CD
+
+- 💚 Set DEPLOY_ENV in the container structure test ([9b9db8d](https://github.com/proconnect-gouv/proconnect-identite/commit/9b9db8d5ad5bbf62562a468eeb2e5a4f38aed47b))
+
+### Divers
+
+- Bump nixpkgs from `2786a2a` to `c555305` ([#2600](https://github.com/proconnect-gouv/proconnect-identite/issues/2600)) ([586270a](https://github.com/proconnect-gouv/proconnect-identite/commit/586270a848b1d6ab2e7cbdd83ef103f81697454f))
+
 ## [2026.12.2](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.1...2026.12.2) (2026-12-03)
 
 ### Divers
