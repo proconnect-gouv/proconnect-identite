@@ -6,10 +6,6 @@
   ],
   packageRules: [
     {
-      enabled: false,
-      matchPackageNames: ["@simplewebauthn/**"],
-    },
-    {
       groupName: "maildev",
       matchPackageNames: ["*maildev*"],
     },
