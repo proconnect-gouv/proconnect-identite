@@ -18,6 +18,7 @@ import {
   userForce2faEnabled,
   userPasskeyAdded,
   userPasskeyRemoved,
+  userRecoveryWordsRegenerated,
   userTotpAdded,
   userTotpRemoved,
 } from "./second-factor";
@@ -44,6 +45,7 @@ export const identiteProcedures = {
     passkey_added: userPasskeyAdded,
     passkey_removed: userPasskeyRemoved,
     password_changed: userPasswordChanged,
+    recovery_words_regenerated: userRecoveryWordsRegenerated,
     totp_added: userTotpAdded,
     totp_removed: userTotpRemoved,
   },

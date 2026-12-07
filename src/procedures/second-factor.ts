@@ -294,3 +294,30 @@ export const userPasskeyRemoved = procedure
       previous,
     } as const;
   });
+
+const recoveryWordsRegenerated =
+  activityContextSchemas["user.recovery_words_regenerated"];
+
+export const userRecoveryWordsRegenerated = procedure
+  .input(
+    recoveryWordsRegenerated.shape.inputs.extend({
+      hashed_words: z.string(),
+      user_id: z.number(),
+    }),
+  )
+  .journal(recoveryWordsRegenerated)
+  .mutation(async ({ input: { hashed_words, user_id }, tx }) => {
+    const removed = await tx
+      .delete(recovery_words)
+      .where(eq(recovery_words.user_id, user_id))
+      .returning({ id: recovery_words.id });
+
+    await tx.insert(recovery_words).values({ hashed_words, user_id });
+
+    const previous = { recovery_words_configured: removed.length > 0 };
+    return {
+      journal: { inputs: {}, outcome: { previous }, targets: { user_id } },
+      kind: "recovery_words_regenerated",
+      previous,
+    } as const;
+  });

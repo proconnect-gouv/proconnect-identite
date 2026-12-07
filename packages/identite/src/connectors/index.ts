@@ -17,11 +17,7 @@ import {
   findOrganizationByIdFactory,
   getOrganizationByIdFactory,
 } from "#src/repositories/organization";
-import {
-  createRecoveryWordsFactory,
-  deleteRecoveryWordsByUserIdFactory,
-  findRecoveryWordsByUserIdFactory,
-} from "#src/repositories/recovery-words";
+import { findRecoveryWordsByUserIdFactory } from "#src/repositories/recovery-words";
 import {
   createUserFactory,
   findByEmailFactory,
@@ -83,8 +79,6 @@ export function createContext({
         getById: getOrganizationByIdFactory({ pg }),
       },
       recovery_words: {
-        create: createRecoveryWordsFactory({ pg }),
-        deleteByUserId: deleteRecoveryWordsByUserIdFactory({ pg }),
         findByUserId: findRecoveryWordsByUserIdFactory({ pg }),
       },
       users_organizations: {

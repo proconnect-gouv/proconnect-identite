@@ -36,20 +36,22 @@ export const createRecoveryWordsForUser = async (user_id: number) => {
     throw new UserIsNot2faCapableError();
   }
 
-  const regenerated = await hasRecoveryWordsConfiguredForUser(user_id);
-
   const recoveryWords = generateDicewarePhrase(6);
   const hashedRecoveryWords = await hashPassword(
     normalizeDicewareWords(recoveryWords),
   );
 
-  await context.repository.recovery_words.deleteByUserId(user_id);
-  await context.repository.recovery_words.create({
-    user_id,
-    hashed_words: hashedRecoveryWords,
-  });
+  const { previous } = await runtime
+    .as({ type: "user", user_id })
+    .user.recovery_words_regenerated.mutate({
+      hashed_words: hashedRecoveryWords,
+      user_id,
+    });
 
-  await sendRecoveryWordsGeneratedMail({ user_id, regenerated });
+  await sendRecoveryWordsGeneratedMail({
+    user_id,
+    regenerated: previous.recovery_words_configured,
+  });
 
   return recoveryWords;
 };
