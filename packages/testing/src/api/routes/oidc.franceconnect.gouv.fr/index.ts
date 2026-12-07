@@ -7,7 +7,6 @@ import {
   type FranceConnectUserInfoResponse,
 } from "@proconnect-gouv/proconnect.identite/types";
 import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
 import { CompactSign, generateKeyPair } from "jose";
 import { z } from "zod";
 import LogoutPage from "./logout.page.js";
@@ -183,12 +182,6 @@ export const TestingOidcFranceConnectRouter = new Hono<{
   .get("/api/v2/userinfo", ({ json }) => json(userinfo))
   .get(
     "/interaction/:code/login",
-    secureHeaders({
-      contentSecurityPolicy: {
-        styleSrcElem: ["'self'", "unpkg.com"],
-        imgSrc: ["'self'", "data:", "avataaars.io"],
-      },
-    }),
     zValidator("param", z.object({ code: z.string() })),
     async ({ env: { ISSUER }, html, req, text }) => {
       const { code } = req.valid("param");

@@ -3,7 +3,6 @@
 import { zValidator } from "@hono/zod-validator";
 import type { InfogreffeSirenMandatairesSociaux } from "@proconnect-gouv/proconnect.api_entreprise/types";
 import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
 import { glob, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "path";
 import { z } from "zod";
@@ -46,31 +45,22 @@ export default new Hono()
     },
   )
   //
-  .get(
-    "/mandataires_sociaux/discover",
-    secureHeaders({
-      contentSecurityPolicy: {
-        styleSrcElem: ["'self'", "unpkg.com"],
-        imgSrc: ["'self'", "data:", "avataaars.io"],
-      },
-    }),
-    async ({ html }) => {
-      const siren_pair = await Promise.all(
-        (await readdir(import.meta.dirname))
-          .filter((filename) => filename.endsWith(".json"))
-          .toSorted((a, b) => a.localeCompare(b))
-          .map(async (filename) => {
-            const text = await readFile(
-              join(import.meta.dirname, filename),
-              "utf8",
-            );
-            const response: InfogreffeSirenMandatairesSociaux[] = JSON.parse(
-              text,
-            ).data.map(({ data }: any) => data);
-            return { siren: basename(filename), mandataires: response };
-          }),
-      );
+  .get("/mandataires_sociaux/discover", async ({ html }) => {
+    const siren_pair = await Promise.all(
+      (await readdir(import.meta.dirname))
+        .filter((filename) => filename.endsWith(".json"))
+        .toSorted((a, b) => a.localeCompare(b))
+        .map(async (filename) => {
+          const text = await readFile(
+            join(import.meta.dirname, filename),
+            "utf8",
+          );
+          const response: InfogreffeSirenMandatairesSociaux[] = JSON.parse(
+            text,
+          ).data.map(({ data }: any) => data);
+          return { siren: basename(filename), mandataires: response };
+        }),
+    );
 
-      return html(DiscoverPage(siren_pair));
-    },
-  );
+    return html(DiscoverPage(siren_pair));
+  });
