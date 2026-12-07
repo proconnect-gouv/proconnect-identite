@@ -307,6 +307,12 @@ export const userRecoveryWordsRegenerated = procedure
   )
   .journal(recoveryWordsRegenerated)
   .mutation(async ({ input: { hashed_words, user_id }, tx }) => {
+    await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.id, user_id))
+      .for("update");
+
     const removed = await tx
       .delete(recovery_words)
       .where(eq(recovery_words.user_id, user_id))
