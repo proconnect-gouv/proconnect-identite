@@ -18,6 +18,12 @@ export const userActivities = {
       }),
     }),
   }),
+  "user.email_verified": z.object({
+    inputs: z.object({ method: z.enum(["code", "magic_link"]) }),
+    outcome: z.object({
+      previous: z.object({ email_verified: z.boolean() }),
+    }),
+  }),
   "user.force_2fa_disabled": z.object({
     inputs: z.object({}),
     outcome: z.object({}),

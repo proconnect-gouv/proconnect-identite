@@ -112,3 +112,43 @@ export const userPasswordChanged = procedure
       previous,
     } as const;
   });
+
+const emailVerified = activityContextSchemas["user.email_verified"];
+
+export const userEmailVerified = procedure
+  .input(emailVerified.shape.inputs.extend({ user_id: z.number() }))
+  .journal(emailVerified)
+  .mutation(async ({ input: { method, user_id }, tx }) => {
+    const [previous] = await tx
+      .select({ email_verified: users.email_verified })
+      .from(users)
+      .where(eq(users.id, user_id))
+      .for("update");
+
+    const [user] = await tx
+      .update(users)
+      .set({
+        email_verified: true,
+        email_verified_at: sql`now()`,
+        ...(method === "code"
+          ? { verify_email_sent_at: null, verify_email_token: null }
+          : { magic_link_sent_at: null, magic_link_token: null }),
+        updated_at: sql`now()`,
+      })
+      .where(eq(users.id, user_id))
+      .returning();
+
+    if (method === "magic_link" && previous.email_verified) {
+      return { kind: "email_already_verified", user } as const;
+    }
+
+    return {
+      journal: {
+        inputs: { method },
+        outcome: { previous },
+        targets: { user_id },
+      },
+      kind: "email_verified",
+      user,
+    } as const;
+  });
