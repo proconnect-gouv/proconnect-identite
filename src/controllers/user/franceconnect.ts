@@ -37,7 +37,8 @@ export async function getFranceConnectController(
 ) {
   try {
     const displayCertificationDirigeantContent =
-      !!req.session.certificationDirigeantRequested;
+      !!req.session.certificationDirigeantRequested ||
+      req.session.certificationOffer?.status === "certifying";
     const pageTitle = displayCertificationDirigeantContent
       ? "Certification dirigeant"
       : "Vérifier votre identité";
@@ -47,6 +48,8 @@ export async function getFranceConnectController(
       pageTitle,
       notifications: await getNotificationsFromRequest(req),
       displayCertificationDirigeantContent,
+      displayCertificationOfferLink:
+        req.session.certificationOffer?.status === "certifying",
     });
   } catch (error) {
     next(error);

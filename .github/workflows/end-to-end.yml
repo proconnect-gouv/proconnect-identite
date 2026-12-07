@@ -21,6 +21,7 @@ jobs:
           - activate_totp
           - authorize_error
           - broken_standard_client
+          - certified_connection_flow
           - check_email_deliverability
           - connect_franceconnect_account
           - consent_skip_across_clients
