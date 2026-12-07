@@ -458,12 +458,11 @@ export const verifyEmail = async (
     throw new InvalidTokenError();
   }
 
-  return await users.update(user.id, {
-    email_verified: true,
-    email_verified_at: new Date(),
-    verify_email_token: null,
-    verify_email_sent_at: null,
-  });
+  const { user: updatedUser } = await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.email_verified.mutate({ method: "code", user_id: user.id });
+
+  return updatedUser;
 };
 
 export const needsEmailVerificationRenewal = async (
@@ -535,12 +534,11 @@ export const loginWithMagicLink = async (token: string): Promise<User> => {
     throw new InvalidMagicLinkError();
   }
 
-  return await users.update(user.id, {
-    email_verified: true,
-    email_verified_at: new Date(),
-    magic_link_token: null,
-    magic_link_sent_at: null,
-  });
+  const { user: updatedUser } = await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.email_verified.mutate({ method: "magic_link", user_id: user.id });
+
+  return updatedUser;
 };
 
 export const sendResetPasswordEmail = async (
