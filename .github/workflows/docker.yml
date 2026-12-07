@@ -79,6 +79,6 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker pull ghcr.io/${{ github.repository }}:${{ github.sha }}
       - name: 🚥 Run Container Tests
-        uses: docker://gcr.io/gcp-runtimes/container-structure-test:v1.15.0
+        uses: docker://gcr.io/gcp-runtimes/container-structure-test:v1.16.0
         with:
           args: test --config container-structure-test.yml --image ghcr.io/${{ github.repository }}:${{ github.sha }} --verbosity debug
