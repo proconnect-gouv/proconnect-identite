@@ -24,7 +24,13 @@ export interface FranceConnectBindings {
 const CODE_MAP_CAPACITY = 1_000;
 const CODE_MAP = new Map<
   string,
-  { client_id: string; nonce: string; state: string; redirect_uri: string }
+  {
+    client_id: string;
+    nonce: string;
+    state: string;
+    redirect_uri: string;
+    userinfo?: FranceConnectUserInfoResponse;
+  }
 >();
 
 const SUB_VALUE = "🎭 FranceConnect Sub";
@@ -63,10 +69,6 @@ function sameHostUrl(uri: string, request_url: string) {
   const url = new URL(uri);
   return url.host === new URL(request_url).host ? url : null;
 }
-
-//
-
-let userinfo: FranceConnectUserInfoResponse;
 
 //
 
@@ -143,11 +145,11 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       const { code } = form;
 
       const codeObj = CODE_MAP.get(code);
-      if (codeObj?.redirect_uri !== form.redirect_uri)
+      if (!codeObj?.userinfo || codeObj.redirect_uri !== form.redirect_uri)
         return json({ error: "invalid_grant" }, 400);
       CODE_MAP.delete(code);
 
-      const { client_id, nonce } = codeObj;
+      const { client_id, nonce, userinfo } = codeObj;
 
       const { privateKey } = await generateKeyPair("ES256");
 
@@ -170,7 +172,9 @@ export const TestingOidcFranceConnectRouter = new Hono<{
         .sign(privateKey);
 
       return json({
-        access_token: "==MOCK_FC_ACCESS_TOKEN==",
+        access_token: Buffer.from(JSON.stringify(userinfo)).toString(
+          "base64url",
+        ),
         token_type: "bearer",
         expires_in: 3600,
         id_token,
@@ -179,7 +183,13 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       });
     },
   )
-  .get("/api/v2/userinfo", ({ json }) => json(userinfo))
+  .get("/api/v2/userinfo", ({ json, req, text }) => {
+    const access_token = req
+      .header("authorization")
+      ?.match(/^Bearer (.+)$/)?.[1];
+    if (!access_token) return text("Unauthorized", 401);
+    return json(JSON.parse(Buffer.from(access_token, "base64url").toString()));
+  })
   .get(
     "/interaction/:code/login",
     zValidator("param", z.object({ code: z.string() })),
@@ -217,13 +227,10 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       const redirect_url = sameHostUrl(codeObj.redirect_uri, req.url);
       if (!redirect_url) return text("redirect_uri must be on this host", 400);
 
-      const info = req.valid("form");
-
-      userinfo = {
-        ...DEFAULT_USERINFO,
-        ...info,
-        sub: SUB_VALUE,
-      };
+      CODE_MAP.set(code, {
+        ...codeObj,
+        userinfo: { ...DEFAULT_USERINFO, ...req.valid("form"), sub: SUB_VALUE },
+      });
 
       redirect_url.search = new URLSearchParams({
         code,
