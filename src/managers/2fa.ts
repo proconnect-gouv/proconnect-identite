@@ -1,4 +1,3 @@
-import type { ActivityContexts } from "@proconnect-gouv/proconnect.identite.runtime";
 import { FORCE_2FA_FOR_SIRETS } from "../config/env";
 import { UserIsNot2faCapableError } from "../config/errors";
 import { context, runtime } from "../connectors/context";
@@ -33,16 +32,13 @@ export const is2FACapable = async (user_id: number) => {
   return false;
 };
 
-export const disableForce2fa = async (
-  user_id: number,
-  reason: ActivityContexts["user.force_2fa_disabled"]["inputs"]["reason"],
-) => {
+export const disableForce2fa = async (user_id: number) => {
   // ASSERTION: user exists
   const user = await users.getById(user_id);
 
   const outcome = await runtime
     .as({ type: "user", user_id })
-    .user.force_2fa_disabled.mutate({ reason, user_id });
+    .user.force_2fa_disabled.mutate({ user_id });
 
   return outcome.kind === "force_2fa_disabled" ? outcome.user : user;
 };

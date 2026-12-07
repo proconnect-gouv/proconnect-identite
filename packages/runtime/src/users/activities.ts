@@ -19,14 +19,7 @@ export const userActivities = {
     }),
   }),
   "user.force_2fa_disabled": z.object({
-    inputs: z.object({
-      reason: z.enum([
-        "account_recovery",
-        "passkey_removed",
-        "totp_removed",
-        "user_choice",
-      ]),
-    }),
+    inputs: z.object({}),
     outcome: z.object({}),
   }),
   "user.force_2fa_enabled": z.object({
@@ -54,6 +47,24 @@ export const userActivities = {
       }),
     }),
   }),
+  "user.passkey_added": z.object({
+    inputs: z.object({}),
+    outcome: z.object({
+      aaguid: z.string(),
+      credential_id: z.string(),
+      display_name: z.string(),
+    }),
+  }),
+  "user.passkey_removed": z.object({
+    inputs: z.object({}),
+    outcome: z.object({
+      force_2fa_disabled: z.boolean(),
+      previous: z.object({
+        credential_id: z.string(),
+        display_name: z.string().nullable(),
+      }),
+    }),
+  }),
   "user.password_changed": z.object({
     inputs: z.object({
       source: z.enum(["reset_password", "signup"]),
@@ -74,6 +85,7 @@ export const userActivities = {
   "user.totp_removed": z.object({
     inputs: z.object({}),
     outcome: z.object({
+      force_2fa_disabled: z.boolean(),
       previous: z.object({ totp_display_name: z.string().nullable() }),
     }),
   }),

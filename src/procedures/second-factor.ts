@@ -66,7 +66,7 @@ const disabled = activityContextSchemas["user.force_2fa_disabled"];
 export const userForce2faDisabled = procedure
   .input(disabled.shape.inputs.extend({ user_id: z.number() }))
   .journal(disabled)
-  .mutation(async ({ input: { reason, user_id }, tx }) => {
+  .mutation(async ({ input: { user_id }, tx }) => {
     const [user] = await tx
       .update(users)
       .set({ force_2fa: false, updated_at: sql`now()` })
@@ -76,7 +76,7 @@ export const userForce2faDisabled = procedure
     if (!user) return { kind: "force_2fa_unchanged" } as const;
 
     return {
-      journal: { inputs: { reason }, outcome: {}, targets: { user_id } },
+      journal: { inputs: {}, outcome: {}, targets: { user_id } },
       kind: "force_2fa_disabled",
       user,
     } as const;
@@ -158,18 +158,28 @@ export const userTotpRemoved = procedure
   .input(totpRemoved.shape.inputs.extend({ user_id: z.number() }))
   .journal(totpRemoved)
   .mutation(async ({ input: { user_id }, tx }) => {
-    const [previous] = await tx
-      .select({ totp_display_name: users.totp_display_name })
+    const [locked] = await tx
+      .select({
+        force_2fa: users.force_2fa,
+        totp_display_name: users.totp_display_name,
+      })
       .from(users)
       .where(and(eq(users.id, user_id), isNotNull(users.encrypted_totp_key)))
       .for("update");
 
-    if (!previous) return { kind: "totp_unchanged" } as const;
+    if (!locked) return { kind: "totp_unchanged" } as const;
+
+    const { force_2fa, ...previous } = locked;
+    const force_2fa_disabled =
+      force_2fa &&
+      (await tx.$count(authenticators, eq(authenticators.user_id, user_id))) ===
+        0;
 
     const [user] = await tx
       .update(users)
       .set({
         encrypted_totp_key: null,
+        ...(force_2fa_disabled && { force_2fa: false }),
         totp_display_name: null,
         totp_key_verified_at: null,
         updated_at: sql`now()`,
@@ -178,8 +188,109 @@ export const userTotpRemoved = procedure
       .returning();
 
     return {
-      journal: { inputs: {}, outcome: { previous }, targets: { user_id } },
+      journal: {
+        inputs: {},
+        outcome: { force_2fa_disabled, previous },
+        targets: { user_id },
+      },
       kind: "totp_removed",
       user,
+    } as const;
+  });
+
+const passkeyAdded = activityContextSchemas["user.passkey_added"];
+
+export const userPasskeyAdded = procedure
+  .input(
+    passkeyAdded.shape.inputs.extend({
+      aaguid: z.string(),
+      counter: z.number(),
+      credential_backed_up: z.boolean(),
+      credential_device_type: z.string(),
+      credential_id: z.string(),
+      credential_public_key: z.instanceof(Uint8Array),
+      display_name: z.string(),
+      transports: z.array(z.string()).optional(),
+      user_id: z.number(),
+      user_verified: z.boolean(),
+    }),
+  )
+  .journal(passkeyAdded)
+  .mutation(
+    async ({ input: { aaguid, transports, user_id, ...passkey }, tx }) => {
+      await tx
+        .insert(authenticators)
+        .values({ ...passkey, transports: transports ?? null, user_id });
+
+      const { credential_id, display_name } = passkey;
+      return {
+        journal: {
+          inputs: {},
+          outcome: { aaguid, credential_id, display_name },
+          targets: { user_id },
+        },
+        kind: "passkey_added",
+      } as const;
+    },
+  );
+
+const passkeyRemoved = activityContextSchemas["user.passkey_removed"];
+
+export const userPasskeyRemoved = procedure
+  .input(
+    passkeyRemoved.shape.inputs.extend({
+      credential_id: z.string(),
+      user_id: z.number(),
+    }),
+  )
+  .journal(passkeyRemoved)
+  .mutation(async ({ input: { credential_id, user_id }, tx }) => {
+    const [user] = await tx
+      .select({
+        force_2fa: users.force_2fa,
+        totp_configured: sql<boolean>`${users.encrypted_totp_key} is not null`,
+      })
+      .from(users)
+      .where(eq(users.id, user_id))
+      .for("update");
+
+    if (!user) return { kind: "passkey_not_found" } as const;
+
+    const [previous] = await tx
+      .delete(authenticators)
+      .where(
+        and(
+          eq(authenticators.user_id, user_id),
+          eq(authenticators.credential_id, credential_id),
+        ),
+      )
+      .returning({
+        credential_id: authenticators.credential_id,
+        display_name: authenticators.display_name,
+      });
+
+    if (!previous) return { kind: "passkey_not_found" } as const;
+
+    const force_2fa_disabled =
+      user.force_2fa &&
+      !user.totp_configured &&
+      (await tx.$count(authenticators, eq(authenticators.user_id, user_id))) ===
+        0;
+
+    if (force_2fa_disabled) {
+      await tx
+        .update(users)
+        .set({ force_2fa: false, updated_at: sql`now()` })
+        .where(eq(users.id, user_id));
+    }
+
+    return {
+      journal: {
+        inputs: {},
+        outcome: { force_2fa_disabled, previous },
+        targets: { user_id },
+      },
+      kind: "passkey_removed",
+      previous,
     } as const;
   });

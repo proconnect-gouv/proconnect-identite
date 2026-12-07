@@ -11,7 +11,6 @@ import {
   decryptSymmetric,
   encryptSymmetric,
 } from "../services/symmetric-encryption";
-import { disableForce2fa, is2FACapable } from "./2fa";
 
 export const DEFAULT_TOTP_DISPLAY_NAME = "Application d’authentification";
 
@@ -95,16 +94,10 @@ export const deleteTotpConfiguration = async (user_id: number) => {
   const outcome = await runtime
     .as({ type: "user", user_id })
     .user.totp_removed.mutate({ user_id });
-  let user =
-    outcome.kind === "totp_removed"
-      ? outcome.user
-      : await users.getById(user_id);
 
-  if (!(await is2FACapable(user_id))) {
-    user = await disableForce2fa(user_id, "totp_removed");
-  }
-
-  return user;
+  return outcome.kind === "totp_removed"
+    ? outcome.user
+    : await users.getById(user_id);
 };
 
 export const renameTotpConfiguration = async (
