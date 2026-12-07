@@ -6,7 +6,6 @@ import {
   FranceConnectUserInfoResponseSchema,
   type FranceConnectUserInfoResponse,
 } from "@proconnect-gouv/proconnect.identite/types";
-import assert from "assert/strict";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { CompactSign, generateKeyPair } from "jose";
@@ -74,10 +73,6 @@ let userinfo: FranceConnectUserInfoResponse;
 export const TestingOidcFranceConnectRouter = new Hono<{
   Bindings: FranceConnectBindings;
 }>()
-  .onError((error, { text }) => {
-    console.error("[🎭] ", error);
-    return text(error.toString());
-  })
   .get("/healthz", ({ text }) => text("ok"))
   .get(
     "/api/v2/.well-known/openid-configuration",
@@ -146,11 +141,11 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       const { code } = form;
 
       const codeObj = CODE_MAP.get(code);
-      assert.ok(codeObj);
+      if (codeObj?.redirect_uri !== form.redirect_uri)
+        return json({ error: "invalid_grant" }, 400);
       CODE_MAP.delete(code);
 
       const { client_id, nonce } = codeObj;
-      assert.equal(codeObj.redirect_uri, form.redirect_uri);
 
       const { privateKey } = await generateKeyPair("ES256");
 
