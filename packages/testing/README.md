@@ -115,14 +115,23 @@ The `--url` override is needed because `.env.development` points
 
 #### INSEE API (`/api.insee.fr`)
 
-- `GET /entreprises/sirene/V3/etablissements/{siret}` - INSEE establishment data
+- `GET /api-sirene/prive/3.11/siren/{siren}` - INSEE legal unit data
+- `GET /api-sirene/prive/3.11/siret/{siret}` - INSEE establishment data
 - Compatible with INSEE Sirene API format
+
+#### Registre National des Entreprises (`/registre-national-entreprises.inpi.fr`)
+
+- `GET /api/companies/{siren}` - Company details, including its officers (`pouvoirs`)
+- `GET /companies/discover` - Browse all available companies (HTML interface)
 
 #### FranceConnect OIDC (`/oidc.franceconnect.gouv.fr`)
 
-- `GET /.well-known/openid-configuration` - OIDC discovery endpoint
-- `GET /api/v2/logout` - Logout page mock
-- `GET /api/v2/select` - Identity provider selection mock
+- `GET /api/v2/.well-known/openid-configuration` - OIDC discovery endpoint
+- `GET /api/v2/authorize` - Starts a sign-in; `redirect_uri` must be on the host that serves the mock
+- `GET /interaction/{code}/login` - Citizen picker; posting the form signs in as that citizen
+- `POST /api/v2/token` - Exchanges a signed-in code for tokens
+- `GET /api/v2/userinfo` - Identity of the signed-in citizen, requires `Authorization: Bearer <access_token>`
+- `GET /api/v2/session/end` - Logout page; `post_logout_redirect_uri` must be on the host that serves the mock
 - Configurable issuer for testing different environments
 
 ### Running Tests
