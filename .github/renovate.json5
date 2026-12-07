@@ -4,42 +4,4 @@
     "local>proconnect-gouv/renovate-config",
     "local>proconnect-gouv/renovate-config:scalingo",
   ],
-  packageRules: [
-    {
-      groupName: "changesets",
-      matchPackageNames: ["@changesets/**"],
-    },
-    {
-      groupName: "drizzle",
-      matchPackageNames: ["drizzle-kit", "drizzle-orm"],
-    },
-    {
-      groupName: "hono",
-      matchPackageNames: ["@hono/**", "hono"],
-    },
-    {
-      groupName: "kitajs",
-      matchPackageNames: ["@kitajs/**"],
-    },
-    {
-      groupName: "maildev",
-      matchPackageNames: ["*maildev*"],
-    },
-    {
-      groupName: "moment",
-      matchPackageNames: ["moment", "moment-timezone"],
-    },
-    {
-      groupName: "openapi-ts",
-      matchPackageNames: ["openapi-fetch", "openapi-typescript"],
-    },
-    {
-      groupName: "prettier",
-      matchPackageNames: ["prettier", "prettier-plugin-*"],
-    },
-    {
-      groupName: "simplewebauthn",
-      matchPackageNames: ["@simplewebauthn/**"],
-    },
-  ],
 }
