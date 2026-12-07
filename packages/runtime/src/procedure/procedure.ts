@@ -16,12 +16,23 @@ type ActivityContext = ContextMap[string];
 
 type SchemaMap = Record<string, z.ZodType<ActivityContext>>;
 
+// A row the action causes for someone else, written by the runtime after the
+// action's own row, under `{ type: "app", job }`, with `cause_activity_id`
+// pointing at it; `context` is parsed by the published schema of `action`.
+export type CausedActivity = {
+  action: string;
+  context: unknown;
+  job: string;
+  targets: ActivityTargets;
+};
+
 // The row the mutation writes, whole: `inputs` and `outcome` are parsed by the
 // action's context schema, `targets` fill the row's columns. Every `inputs`
 // key is named, optional ones included (`undefined` when absent), so a port
 // cannot drop a field the schema journals.
 type Journal<Context extends ActivityContext> = {
   cause_activity_id?: number;
+  caused?: ReadonlyArray<CausedActivity>;
   inputs: {
     [Key in keyof Required<Context["inputs"]>]: Context["inputs"][Key];
   };
@@ -51,6 +62,7 @@ type Leaf = {
   ) => (tx: IdentiteTransaction) => Promise<{
     journal?: {
       cause_activity_id: number | undefined;
+      caused: ReadonlyArray<CausedActivity>;
       context: ActivityContext;
       targets: ActivityTargets;
     };
@@ -152,10 +164,12 @@ export const procedure = {
               tx,
             });
             if (!journal) return { returned };
-            const { cause_activity_id, inputs, outcome, targets } = journal;
+            const { cause_activity_id, caused, inputs, outcome, targets } =
+              journal;
             return {
               journal: {
                 cause_activity_id,
+                caused: caused ?? [],
                 context: context.parse({ inputs, outcome }),
                 targets,
               },
@@ -226,11 +240,15 @@ function leaves(procedures: Procedures, path: string[]): [string, Leaf][] {
 export function bindProcedures<P extends Procedures>(
   procedures: P,
   { actor, app, db }: RuntimeContext,
+  schemas: SchemaMap = {},
   path: string[] = [],
 ): Client<P> {
   const entries = Object.entries(procedures).map(([key, node]) => {
     if (!isLeaf(node)) {
-      return [key, bindProcedures(node, { actor, app, db }, [...path, key])];
+      return [
+        key,
+        bindProcedures(node, { actor, app, db }, schemas, [...path, key]),
+      ];
     }
     const action = [...path, key].join(".");
     const mutate = async (raw: unknown) => {
@@ -246,6 +264,18 @@ export function bindProcedures<P extends Procedures>(
           context: journal.context,
           ...journal.targets,
         });
+        for (const caused of journal.caused) {
+          const schema = schemas[caused.action];
+          if (!schema) throw new Error(`unknown action ${caused.action}`);
+          await insertActivity<ContextMap>(tx, {
+            action: caused.action,
+            actor: { job: caused.job, type: "app" },
+            app,
+            cause_activity_id: activity_id,
+            context: schema.parse(caused.context),
+            ...caused.targets,
+          });
+        }
         return { ...returned, activity_id };
       });
     };

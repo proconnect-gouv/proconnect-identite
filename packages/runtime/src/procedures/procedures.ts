@@ -1,5 +1,6 @@
 //
 
+import { domainRefused, domainVerified } from "#src/domains";
 import { franceconnectDisconnected } from "#src/franceconnect";
 import { memberJoined, memberRemoved, memberUpdated } from "#src/memberships";
 import {
@@ -11,6 +12,7 @@ import { userDeleted } from "#src/users";
 //
 
 export const runtimeProcedures = {
+  domain: { refused: domainRefused, verified: domainVerified },
   franceconnect: { disconnected: franceconnectDisconnected },
   member: {
     joined: memberJoined,

@@ -168,4 +168,48 @@ describe("procedure", () => {
     assert.equal((await users()).length, 1);
     assert.deepEqual(await journal(), []);
   });
+
+  it("❎ rolls back the state write and every row when a caused action is unknown", async () => {
+    const { db, journal, users } = await given();
+    const renameAndCause = procedure
+      .input(z.object({}))
+      .journal(z.object({ inputs: z.object({}), outcome: z.object({}) }))
+      .mutation(async ({ tx }) => {
+        await tx
+          .update(schema.users)
+          .set({ job: "baker" })
+          .where(eq(schema.users.id, 1));
+        return {
+          journal: {
+            caused: [
+              {
+                action: "member.unknown",
+                context: { inputs: {}, outcome: {} },
+                job: "test.cause",
+                targets: { user_id: 1 },
+              },
+            ],
+            inputs: {},
+            outcome: {},
+            targets: { user_id: 1 },
+          },
+          kind: "renamed",
+        } as const;
+      });
+
+    await assert.rejects(
+      createIdentiteRuntime({
+        app: "proconnect-identite",
+        db,
+        procedures: { test: { rename: renameAndCause } },
+      })
+        .as({ type: "user", user_id: 1 })
+        .test.rename.mutate({}),
+      /unknown action member\.unknown/,
+    );
+
+    const [user] = await users();
+    assert.equal(user?.job, null);
+    assert.deepEqual(await journal(), []);
+  });
 });
