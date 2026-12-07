@@ -142,7 +142,7 @@
     "zod-validation-error": "^5.0.0"
   },
   "devDependencies": {
-    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.0.3",
     "@dotenvx/dotenvx": "^1.61.0",
     "@electric-sql/pglite": "^0.5.16",
