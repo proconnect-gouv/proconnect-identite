@@ -44,7 +44,7 @@
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
-    "tsx": "^4.20.3",
+    "tsx": "^4.23.15",
     "zx": "^8.5.5"
   },
   "peerDependencies": {
