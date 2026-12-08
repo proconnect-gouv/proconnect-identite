@@ -1,5 +1,42 @@
 # Changelog
 
+## [2026.12.5](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.4...2026.12.5) (2026-12-08)
+
+### Modifié
+
+- 🔧 take the dependency groups from the shared renovate preset ([#2624](https://github.com/proconnect-gouv/proconnect-identite/issues/2624)) ([cc90463](https://github.com/proconnect-gouv/proconnect-identite/commit/cc9046325a29bf7f9712768bd37ee645ff55786a))
+- 🔧 take the semver action pinning from the shared renovate preset ([#2623](https://github.com/proconnect-gouv/proconnect-identite/issues/2623)) ([a9d3035](https://github.com/proconnect-gouv/proconnect-identite/commit/a9d30359df4c8aacb047b76cc142ff965eee831a))
+- 🔧 group related renovate bumps and pin actions to full versions ([#2619](https://github.com/proconnect-gouv/proconnect-identite/issues/2619)) ([c6c78c9](https://github.com/proconnect-gouv/proconnect-identite/commit/c6c78c94855dd88e2f7cb0351135ef373f73eb0d))
+- 🔧 Remove SMTP sender addresses from preprod and sandbox files ([afbb4bb](https://github.com/proconnect-gouv/proconnect-identite/commit/afbb4bbf67111afdb9bfb4362189c69557919c8f))
+
+### Corrigé
+
+- 🐛 Answer 401 to an unreadable access token on the FranceConnect mock userinfo ([#2615](https://github.com/proconnect-gouv/proconnect-identite/issues/2615)) ([5ce4908](https://github.com/proconnect-gouv/proconnect-identite/commit/5ce49086adc7c34574b37ebc31b2cdefc807c260))
+- 🔒 Refuse requests larger than 16 KB on the testing server ([#2614](https://github.com/proconnect-gouv/proconnect-identite/issues/2614)) ([d5227ea](https://github.com/proconnect-gouv/proconnect-identite/commit/d5227ead81c79a4a1a857f5353d92191e9450f39))
+- 🔒 Return the identity of the signed-in visitor from the FranceConnect mock userinfo ([#2611](https://github.com/proconnect-gouv/proconnect-identite/issues/2611)) ([3f3d387](https://github.com/proconnect-gouv/proconnect-identite/commit/3f3d387b66d17d489447a33b83da0fa02173319f))
+- 🔒 Forbid scripts on every testing page ([#2609](https://github.com/proconnect-gouv/proconnect-identite/issues/2609)) ([18353cd](https://github.com/proconnect-gouv/proconnect-identite/commit/18353cde2e350e10bb54ff5c45abd0d31e76f3a9))
+- 🔒 Issue random codes from the FranceConnect mock and cap how many it keeps ([#2610](https://github.com/proconnect-gouv/proconnect-identite/issues/2610)) ([e0e21e3](https://github.com/proconnect-gouv/proconnect-identite/commit/e0e21e373214b939f375104f214a7354a6787356))
+- 🔒 Answer OAuth errors from the FranceConnect mock token endpoint ([#2608](https://github.com/proconnect-gouv/proconnect-identite/issues/2608)) ([3974946](https://github.com/proconnect-gouv/proconnect-identite/commit/397494617d3dc36ebca450374c449f9d0466f956))
+- 🔒 Only redirect to the host that called the FranceConnect mock ([#2607](https://github.com/proconnect-gouv/proconnect-identite/issues/2607)) ([7e5d7b0](https://github.com/proconnect-gouv/proconnect-identite/commit/7e5d7b0a8d21fa1e74aac2b4b9babcafb8ad7c9e))
+
+### Dépendances
+
+- :arrow_up: Bump @changesets/changelog-github from 0.6.0 to 2.0.0 ([#2597](https://github.com/proconnect-gouv/proconnect-identite/issues/2597)) ([e088fd2](https://github.com/proconnect-gouv/proconnect-identite/commit/e088fd26a690855240de9ee56cd68d19223a9dde))
+
+### Documentation
+
+- 📝 List the routes the testing server actually serves ([#2616](https://github.com/proconnect-gouv/proconnect-identite/issues/2616)) ([eafa7a9](https://github.com/proconnect-gouv/proconnect-identite/commit/eafa7a9c61dd42443fccf4c637f9733202518b50))
+
+### CI/CD
+
+- 👷 Record the MFA user journeys every evening ([db24e94](https://github.com/proconnect-gouv/proconnect-identite/commit/db24e941ba16a508bb19418a3f9bffc00aee8d3d))
+
+### Divers
+
+- Pin dependencies ([#2617](https://github.com/proconnect-gouv/proconnect-identite/issues/2617)) ([4870f8f](https://github.com/proconnect-gouv/proconnect-identite/commit/4870f8f2b626e8d46430b378a82b779132dbc72f))
+- 🤖 Configure Renovate ([#2426](https://github.com/proconnect-gouv/proconnect-identite/issues/2426)) ([65cd49c](https://github.com/proconnect-gouv/proconnect-identite/commit/65cd49c4ec772e06be29728e0832413ca51e308e))
+- 🔐 Add grist user to fixtures ([30e4d67](https://github.com/proconnect-gouv/proconnect-identite/commit/30e4d67fe502e34a20f1bb2239f7e5293c0e5427))
+
 ## [2026.12.4](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.3...2026.12.4) (2026-12-07)
 
 ### Modifié
