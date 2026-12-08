@@ -42,9 +42,9 @@ jobs:
         with:
           wait-on: http://localhost:3000/users/start-sign-in
           build: npm run build:assets
-          start: npx dotenvx run -f cypress/e2e/mfa_user_journeys/env.conf --overload -- npm run start
+          start: npx dotenvx run -f cypress/e2e/user_journeys_mfa/env.conf --overload -- npm run start
           install: false
-          spec: cypress/e2e/mfa_user_journeys/index.cy.ts
+          spec: cypress/e2e/user_journeys_mfa/index.cy.ts
       - uses: actions/upload-artifact@v7
         if: always()
         with:
