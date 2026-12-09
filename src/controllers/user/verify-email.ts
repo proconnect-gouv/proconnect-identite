@@ -1,5 +1,4 @@
 import type { NextFunction, Request, Response } from "express";
-import moment from "moment";
 import { z, ZodError } from "zod";
 import { MIN_DURATION_BETWEEN_TWO_VERIFICATION_CODE_SENDING_IN_SECONDS } from "../../config/env";
 import {
@@ -49,23 +48,17 @@ export const getVerifyEmailController = async (
       pageTitle: "Vérifier votre email",
       notifications: await getNotificationsFromRequest(req),
       email,
-      countdownEndDate: moment(updatedUser.verify_email_sent_at)
-        .add(MIN_DURATION_BETWEEN_TWO_VERIFICATION_CODE_SENDING_IN_SECONDS, "s")
-        .tz("Europe/Paris")
-        .locale("fr")
-        .format(),
+      countdownEndDate: updatedUser.verify_email_sent_at
+        ?.toTemporalInstant()
+        .add({
+          seconds:
+            MIN_DURATION_BETWEEN_TWO_VERIFICATION_CODE_SENDING_IN_SECONDS,
+        })
+        .toString(),
       csrfToken: csrfToken(req),
       newCodeSent: new_code_sent,
       codeSent,
       needs_inclusionconnect_onboarding_help,
-      minDurationToWaitInMinutes: moment()
-        .add(
-          MIN_DURATION_BETWEEN_TWO_VERIFICATION_CODE_SENDING_IN_SECONDS,
-          "seconds",
-        )
-        .tz("Europe/Paris")
-        .locale("fr")
-        .toNow(true),
     });
   } catch (error) {
     if (error instanceof NoNeedVerifyEmailAddressError) {
