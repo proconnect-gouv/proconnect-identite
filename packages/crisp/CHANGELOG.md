@@ -1,5 +1,23 @@
 # @proconnect-gouv/proconnect.crisp
 
+## 1.1.1
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+
+## 1.1.0
+
+### Minor Changes
+
+- [#2552](https://github.com/proconnect-gouv/proconnect-identite/pull/2552) [`b057d1e`](https://github.com/proconnect-gouv/proconnect-identite/commit/b057d1e0a9d4e93f52c137b6240b72763e105f0e) Thanks [@douglasduteil](https://github.com/douglasduteil)! - Le corps de `send_message` accepte maintenant `type: "note"` comme `type: "text"`, avec un contenu textuel. Les notes privées n'ont plus besoin d'un cast côté appelant.
+
+## 1.0.2
+
+### Patch Changes
+
+- [#2442](https://github.com/proconnect-gouv/proconnect-identite/pull/2442) [`2ac857c`](https://github.com/proconnect-gouv/proconnect-identite/commit/2ac857cc546755575b2472c5082725fc3dc5abb2) Thanks [@douglasduteil](https://github.com/douglasduteil)! - Ajoute la raison renvoyée par Crisp (par exemple `invalid_data`) au message d'erreur quand le statut HTTP n'est pas OK. Un corps qui n'est pas du JSON, comme une page HTML, n'est pas recopié.
+
 ## 1.0.1
 
 ### Patch Changes

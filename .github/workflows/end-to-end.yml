@@ -7,13 +7,9 @@ permissions:
   contents: read
 
 env:
-  ANNUAIRE_SERVICE_PUBLIC_API_URL: http://localhost:3000/___testing___/api-lannuaire.service-public.fr
   CYPRESS_RECORD: true
-  DATABASE_URL: postgres://proconnect-identite:proconnect-identite@localhost:5432/proconnect-identite
-  ENTREPRISE_API_URL: http://localhost:3000/___testing___/entreprise.api.gouv.fr
-  FRANCECONNECT_ISSUER: http://localhost:3000/___testing___/oidc.franceconnect.gouv.fr/api/v2
-  RNE_API_BASE_URL: http://localhost:3000/___testing___/registre-national-entreprises.inpi.fr
-  SMTP_URL: smtp://localhost:1025
+  # Selects the .env.e2e file
+  DEPLOY_ENV: e2e
 
 jobs:
   test:
@@ -27,6 +23,7 @@ jobs:
           - broken_standard_client
           - check_email_deliverability
           - connect_franceconnect_account
+          - consent_skip_across_clients
           - delete_account
           - delete_totp
           - generate_recovery_words
@@ -53,7 +50,9 @@ jobs:
           - recovery_words_incentive
           - recovery_words_incentive_disabled
           - redirect_after_session_expiration
+          - rename_mfa
           - reset_password
+          - session_survives_grant_expiry
           - set_info_after_account_provisioning
           - signin_from_proconnect_federation_client
           - signin_from_standard_client
@@ -77,13 +76,14 @@ jobs:
           - signup_with_certification_dirigeant
           - update_personal_information
           - use_extra_param_sp_name
+          - user_journeys_mfa
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - run: docker compose up --build --detach
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: "npm"
           node-version-file: package.json
@@ -95,22 +95,20 @@ jobs:
       - run: npm run build:workspaces
       - run: npm run migrate up
       - name: Cypress run
-        uses: cypress-io/github-action@v7.4.9
+        uses: cypress-io/github-action@0ed14f5d30c4ad6e5e8ffb6f57dbb69150137a3f # v7.4.10
         with:
           wait-on: http://localhost:3000/users/start-sign-in
           build: npm run build:assets
           start: npx dotenvx run -f cypress/e2e/${{ matrix.e2e_test }}/env.conf --overload -- npm run start
           install: false
           spec: cypress/e2e/${{ matrix.e2e_test }}/index.cy.ts
-        env:
-          NODE_ENV: production
       # Store tests runs in case of failure
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: cypress-${{ matrix.e2e_test }}-screenshots
           path: cypress/screenshots
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: cypress-${{ matrix.e2e_test }}-videos

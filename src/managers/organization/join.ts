@@ -16,6 +16,7 @@ import {
 import {
   EmailDomainVerificationEnum,
   LinkEnum,
+  ModerationStatusSchema,
   ModerationTypeSchema,
   type InsertUserOrganizationLink,
   type Organization,
@@ -67,7 +68,7 @@ import {
 import { unableToAutoJoinOrganizationMd } from "../../views/mails/unable-to-auto-join-organization";
 import { getOrganizationSuggestions as getOrganizationSuggestionsWith } from "./organization-suggestions";
 
-const { email_domains, moderations, organizations, users } = context.repository;
+const { email_domains, organizations, users } = context.repository;
 
 async function addMembership({
   user_id,
@@ -171,10 +172,15 @@ export const joinOrganization = async ({
     throw new UserInOrganizationAlreadyError();
   }
 
-  const pendingModeration = await moderations.findPending({
-    user_id,
-    organization_id: organization.id,
-    type: ModerationTypeSchema.enum.organization_join_block,
+  const pendingModeration = await db.query.moderations.findFirst({
+    columns: { id: true },
+    where: (table, { and, eq, isNull }) =>
+      and(
+        eq(table.user_id, user_id),
+        eq(table.organization_id, organization.id),
+        eq(table.type, ModerationTypeSchema.enum.organization_join_block),
+        isNull(table.moderated_at),
+      ),
   });
   if (!isEmpty(pendingModeration)) {
     const { id: moderation_id } = pendingModeration;
@@ -187,10 +193,16 @@ export const joinOrganization = async ({
     });
   }
 
-  const rejectedModeration = await moderations.findRejected({
-    user_id,
-    organization_id: organization.id,
-    type: ModerationTypeSchema.enum.organization_join_block,
+  const rejectedModeration = await db.query.moderations.findFirst({
+    columns: { id: true },
+    where: (table, { and, eq, isNotNull }) =>
+      and(
+        eq(table.user_id, user_id),
+        eq(table.organization_id, organization.id),
+        eq(table.type, ModerationTypeSchema.enum.organization_join_block),
+        isNotNull(table.moderated_at),
+        eq(table.status, ModerationStatusSchema.enum.rejected),
+      ),
   });
   if (!isEmpty(rejectedModeration)) {
     const { id: moderation_id } = rejectedModeration;
@@ -316,15 +328,15 @@ export const joinOrganization = async ({
       if (!usesAFreeEmailProvider(contactEmail)) {
         const outcome = await runtime
           .as({ type: "app", job: "join.official_contact" })
-          .markDomainAsVerified({
+          .changeEmailDomainVerification({
             organization_id,
             domain: contactDomain,
-            domain_verification_type:
+            verification_type:
               EmailDomainVerificationEnum.enum.official_contact,
           });
         match(outcome)
           .with(
-            { kind: "domain_verified" },
+            { kind: "domain_verification_changed" },
             ({
               activity_id,
               email_domain,

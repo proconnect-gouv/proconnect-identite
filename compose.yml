@@ -16,17 +16,19 @@ services:
       - "6379:6379"
 
   demo-test-client:
-    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:6a17056a8e7365c451bf35d2d2c9229301197478d6e918605d30fff1521e5c09 # latest
+    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:a000b033dac0da243a947867581c1408cfa04465faf1a9da3bdc61ecc29ee1eb # latest
     environment:
       PORT: 3001
       # default env var can be found at https://github.com/proconnect-gouv/proconnect-test-client/blob/main/.env
       CLIENT_ID: client_id
+      EXTRA_PARAM_SP_NAME: Service de démonstration
       HOST: http://localhost:3001
       PROVIDER: http://localhost:3000/
+      SITE_TITLE: Service de démonstration
     network_mode: "host"
 
   standard-client:
-    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:6a17056a8e7365c451bf35d2d2c9229301197478d6e918605d30fff1521e5c09 # latest
+    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:a000b033dac0da243a947867581c1408cfa04465faf1a9da3bdc61ecc29ee1eb # latest
     environment:
       PORT: 4000
       CLIENT_ID: standard_client_id
@@ -39,7 +41,7 @@ services:
     network_mode: "host"
 
   proconnect-federation-client:
-    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:6a17056a8e7365c451bf35d2d2c9229301197478d6e918605d30fff1521e5c09 # latest
+    image: ghcr.io/proconnect-gouv/proconnect-test-client@sha256:a000b033dac0da243a947867581c1408cfa04465faf1a9da3bdc61ecc29ee1eb # latest
     environment:
       PORT: 4001
       SITE_TITLE: proconnect-federation-client
@@ -56,7 +58,7 @@ services:
     network_mode: "host"
 
   maildev:
-    image: maildev/maildev@sha256:14fc33af1b62e1ff35cc2494cad6756c81666499907d6acd9e11b03dbbc115cb # v3.0.0
+    image: maildev/maildev@sha256:6e09695961f4aef9016a390ad391314a078220216601b15a35d389a7df2a3855 # v3.0.0
     environment:
       MAILDEV_IP: "::"
     healthcheck:

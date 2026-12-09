@@ -3,7 +3,6 @@
 import { zValidator } from "@hono/zod-validator";
 import type { InseeSireneEstablishmentSiretResponseData } from "@proconnect-gouv/proconnect.api_entreprise/types";
 import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
 import { glob, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "path";
 import { z } from "zod";
@@ -40,30 +39,21 @@ export default new Hono()
     },
   )
   //
-  .get(
-    "/etablissements/discover",
-    secureHeaders({
-      contentSecurityPolicy: {
-        styleSrcElem: ["'self'", "unpkg.com"],
-        imgSrc: ["'self'", "data:", "avataaars.io"],
-      },
-    }),
-    async ({ html }) => {
-      const establishment_siret_pair = await Promise.all(
-        (await readdir(import.meta.dirname))
-          .filter((filename) => filename.endsWith(".json"))
-          .toSorted((a, b) => a.localeCompare(b))
-          .map(async (filename) => {
-            const text = await readFile(
-              join(import.meta.dirname, filename),
-              "utf8",
-            );
-            const response: {
-              data: InseeSireneEstablishmentSiretResponseData;
-            } = JSON.parse(text);
-            return { establishment: response.data, siren: basename(filename) };
-          }),
-      );
-      return html(DiscoverPage(establishment_siret_pair));
-    },
-  );
+  .get("/etablissements/discover", async ({ html }) => {
+    const establishment_siret_pair = await Promise.all(
+      (await readdir(import.meta.dirname))
+        .filter((filename) => filename.endsWith(".json"))
+        .toSorted((a, b) => a.localeCompare(b))
+        .map(async (filename) => {
+          const text = await readFile(
+            join(import.meta.dirname, filename),
+            "utf8",
+          );
+          const response: {
+            data: InseeSireneEstablishmentSiretResponseData;
+          } = JSON.parse(text);
+          return { establishment: response.data, siren: basename(filename) };
+        }),
+    );
+    return html(DiscoverPage(establishment_siret_pair));
+  });

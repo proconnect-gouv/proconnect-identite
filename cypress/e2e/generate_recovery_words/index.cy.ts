@@ -31,7 +31,20 @@ describe("generate recovery words", () => {
     cy.contains("label", "J’ai sauvegardé mes mots de secours").click();
     cy.contains("Continuer").click();
 
+    cy.title().should("include", "Accueil - ProConnect");
+
+    cy.visit("/connection-and-account");
     cy.title().should("include", "Compte et connexion");
+
+    cy.maildevGetMessageBySubject("Mots de secours créés").then((email) => {
+      cy.maildevVisitMessageById(email.id);
+      cy.contains(
+        "Vos mots de secours ont été créés sur votre compte ProConnect Identité.",
+      );
+      cy.maildevDeleteMessageById(email.id);
+    });
+    cy.visit("/connection-and-account");
+
     cy.contains("Création :");
 
     // verify with wrong words
@@ -67,13 +80,21 @@ describe("generate recovery words", () => {
         .then((text) => text.trim())
         .should("not.equal", firstRecoveryWords);
     });
+
+    cy.maildevGetMessageBySubject("Mots de secours modifiés").then((email) => {
+      cy.maildevVisitMessageById(email.id);
+      cy.contains(
+        "Vos mots de secours ont été modifiés sur votre compte ProConnect Identité.",
+      );
+      cy.maildevDeleteMessageById(email.id);
+    });
   });
 
   it("should recover the account with recovery words", function () {
     cy.visit("/connection-and-account");
     cy.login("with-recovery-words@yopmail.com");
 
-    cy.contains("Valider avec la double authentification");
+    cy.contains("Étape de connexion renforcée");
     cy.contains("Vous n’avez pas accès à cette méthode ?").click();
 
     cy.title().should("include", "Utiliser vos mots de secours");
@@ -108,7 +129,7 @@ describe("generate recovery words", () => {
     cy.login("with-recovery-words@yopmail.com");
 
     cy.title().should("include", "Compte et connexion");
-    cy.contains("Configurer la double authentification");
+    cy.contains("Configurer la connexion renforcée");
   });
 
   it("should only show digital storage advice to State administration agents", function () {

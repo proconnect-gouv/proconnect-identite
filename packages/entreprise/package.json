@@ -1,6 +1,6 @@
 {
   "name": "@proconnect-gouv/proconnect.api_entreprise",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "homepage": "https://github.com/proconnect-gouv/proconnect-identite/tree/main/packages/entreprise#readme",
   "bugs": "https://github.com/proconnect-gouv/proconnect-identite/issues",
   "repository": {
@@ -48,9 +48,9 @@
   },
   "devDependencies": {
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
-    "@types/node": "^22.18.6",
-    "openapi-typescript": "^7.9.1",
-    "tsx": "^4.20.3"
+    "@types/node": "^26.6.11",
+    "openapi-typescript": "^7.13.0",
+    "tsx": "^4.23.15"
   },
   "publishConfig": {
     "access": "public",
