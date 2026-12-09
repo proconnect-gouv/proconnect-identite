@@ -48,7 +48,7 @@
     "zx": "^8.8.5"
   },
   "peerDependencies": {
-    "drizzle-orm": ">=0.44"
+    "drizzle-orm": ">=0.45.4"
   },
   "peerDependenciesMeta": {
     "drizzle-orm": {
