@@ -9,11 +9,9 @@ import {
   InvalidRecoveryWordsError,
   UserIsNot2faCapableError,
 } from "../config/errors";
-import { context } from "../connectors/context";
+import { context, runtime } from "../connectors/context";
 import { is2FACapable } from "./2fa";
-import { deleteTotpConfiguration } from "./totp";
 import { sendRecoveryWordsGeneratedMail } from "./user";
-import { deleteAllUserAuthenticators } from "./webauthn";
 
 export const hasRecoveryWordsConfiguredForUser = async (user_id: number) => {
   const recoveryWords =
@@ -38,20 +36,22 @@ export const createRecoveryWordsForUser = async (user_id: number) => {
     throw new UserIsNot2faCapableError();
   }
 
-  const regenerated = await hasRecoveryWordsConfiguredForUser(user_id);
-
   const recoveryWords = generateDicewarePhrase(6);
   const hashedRecoveryWords = await hashPassword(
     normalizeDicewareWords(recoveryWords),
   );
 
-  await context.repository.recovery_words.deleteByUserId(user_id);
-  await context.repository.recovery_words.create({
-    user_id,
-    hashed_words: hashedRecoveryWords,
-  });
+  const { previous } = await runtime
+    .as({ type: "user", user_id })
+    .user.recovery_words_regenerated.mutate({
+      hashed_words: hashedRecoveryWords,
+      user_id,
+    });
 
-  await sendRecoveryWordsGeneratedMail({ user_id, regenerated });
+  await sendRecoveryWordsGeneratedMail({
+    user_id,
+    regenerated: previous.recovery_words_configured,
+  });
 
   return recoveryWords;
 };
@@ -72,11 +72,7 @@ export const recoverUserAccount = async (user_id: number, input: string) => {
     throw new InvalidRecoveryWordsError();
   }
 
-  await deleteAllUserAuthenticators(user_id);
-
-  const updatedUser = await deleteTotpConfiguration(user_id);
-
-  await context.repository.recovery_words.deleteByUserId(user_id);
-
-  return updatedUser;
+  await runtime
+    .as({ type: "user", user_id })
+    .user.account_recovered.mutate({ user_id });
 };
