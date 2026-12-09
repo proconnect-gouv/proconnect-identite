@@ -1,7 +1,9 @@
+import { isOrganizationCoveredByCertificationDirigeant } from "@proconnect-gouv/proconnect.identite/services/organization";
 import { LinkEnum } from "@proconnect-gouv/proconnect.identite/types";
 import HttpErrors from "http-errors";
 import isEmpty from "lodash-es/isEmpty";
 import { match } from "ts-pattern";
+import { FEATURE_CERTIFIED_CONNECTION_FLOW } from "../../config/env";
 import {
   CertificationDirigeantCloseMatchError,
   CertificationDirigeantNoMatchError,
@@ -47,23 +49,42 @@ export const processPendingModerationGuard = async (
 
   const organization_id = req.session.pendingModerationOrganizationId!;
   const organization = await organizations.getById(organization_id);
-  const user = getUserFromAuthenticatedSession(prev.data.req);
 
-  let context;
+  const offer =
+    req.session.certificationOffer?.organization_id === organization_id
+      ? req.session.certificationOffer
+      : undefined;
 
-  context = await userHasPersonalInformationsGuard(prev);
+  if (
+    FEATURE_CERTIFIED_CONNECTION_FLOW &&
+    offer === undefined &&
+    isOrganizationCoveredByCertificationDirigeant(organization)
+  ) {
+    return prev.continueTo("/users/certification-offer");
+  }
+
+  if (offer?.status === "certifying") {
+    req.session.pendingCertificationDirigeantOrganizationId = organization_id;
+    return processPendingCertificationDirigeantGuard(prev);
+  }
+
+  const context = await userHasPersonalInformationsGuard(prev);
   if (!Pass.is_passing(context)) return context;
 
+  const user = getUserFromAuthenticatedSession(req);
   const { id: moderation_id } = await createPendingModeration({
     organization,
     sp_name: req.session.spName,
     user,
   });
 
+  req.session.certificationOffer = undefined;
   req.session.pendingModerationOrganizationId = undefined;
 
+  const notification =
+    offer?.status === "refused" ? "&notification=certification_refused" : "";
   return context.continueTo(
-    `/users/unable-to-auto-join-organization?moderation_id=${moderation_id}`,
+    `/users/unable-to-auto-join-organization?moderation_id=${moderation_id}${notification}`,
   );
 };
 
@@ -94,6 +115,10 @@ export const processPendingCertificationDirigeantGuard = async (
       franceconnectUserInfo,
     );
 
+    if (req.session.certificationOffer?.organization_id === organization_id) {
+      req.session.certificationOffer = undefined;
+      req.session.pendingModerationOrganizationId = undefined;
+    }
     req.session.pendingCertificationDirigeantOrganizationId = undefined;
 
     const membership = await runtime
@@ -156,6 +181,22 @@ export const processPendingCertificationDirigeantGuard = async (
     return userComplyWithAllRequirementsGuard(prev);
   } catch (error) {
     req.session.pendingCertificationDirigeantOrganizationId = undefined;
+
+    if (
+      req.session.certificationOffer?.status === "certifying" &&
+      req.session.certificationOffer.organization_id === organization_id &&
+      (error instanceof CertificationDirigeantOrganizationNotCoveredError ||
+        error instanceof CertificationDirigeantCloseMatchError ||
+        error instanceof CertificationDirigeantNoMatchError)
+    ) {
+      track("certification.offer.refused", {
+        "error.type": error.name,
+        organization_id,
+      });
+      req.session.certificationOffer = { organization_id, status: "refused" };
+      return userComplyWithAllRequirementsGuard(prev);
+    }
+
     deleteSelectedOrganizationIdFromAuthenticatedSession(req);
 
     if (error instanceof CertificationDirigeantOrganizationNotCoveredError) {
@@ -174,6 +215,9 @@ export const processPendingCertificationDirigeantGuard = async (
       );
     }
 
+    if (req.session.certificationOffer?.organization_id === organization_id) {
+      req.session.certificationOffer = undefined;
+    }
     throw error;
   }
 };

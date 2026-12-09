@@ -47,6 +47,12 @@ export const SessionDataSchema = z.object({
   ...UnauthenticatedSessionDataSchema.shape,
   ...FranceConnectOidcSessionSchema.partial().shape,
   amr: z.array(AmrValueSchema).optional(),
+  certificationOffer: z
+    .object({
+      organization_id: z.number(),
+      status: z.enum(["certifying", "declined", "refused"]),
+    })
+    .optional(),
   hasSeenRecoveryWordsIncentive: z.boolean().optional(),
   pendingCertificationDirigeantOrganizationId: z.number().optional(),
   pendingGreetingsForConfiguredMfa: z.boolean().optional(),

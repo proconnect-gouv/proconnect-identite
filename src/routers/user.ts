@@ -31,6 +31,10 @@ import {
 } from "../controllers/2fa";
 import { get2faSignInController } from "../controllers/user/2fa-sign-in";
 import {
+  getCertificationOfferController,
+  postCertificationOfferMiddleware,
+} from "../controllers/user/certification-offer";
+import {
   postCancelModerationAndRedirectControllerFactory,
   postReopenModerationAndRedirectControllerFactory,
 } from "../controllers/user/edit-moderation";
@@ -506,6 +510,20 @@ export const userRouter = () => {
     userCanAccessAppGuardMiddleware,
     csrfProtectionMiddleware,
     getUnableToAutoJoinOrganizationController,
+  );
+  userRouter.get(
+    "/certification-offer",
+    userCanAccessAppGuardMiddleware,
+    csrfProtectionMiddleware,
+    getCertificationOfferController,
+  );
+  userRouter.post(
+    "/certification-offer",
+    userCanAccessAppGuardMiddleware,
+    csrfProtectionMiddleware,
+    postCertificationOfferMiddleware,
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
   );
   userRouter.get(
     "/moderation-rejected",

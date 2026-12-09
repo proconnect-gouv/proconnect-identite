@@ -1,0 +1,49 @@
+{
+  "id": "🎭 RNE EARL de la Touche Guillet Company ID",
+  "siren": "333328250",
+  "formality": {
+    "content": {
+      "personneMorale": {
+        "composition": {
+          "pouvoirs": [
+            {
+              "typeDePersonne": "INDIVIDU",
+              "actif": true,
+              "individu": {
+                "descriptionPersonne": {
+                  "dateDeNaissance": "1966-11-02",
+                  "nom": "GUÉRIN",
+                  "prenoms": ["Martine"],
+                  "genre": "2",
+                  "lieuDeNaissance": "Laval",
+                  "codeInseeGeographique": "53130",
+                  "codePostalNaissance": "53000",
+                  "codePaysNaissance": "FR",
+                  "paysNaissance": "FRANCE"
+                }
+              }
+            },
+            {
+              "typeDePersonne": "INDIVIDU",
+              "actif": true,
+              "individu": {
+                "descriptionPersonne": {
+                  "dateDeNaissance": "1964-03-21",
+                  "nom": "GUÉRIN",
+                  "prenoms": ["Jacky"],
+                  "genre": "1",
+                  "lieuDeNaissance": "Cossé-le-Vivien",
+                  "codeInseeGeographique": "53077",
+                  "codePostalNaissance": "53230",
+                  "codePaysNaissance": "FR",
+                  "paysNaissance": "FRANCE"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "diffusionINSEE": "O"
+  }
+}

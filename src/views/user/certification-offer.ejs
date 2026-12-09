@@ -1,0 +1,40 @@
+<div>
+  <h1 class="fr-h3">Certifier votre rattachement à <%= organization_label; %></h1>
+
+  <p>
+    Votre rattachement à l’organisation <b><%= organization_label; %></b>
+    (SIRET <%= siret; %>) doit être vérifié.
+  </p>
+  <p>
+    Si vous la dirigez, identifiez-vous avec FranceConnect : nous comparons
+    votre identité aux registres officiels et certifions votre rattachement
+    immédiatement. Sinon, notre équipe vérifiera votre demande.
+  </p>
+
+  <form action="/users/certification-offer" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken; %>" />
+    <input type="hidden" name="organization_id" value="<%= organization_id; %>" />
+    <input type="hidden" name="answer" value="certify" />
+    <div class="fr-connect-group">
+      <button aria-label="S’identifier avec FranceConnect" class="fr-connect" type="submit">
+        <span class="fr-connect__login">S’identifier avec</span>
+        <span class="fr-connect__brand">FranceConnect</span>
+      </button>
+      <p>
+        <a href="https://franceconnect.gouv.fr/" target="_blank" rel="noopener"
+          >Qu’est-ce que FranceConnect ?</a
+        >
+      </p>
+    </div>
+  </form>
+
+  <hr class="fr-mt-2w" />
+  <form action="/users/certification-offer" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken; %>" />
+    <input type="hidden" name="organization_id" value="<%= organization_id; %>" />
+    <input type="hidden" name="answer" value="moderate" />
+    <button class="fr-btn fr-btn--secondary" type="submit">
+      Non, faire vérifier ma demande par l’équipe
+    </button>
+  </form>
+</div>

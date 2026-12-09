@@ -52,6 +52,11 @@
       </p>
     </div>
   </form>
+  <% if (locals.displayCertificationOfferLink) { %>
+  <p>
+    <a href="/users/certification-offer">Faire plutôt vérifier ma demande par l’équipe</a>
+  </p>
+  <% } %>
   <hr class="fr-mt-4w">
   <%- include('../partials/go-back.ejs'); %>
 
