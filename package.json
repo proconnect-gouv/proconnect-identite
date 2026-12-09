@@ -149,7 +149,6 @@
     "@fullhuman/postcss-purgecss": "^8.0.0",
     "@gouvfr/dsfr": "^1.14.2",
     "@kitajs/html": "^4.2.9",
-    "@kitajs/ts-html-plugin": "^4.1.1",
     "@proconnect-gouv/proconnect.devtools.typescript": "workspace:*",
     "@proconnect-gouv/proconnect.testing": "workspace:*",
     "@types/cookie-parser": "^1.4.9",
