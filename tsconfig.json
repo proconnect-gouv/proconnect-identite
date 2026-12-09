@@ -11,6 +11,7 @@
     "moduleResolution": "Bundler",
     "outDir": "./build",
     "resolveJsonModule": true,
+    "rootDir": ".",
     "types": ["cypress"],
     "lib": ["DOM", "ESNext"]
   },
