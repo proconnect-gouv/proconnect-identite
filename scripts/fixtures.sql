@@ -1556,6 +1556,24 @@ VALUES
     false,
     false,
     false
+  ),
+  (
+    86,
+    'user-grist-mfa@yopmail.com',
+    true,
+    CURRENT_TIMESTAMP,
+    '$2a$10$kzY3LINL6..50Fy9shWCcuNlRfYq0ft5lS.KCcJ5PzrhlWfKK4NIO',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'Jean',
+    'Grist',
+    '0123456789',
+    'Sbire',
+    'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
+    CURRENT_TIMESTAMP,
+    false,
+    false,
+    false
   )
 ON CONFLICT (id) DO UPDATE
 SET
@@ -1699,7 +1717,8 @@ WHERE
     82,
     83,
     84,
-    85
+    85,
+    86
   );
 
 INSERT INTO

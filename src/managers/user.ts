@@ -5,6 +5,7 @@ import {
   isPasswordSecure,
   validatePassword,
 } from "@proconnect-gouv/proconnect.core/security";
+import { getEmailDomain } from "@proconnect-gouv/proconnect.core/services/email";
 import { getDidYouMeanSuggestion } from "@proconnect-gouv/proconnect.core/services/suggestion";
 import {
   AccountRecovered,
@@ -16,6 +17,7 @@ import {
   DeleteFreeTotpMail,
   MagicLink,
   PasswordChanged,
+  RecoveryWordsGenerated,
   ResetPassword,
   UpdatePersonalDataMail,
   VerifyEmail,
@@ -47,7 +49,7 @@ import {
   NoNeedVerifyEmailAddressError,
   WeakPasswordError,
 } from "../config/errors";
-import { context, runtime } from "../connectors/context";
+import { context, db, runtime } from "../connectors/context";
 import { isEmailSafeToSendTransactional } from "../connectors/debounce";
 import { sendMail } from "../connectors/mail";
 import { hasPasswordBeenPwned } from "../connectors/pwnedpasswords";
@@ -56,8 +58,6 @@ import { track } from "../services/log";
 import { isWebauthnConfiguredForUser } from "./webauthn";
 
 const { franceconnect_userinfo, users } = context.repository;
-
-const { email_deliverability_whitelist } = context.repository;
 
 export const startLogin = async (
   email: string,
@@ -82,10 +82,11 @@ export const startLogin = async (
     };
   }
 
-  const isInWhiteList =
-    await email_deliverability_whitelist.findEmailInDeliverabilityWhiteList(
-      email,
-    );
+  const isInWhiteList = await db.query.email_deliverability_whitelist.findFirst(
+    {
+      where: (table, { eq }) => eq(table.email_domain, getEmailDomain(email)),
+    },
+  );
 
   if (!isInWhiteList) {
     let { isEmailSafeToSend, didYouMean } =
@@ -267,7 +268,7 @@ export const sendDisable2faMail = async ({ user_id }: { user_id: number }) => {
 
   return sendMail({
     to: [email],
-    subject: "Désactivation de la validation avec la double authentification",
+    subject: "Désactivation de la validation avec la connexion renforcée",
     html: Delete2faProtection({
       family_name: family_name ?? "",
       given_name: given_name ?? "",
@@ -326,7 +327,7 @@ export const sendAddFreeTOTPEmail = async ({
 
   return sendMail({
     to: [email],
-    subject: "Double authentification activée",
+    subject: "Connexion renforcée activée",
     html: Add2fa({
       email,
       family_name: family_name ?? "",
@@ -355,6 +356,28 @@ export const sendActivateAccessKeyMail = async ({
       key_name,
     }).toString(),
     tag: "add-access-key",
+  });
+};
+
+export const sendRecoveryWordsGeneratedMail = async ({
+  user_id,
+  regenerated,
+}: {
+  user_id: number;
+  regenerated: boolean;
+}) => {
+  const { given_name, family_name, email } = await users.getById(user_id);
+
+  return sendMail({
+    to: [email],
+    subject: regenerated ? "Mots de secours modifiés" : "Mots de secours créés",
+    html: RecoveryWordsGenerated({
+      family_name: family_name ?? "",
+      given_name: given_name ?? "",
+      support_email: "support+identite@proconnect.gouv.fr",
+      regenerated,
+    }).toString(),
+    tag: regenerated ? "regenerate-recovery-words" : "create-recovery-words",
   });
 };
 
@@ -554,7 +577,16 @@ export const changePassword = async (token: string, password: string) => {
     throw new InvalidTokenError();
   }
 
-  const user = await users.findByResetPasswordToken(token);
+  const user = await db.query.users.findFirst({
+    columns: {
+      email: true,
+      family_name: true,
+      given_name: true,
+      id: true,
+      reset_password_sent_at: true,
+    },
+    where: (table, { eq }) => eq(table.reset_password_token, token),
+  });
 
   if (isEmpty(user)) {
     track("change_password.reset_token.not_found", {});

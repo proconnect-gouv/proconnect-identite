@@ -1,5 +1,37 @@
 # @proconnect-gouv/proconnect.email
 
+## 1.5.2
+
+### Patch Changes
+
+- [#2587](https://github.com/proconnect-gouv/proconnect-identite/pull/2587) [`422fb79`](https://github.com/proconnect-gouv/proconnect-identite/commit/422fb799180c6e9fa8bea675683789a34fff6864) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - 💬 Le template VerifiedDeviceLink attend désormais une URL complète dans `xda_link` (avec `https://`) et mentionne les postes Néo
+
+- [#2590](https://github.com/proconnect-gouv/proconnect-identite/pull/2590) [`747afd5`](https://github.com/proconnect-gouv/proconnect-identite/commit/747afd544070736823f2ff744dbd5ec837bfded3) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - 💬 Le template VerifiedDeviceLink indique d'ignorer l'email si l'utilisateur n'est pas à l'origine de la demande
+
+## 1.5.1
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+
+## 1.5.0
+
+### Minor Changes
+
+- [#2556](https://github.com/proconnect-gouv/proconnect-identite/pull/2556) [`eccfd87`](https://github.com/proconnect-gouv/proconnect-identite/commit/eccfd878a510446a924ba34e9f4f1d5b9dfe1042) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - ✨ Ajout d'un template d'email pour signaler une connexion depuis un nouvel appareil
+
+## 1.4.0
+
+### Minor Changes
+
+- [#2492](https://github.com/proconnect-gouv/proconnect-identite/pull/2492) [`eaf50e3`](https://github.com/proconnect-gouv/proconnect-identite/commit/eaf50e34c413782e1a64ef8bb518d66b82669174) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - ✨ Ajout d'un template d'email pour se connecter via un appareil vérifié
+
+## 1.3.1
+
+### Patch Changes
+
+- [#2437](https://github.com/proconnect-gouv/proconnect-identite/pull/2437) [`6a6cbaa`](https://github.com/proconnect-gouv/proconnect-identite/commit/6a6cbaa79559059c39171c54d826fc3ac7d2537d) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🐛 L'email « Vous avez quitté une organisation » affiche un vrai retour à la ligne au lieu d'un `<br />` littéral ; seul le nom de l'organisation reste échappé.
+
 ## 1.3.0
 
 ### Minor Changes
