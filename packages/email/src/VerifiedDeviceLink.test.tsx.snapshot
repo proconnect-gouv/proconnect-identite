@@ -134,10 +134,11 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                   >
                                     Bonjour,<br /><br />Vous souhaitez vous
                                     connecter à ProConnect sur un nouvel
-                                    appareil qui n’est pas connecté au RIE
-                                    (Réseau Interministériel d’Etat).<br /><br />Pour
-                                    vérifier le nouvel appareil, cliquez sur ce
-                                    bouton sur votre ordinateur RIE :<br /><br />
+                                    appareil hors RIE (Réseau Interministériel
+                                    d’Etat) ou smartphone Néo.<br /><br />Pour
+                                    vérifier votre nouvel appareil, cliquez sur
+                                    ce lien depuis votre poste sécurisé (RIE ou
+                                    Néo).<br /><br />
                                   </p>
                                   <a
                                     style="
@@ -161,7 +162,7 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                     "
                                     target="_blank"
                                     href="https://proconnect.gouv.fr/xda"
-                                    >Vérifier mon appareil</a
+                                    >Vérifier le nouvel appareil</a
                                   >
                                   <p
                                     style="
@@ -177,7 +178,21 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                   >
                                     <br />Vous pouvez aussi taper cette URL dans
                                     la barre d’adresse de votre navigateur
-                                    habituel : proconnect.gouv.fr/xda
+                                    habituel :
+                                    <a
+                                      href="https://proconnect.gouv.fr/xda"
+                                      style="
+                                        color: rgb(0, 0, 145);
+                                        font-family:
+                                          &quot;Source Sans Pro&quot;, Verdana,
+                                          Geneva, Arial, sans-serif;
+                                        font-size: 16px;
+                                        line-height: 24px;
+                                        margin: 16px 0;
+                                        text-decoration: underline;
+                                      "
+                                      >https://proconnect.gouv.fr/xda</a
+                                    >
                                   </p>
                                   <p
                                     style="
@@ -193,6 +208,23 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                     "
                                   >
                                     Cordialement,<br />L'équipe ProConnect
+                                  </p>
+                                  <p
+                                    style="
+                                      color: #000;
+                                      font-family:
+                                        &quot;Source Sans Pro&quot;, Verdana,
+                                        Geneva, Arial, sans-serif;
+                                      font-size: 14px;
+                                      font-weight: 400;
+                                      line-height: 20px;
+                                      margin: 0;
+                                      margin-top: 32px;
+                                      text-align: center;
+                                    "
+                                  >
+                                    Si vous n'êtes pas à l'origine de cette
+                                    demande, vous pouvez ignorer ce message.
                                   </p>
                                 </td>
                               </tr>
