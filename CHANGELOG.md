@@ -1,5 +1,15 @@
 # Changelog
 
+## [2026.12.7](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.6...2026.12.7) (2026-12-09)
+
+### Changements
+
+- 💄 Suppression du point après un email dans une notification afin d'éviter la confusion chez les utilisateurices
+
+### Modifié
+
+- 💄 Removes the point after the email address in the email verification notification ([#2653](https://github.com/proconnect-gouv/proconnect-identite/issues/2653)) ([f41d2bf](https://github.com/proconnect-gouv/proconnect-identite/commit/f41d2bf0e00da42719adff7f4f4fa78f9f6e00bc))
+
 ## [2026.12.6](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.5...2026.12.6) (2026-12-09)
 
 ### Changements
