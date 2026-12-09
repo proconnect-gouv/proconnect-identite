@@ -43,7 +43,7 @@
   "devDependencies": {
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
     "@storybook/csf": "^0.1.13",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.1",
     "vite": "^7.3.7"
   },
   "publishConfig": {
