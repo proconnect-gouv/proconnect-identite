@@ -1,5 +1,45 @@
 # Changelog
 
+## [2026.12.6](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.5...2026.12.6) (2026-12-09)
+
+### Changements
+
+- ℹ️ Les domaines vérifiés par courrier Trackdéchets n’apparaissent plus en double comme domaines vérifiés dans les organisations concernées.
+- ℹ️ Un domaine d’organisation ne garde plus une ligne périmée à côté de son statut actuel : « en attente » disparaît devant « vérifié », « externe » devant « courrier Trackdéchets », et entre « contact officiel » et « vérifié » seul le plus récent reste.
+
+### Modifié
+
+- 🔧 run the trackdechets duplicates deletion as the last migration ([343ce99](https://github.com/proconnect-gouv/proconnect-identite/commit/343ce9992a78869c80bff078f58bb431080db602))
+
+### Supprimé
+
+- ➖ remove @kitajs/ts-html-plugin ([#2649](https://github.com/proconnect-gouv/proconnect-identite/issues/2649)) ([ad55b1f](https://github.com/proconnect-gouv/proconnect-identite/commit/ad55b1fd308bf32f6d0dcb8c7533949a522c089d))
+
+### Dépendances
+
+- ⬆️ upgrade TypeScript from 5 to 6 ([8c57997](https://github.com/proconnect-gouv/proconnect-identite/commit/8c579975d0a780c0f9838ee1d26bc1974b3bcbb9))
+- ⬆️ Bump pkgroll from 2.22.0 to 2.29.1 ([#2651](https://github.com/proconnect-gouv/proconnect-identite/issues/2651)) ([b7fa8d9](https://github.com/proconnect-gouv/proconnect-identite/commit/b7fa8d96de47ff22d1eef9d30a45b00edf140bf5))
+- ⬆️ Bump openapi-typescript from 7.9.1 to 7.13.0 ([#2650](https://github.com/proconnect-gouv/proconnect-identite/issues/2650)) ([a6f8e3b](https://github.com/proconnect-gouv/proconnect-identite/commit/a6f8e3bfdc9b4c6d568a23459268696ddd157192))
+- ⬆️ Bump actions/labeler from v5.0.0 to v7.0.0 ([#2646](https://github.com/proconnect-gouv/proconnect-identite/issues/2646)) ([46d6b87](https://github.com/proconnect-gouv/proconnect-identite/commit/46d6b87f585e433898c127882ec3c779f294c329))
+- ⬆️ Bump docker/login-action from v4.0.0 to v4.8.0 ([#2642](https://github.com/proconnect-gouv/proconnect-identite/issues/2642)) ([0d00d88](https://github.com/proconnect-gouv/proconnect-identite/commit/0d00d88c0def534dbcf172d8bb7d92065183168b))
+- ⬆️ Bump docker/setup-buildx-action from v4.0.0 to v4.4.1 ([#2644](https://github.com/proconnect-gouv/proconnect-identite/issues/2644)) ([7a47103](https://github.com/proconnect-gouv/proconnect-identite/commit/7a47103e59b55399a3135f41f2aa29cc04154cd3))
+- ⬆️ Bump actions/setup-node from v7.0.0 to v7.2.0 ([#2641](https://github.com/proconnect-gouv/proconnect-identite/issues/2641)) ([f95556c](https://github.com/proconnect-gouv/proconnect-identite/commit/f95556c030492aad79ffeb834b5f4ce1bc136c87))
+- ⬆️ Bump docker/metadata-action from v6.0.0 to v6.2.0 ([#2643](https://github.com/proconnect-gouv/proconnect-identite/issues/2643)) ([69f90e3](https://github.com/proconnect-gouv/proconnect-identite/commit/69f90e343325b824f6ed9c4111b08a8e6d748f80))
+- ⬆️ Bump docker/setup-qemu-action from v4.0.0 to v4.4.0 ([#2645](https://github.com/proconnect-gouv/proconnect-identite/issues/2645)) ([d4f1c09](https://github.com/proconnect-gouv/proconnect-identite/commit/d4f1c0967f5c7414ca6041484eb2902da71e7789))
+- ⬆️ Bump actions/upload-artifact from v7.0.0 to v7.0.2 ([#2640](https://github.com/proconnect-gouv/proconnect-identite/issues/2640)) ([49cefdd](https://github.com/proconnect-gouv/proconnect-identite/commit/49cefdde89507f9df1ddc608b762021305657787))
+- ⬆️ Bump actions/checkout from v7.0.0 to v7.0.1 ([#2639](https://github.com/proconnect-gouv/proconnect-identite/issues/2639)) ([2348be6](https://github.com/proconnect-gouv/proconnect-identite/commit/2348be67fbf399eb9ea1cedb73917b5467e3e75a))
+- ⬆️ upgrade Node.js from 24 to 26 ([#2635](https://github.com/proconnect-gouv/proconnect-identite/issues/2635)) ([a62b2d0](https://github.com/proconnect-gouv/proconnect-identite/commit/a62b2d0e138197e12394b1c1b17de794659abeeb))
+
+### CI/CD
+
+- 💚 Fix the MFA user journeys spec path ([a67e585](https://github.com/proconnect-gouv/proconnect-identite/commit/a67e58597ccbc7312847cc89e6d1e13103298092))
+
+### Divers
+
+- 🗃️ delete superseded email domain rows ([ef5a287](https://github.com/proconnect-gouv/proconnect-identite/commit/ef5a287a1e9204626829ddd6b33da161dee42d63))
+- Pin cypress-io/github-action from v7.4.10 to ([#2637](https://github.com/proconnect-gouv/proconnect-identite/issues/2637)) ([0edc051](https://github.com/proconnect-gouv/proconnect-identite/commit/0edc0514d23fde5a339437bcfffac837b4cdf5fe))
+- 🗃️ delete verified duplicates of trackdechets domains ([5b0fb2c](https://github.com/proconnect-gouv/proconnect-identite/commit/5b0fb2c52cd7e142e3d172f7443d7cede2eaf43b))
+
 ## [2026.12.5](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.4...2026.12.5) (2026-12-08)
 
 ### Modifié
