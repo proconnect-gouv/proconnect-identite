@@ -20,7 +20,11 @@ import { setLoginHintInUnauthenticatedSession } from "../managers/session/unauth
 import { isTotpConfiguredForUser } from "../managers/totp";
 import { sendAccountRecoveredMail, sendDisable2faMail } from "../managers/user";
 import { csrfToken } from "../middlewares/csrf-protection";
-import { dicewareWordsSchema } from "../services/custom-zod-schemas";
+import {
+  dicewareWordsSchema,
+  optionalBooleanSchema,
+} from "../services/custom-zod-schemas";
+import { getDeviceTypeStep } from "../services/detect-platform";
 import getNotificationsFromRequest from "../services/get-notifications-from-request";
 
 export const getDoubleAuthenticationController = async (
@@ -77,9 +81,25 @@ export const getMfaDecisionHelperController = async (
         return res.redirect("/mfa-decision-helper/can-install-software");
     }
 
+    const schema = z.object({
+      query: z.object({
+        manual: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { manual },
+    } = await schema.parseAsync({ query: req.query });
+
+    const step = getDeviceTypeStep(req.headers["user-agent"], manual);
+
+    if (step.kind === "redirect") {
+      return res.redirect(`/mfa-decision-helper/${step.to}?detected=true`);
+    }
+
     return res.render("mfa-decision-helper/index", {
       pageTitle: "Trouver la meilleure méthode de 2FA",
       csrfToken: csrfToken(req),
+      showMacOption: step.showMacOption,
     });
   } catch (error) {
     next(error);
@@ -91,11 +111,21 @@ export const getMfaDecisionHelperPasskeyController = async (
   res: Response,
   next: NextFunction,
 ) => {
+  const schema = z.object({
+    query: z.object({
+      detected: optionalBooleanSchema(),
+    }),
+  });
+  const {
+    query: { detected },
+  } = await schema.parseAsync({ query: req.query });
+
   try {
     return res.render("mfa-decision-helper/passkey", {
-      pageTitle: "Passkey de votre ordinateur",
+      pageTitle: "Clé d'accès de votre ordinateur",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);
@@ -121,10 +151,20 @@ export const getMfaDecisionHelperCanInstallSoftwareController = async (
         );
     }
 
+    const schema = z.object({
+      query: z.object({
+        detected: optionalBooleanSchema(),
+      }),
+    });
+    const {
+      query: { detected },
+    } = await schema.parseAsync({ query: req.query });
+
     return res.render("mfa-decision-helper/can-install-software/index", {
       pageTitle: "Choisir la meilleure méthode pour vous",
       csrfToken: csrfToken(req),
       notifications: await getNotificationsFromRequest(req),
+      detected,
     });
   } catch (error) {
     next(error);

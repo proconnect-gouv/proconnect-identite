@@ -64,7 +64,7 @@ This guide provides steps to run the ProConnect Identité Node.js application lo
 
 ### Prerequisites
 
-- Node.js (v24, see `engines` in `package.json`) installed locally (we suggest the usage of [nvm](https://github.com/nvm-sh/nvm)), or run `nix develop` to get a shell with that Node.js version (see `flake.nix`). On NixOS, run `cypress-patchelf` after `npm ci` so the Cypress binary downloaded by npm can run
+- Node.js (v26, see `engines` in `package.json`) installed locally (we suggest the usage of [nvm](https://github.com/nvm-sh/nvm)), or run `nix develop` to get a shell with that Node.js version (see `flake.nix`). On NixOS, run `cypress-patchelf` after `npm ci` so the Cypress binary downloaded by npm can run
 - Docker (>= v25) and Docker Compose (>= v2.24) installed ([doc](https://docs.docker.com/engine/install/))
 - Clone the ProConnect Identité repository
 
@@ -94,7 +94,7 @@ npm run build
 2. **Database Initialization**: The database will be automatically initialized with data from `scripts/fixtures.sql`.
 
 ```bash
-npm run fixtures:load
+DEPLOY_ENV=development npm run fixtures:load
 ```
 
 ### Running the Application
@@ -146,9 +146,11 @@ docker compose exec redis redis-cli -h redis -p 6379
 
 ### Configuring different environment variables
 
-The default environment variables are defined in the `.env` file, which applies to all environments. Based on the `NODE_ENV` variable, the corresponding file is selected: `.env.development` for the development environment, `.env.production` for production, or `.env.test` for testing.
+The default environment variables are defined in the `.env` file, which applies to all environments. Based on the `DEPLOY_ENV` variable, the corresponding file is selected: `.env.development`, `.env.test`, `.env.e2e`, `.env.sandbox`, `.env.showcase`, `.env.preprod` or `.env.production`.
 
-To customize or override these defaults, we recommend using the `.env*.local` files. The file `.env.<NODE_ENV>.local` will have higher priority over both `.env.local` and `.env.<NODE_ENV>`.
+`DEPLOY_ENV` has no default, so that a deployed app missing it fails to start instead of running with development values. The scripts used while coding set it for you: `npm run dev` (`development`), `npm run test:unit` (`test`) and the `npm run test:e2e*` scripts (`e2e`). Other commands that load the environment, such as `npm run migrate` or `npx tsx scripts/testing.ts`, need it explicitly, e.g. `DEPLOY_ENV=development npm run migrate up`. `NODE_ENV` is set by each of these files and no longer selects the file.
+
+To customize or override these defaults, we recommend using the `.env*.local` files. The file `.env.<DEPLOY_ENV>.local` will have higher priority over both `.env.local` and `.env.<DEPLOY_ENV>`.
 
 ### Skipping Cypress Binary Installation for Local Setup
 
@@ -159,6 +161,26 @@ CYPRESS_INSTALL_BINARY=0 npm ci
 ```
 
 This command ensures that the Cypress binary is not downloaded, saving time and disk space during the installation process.
+
+### 🚀 Release
+
+Releases run through [`proconnect-gouv/release-action`](https://github.com/proconnect-gouv/release-action) on every push to `main` (`.github/workflows/release-app.yml`). Versions follow CalVer (`yyyy.m.minor`). The npm packages are versioned separately with changesets (`.changeset/`, `.github/workflows/release-packages.yml`): see [Packages](#packages) below.
+
+#### 1. Describe user-facing changes
+
+For each change a user can see, add one plain Markdown file, without frontmatter, to `.release-it-changeset/` in your pull request:
+
+```bash
+echo "🐛 Chaque connexion est désormais comptée, même lorsque deux connexions au même compte ont lieu au même moment" > .release-it-changeset/$(date +%s)-count-every-sign-in.md
+```
+
+Write one French sentence starting with a gitmoji. The action lists these files under "Changements" in the next `CHANGELOG.md` section. See the [action documentation](https://github.com/proconnect-gouv/release-action#changesets) for details.
+
+#### 2. Merge the release pull request
+
+After each merge to `main`, the action opens or updates the pull request `🔖 release <version>` from branch `release-it/next`. It bumps `package.json`, prepends the version section to `CHANGELOG.md` (changesets under "Changements", then commits grouped by gitmoji) and deletes the consumed changeset files.
+
+Review and merge it when you want to ship. The action then creates the tag, the GitHub release and the `release/<version>` branch. Deploy that branch to your environments.
 
 ### Packages
 
@@ -174,6 +196,8 @@ This command ensures that the Cypress binary is not downloaded, saving time and 
 #### Document your change in packages
 
 We use changeset to manage our package changelog. You can read more about it [here](https://github.com/changesets/changesets).
+
+This covers npm packages only. App-level, user-facing changes use `.release-it-changeset/` instead: see [🚀 Release](#-release) above.
 
 To create a new changeset, run the following command:
 
@@ -194,7 +218,7 @@ Remember to request production API credentials from a colleague.
 Use the testing cli to add additional data needed for dev or tests.
 
 ```bash
-$ npx tsx scripts/testing.ts --help
+$ DEPLOY_ENV=development npx tsx scripts/testing.ts --help
 ```
 
 Note that the ./packages/testing/src/api/data/people.ts file contains a list of people that are used to anonymize data.

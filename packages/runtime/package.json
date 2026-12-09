@@ -1,6 +1,6 @@
 {
   "name": "@proconnect-gouv/proconnect.identite.runtime",
-  "version": "0.7.0",
+  "version": "0.7.2",
   "homepage": "https://github.com/proconnect-gouv/proconnect-identite/tree/main/packages/runtime#readme",
   "bugs": "https://github.com/proconnect-gouv/proconnect-identite/issues",
   "repository": {
@@ -32,16 +32,16 @@
     "test": "tsc --noEmit && tsx --test --test-reporter=spec"
   },
   "dependencies": {
-    "@proconnect-gouv/proconnect.identite": "^17.0.0",
-    "@proconnect-gouv/proconnect.identite.database": "^3.0.0",
+    "@proconnect-gouv/proconnect.identite": "^17.1.1",
+    "@proconnect-gouv/proconnect.identite.database": "^3.1.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
-    "@types/node": "^22.18.6",
+    "@types/node": "^26.6.11",
     "drizzle-orm": "^0.45.4",
-    "tsx": "^4.20.3"
+    "tsx": "^4.23.15"
   },
   "peerDependencies": {
     "drizzle-orm": "^0.45.4"

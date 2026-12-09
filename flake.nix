@@ -14,7 +14,7 @@
         pkgs = inputs.nixpkgs.legacyPackages.${system};
         lib = pkgs.lib;
 
-        # Node.js major from "engines.node" in package.json ("^24.11.0" -> nodejs_24).
+        # Node.js major from "engines.node" in package.json ("^26.14.0" -> nodejs_26).
         nodeMajor = lib.head (
           lib.splitString "." (lib.removePrefix "^" (lib.importJSON ./package.json).engines.node)
         );
