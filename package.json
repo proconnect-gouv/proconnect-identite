@@ -165,7 +165,7 @@
     "@types/oidc-provider": "^9.5.0",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.5",
-    "concurrently": "^10.0.6",
+    "concurrently": "^10.1.0",
     "copy-and-watch": "^0.1.8",
     "csv": "^6.6.4",
     "cypress": "^16.5.0",
