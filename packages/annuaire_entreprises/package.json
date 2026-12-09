@@ -1,6 +1,6 @@
 {
   "name": "@proconnect-gouv/proconnect.annuaire_entreprises",
-  "version": "3.0.9",
+  "version": "3.0.13",
   "homepage": "https://github.com/proconnect-gouv/proconnect-identite/tree/main/packages/annuaire_entreprises#readme",
   "bugs": "https://github.com/proconnect-gouv/proconnect-identite/issues",
   "repository": {
@@ -44,8 +44,8 @@
   "dependencies": {},
   "devDependencies": {
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
-    "@types/node": "^22.18.6",
-    "tsx": "^4.20.3"
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15"
   },
   "publishConfig": {
     "access": "public",

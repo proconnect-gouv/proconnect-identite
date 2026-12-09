@@ -66,18 +66,67 @@ describe("recovery words incentive", () => {
     cy.contains('"acr": "eidas0-mfa"');
   });
 
+  it("should bring the user back to the incentive after the 2FA required to generate recovery words", function () {
+    cy.visit("http://localhost:4000");
+    cy.get("button.proconnect-button").click();
+
+    cy.login("without-recovery-words+optional-mfa@yopmail.com");
+    cy.verifyEmail();
+
+    cy.title().should("include", "Sauvegardez vos mots de secours");
+    cy.contains("Générer les mots de secours").click();
+
+    cy.fillTotpFields();
+
+    cy.title().should("include", "Sauvegardez vos mots de secours");
+    cy.contains("Générer les mots de secours").click();
+
+    cy.title().should("include", "Sauvegarder vos mots de secours");
+    cy.contains("label", "J’ai sauvegardé mes mots de secours").click();
+    cy.contains("Continuer").click();
+
+    cy.contains("standard-client");
+  });
+
   it("should show the incentive right after a 2FA enrollment", function () {
     cy.visit("/connection-and-account");
     cy.login("without-second-factor@yopmail.com");
     cy.verifyEmail();
 
     cy.get('[href="/double-authentication-choice"]').click();
-    cy.contains("Code à usage unique (TOTP)").click();
+    cy.contains("Code à usage unique").click();
     cy.contains("Continuer").click();
     cy.contains("J'ai une application sur mon smartphone").click();
     cy.contains("Confirmer").click();
     cy.fillAndSubmitTotpForm("/totp-configuration");
 
     cy.title().should("include", "Sauvegardez vos mots de secours");
+  });
+
+  it("should let a user without 2FA who opens the incentive directly generate recovery words after enrolling a second factor", function () {
+    cy.visit("/users/recovery-words-incentive");
+    cy.login("without-second-factor+direct-access@yopmail.com");
+    cy.verifyEmail();
+
+    cy.title().should("include", "Sauvegardez vos mots de secours");
+    cy.contains("Générer les mots de secours").click();
+
+    cy.contains("Code à usage unique").click();
+    cy.contains("Continuer").click();
+    cy.contains("J'ai une application sur mon smartphone").click();
+    cy.contains("Confirmer").click();
+    cy.fillAndSubmitTotpForm("/users/totp-configuration");
+
+    cy.title().should("include", "Sauvegardez vos mots de secours");
+    cy.contains("Générer les mots de secours").click();
+
+    cy.title().should("include", "Sauvegarder vos mots de secours");
+    cy.contains("label", "J’ai sauvegardé mes mots de secours").click();
+    cy.contains("Continuer").click();
+
+    cy.title().should(
+      "include",
+      "Votre connexion renforcée est bien configurée",
+    );
   });
 });

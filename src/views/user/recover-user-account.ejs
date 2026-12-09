@@ -1,0 +1,41 @@
+<div>
+    <%- include('../partials/notifications.ejs', {notifications: notifications, noWrapperDiv: true}) %>
+    <h1 class="fr-h3">
+        Utiliser vos mots de secours
+    </h1>
+    <div class="fr-alert fr-alert--warning fr-mb-2w">
+        <p class="fr-alert__title">Les accès à votre compte vont être reconfigurés</p>
+        <p>
+            Cette action va supprimer vos méthodes de connexion renforcée et invalider vos mots de secours. Vous devrez ensuite reconfigurer une connexion renforcée et régénérer de nouveaux mots de secours pour vous connecter. 
+        </p>
+    </div>
+    <p>
+        Vous n’avez plus accès à votre méthode de connexion renforcée.
+    </p>
+    <p>
+        Veuillez entrer les 6 mots de secours que vous avez dû sauvegarder,
+        imprimer ou noter, pour récupérer l’accès à votre compte.
+    </p>
+
+    <form action="/users/recover-user-account" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken; %>" />
+        <div class="fr-input-group">
+            <label class="fr-label" for="recovery-words">
+                Mots de secours
+            </label>
+            <input
+                id="recovery-words"
+                class="fr-input"
+                type="text"
+                name="recovery_words"
+                required
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                autofocus
+            >
+        </div>
+        <%- include('../partials/submit-button.ejs', {label: 'Continuer'}) %>
+    </form>
+    <%- include('../partials/go-back.ejs') %>
+</div>

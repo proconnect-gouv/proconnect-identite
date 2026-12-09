@@ -6,15 +6,15 @@ describe("add 2fa authentication", () => {
 
     cy.login("lion.eljonson@darkangels.world");
 
-    cy.contains("Double authentification");
+    cy.contains("Connexion renforcée");
 
     cy.get('[href="/double-authentication-choice"]')
-      .contains("Configurer la double authentification")
+      .contains("Configurer la connexion renforcée")
       .click();
 
     cy.contains("Choisir votre méthode de connexion renforcée");
 
-    cy.contains("Code à usage unique (TOTP)").click();
+    cy.contains("Code à usage unique").click();
 
     cy.get("#webauthn-registration-button").contains("Continuer").click();
 
@@ -33,16 +33,33 @@ describe("add 2fa authentication", () => {
 
     cy.contains("Code invalide.");
 
+    cy.contains("Nom de votre application d’authentification").click();
+    cy.focused().type("Mon tel pro");
+
     // Extract the code from the front to generate the TOTP key
     cy.fillAndSubmitTotpForm("/totp-configuration");
 
-    cy.title().should("include", "Compte et connexion");
+    cy.title().should("include", "Sauvegardez vos mots de secours");
+    cy.contains("Générer les mots de secours").click();
+    cy.title().should("include", "Sauvegarder vos mots de secours");
+    cy.contains("label", "J’ai sauvegardé mes mots de secours").click();
+    cy.contains("Continuer").click();
 
-    cy.maildevGetMessageBySubject("Double authentification activée").then(
+    cy.title().should(
+      "include",
+      "Votre connexion renforcée est bien configurée",
+    );
+    cy.contains("Votre connexion renforcée est bien configurée");
+    cy.contains("Continuer").click();
+
+    cy.title().should("include", "Compte et connexion");
+    cy.contains("Mon tel pro");
+
+    cy.maildevGetMessageBySubject("Connexion renforcée activée").then(
       (email) => {
         cy.maildevVisitMessageById(email.id);
         cy.contains(
-          "Votre compte ProConnect lion.eljonson@darkangels.world est à présent protégé par la double authentification.",
+          "Votre compte ProConnect lion.eljonson@darkangels.world est à présent protégé par la connexion renforcée.",
         );
         cy.maildevDeleteMessageById(email.id);
       },
