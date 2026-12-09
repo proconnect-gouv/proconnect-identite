@@ -10,11 +10,7 @@ import {
   getMfaDecisionHelperCanInstallSoftwareSoftwareController,
   getMfaDecisionHelperController,
   getMfaDecisionHelperPasskeyController,
-  getRecoveryWordsIncentiveController,
   getVerifyRecoveryWordsController,
-  postRecoveryWordsSetupCompletionController,
-  postRecoveryWordsSetupController,
-  postRecoveryWordsSkipController,
   postSetForce2faController,
   postVerifyRecoveryWordsController,
 } from "../controllers/2fa";
@@ -30,14 +26,15 @@ import {
   postPersonalInformationsController,
 } from "../controllers/main";
 import {
-  getTotpConfigurationController,
+  getTotpConfigurationControllerFactory,
   postDeleteTotpConfigurationController,
-  postTotpConfigurationController,
+  postRenameTotpConfigurationController,
+  postTotpConfigurationMiddlewareFactory,
 } from "../controllers/totp";
 import {
   deletePasskeyController,
-  postPasskeyRegisteredController,
   postVerifyRegistrationMiddlewareFactory,
+  renamePasskeyController,
 } from "../controllers/webauthn";
 import { csrfProtectionMiddleware } from "../middlewares/csrf-protection";
 import {
@@ -77,43 +74,6 @@ export const mainRouter = (app: Express) => {
     ejsLayoutMiddlewareFactory(app, true),
     userCanAccessAdminGuardMiddleware,
     getIsTotpAppInstalledController,
-  );
-
-  mainRouter.get(
-    "/recovery-words-incentive",
-    nocache(),
-    ejsLayoutMiddlewareFactory(app, true),
-    userCanAccessAdminGuardMiddleware,
-    csrfProtectionMiddleware,
-    getRecoveryWordsIncentiveController,
-  );
-
-  mainRouter.post(
-    "/recovery-words-skip",
-    nocache(),
-    urlencoded({ extended: false }),
-    userCanAccessAdminGuardMiddleware,
-    csrfProtectionMiddleware,
-    postRecoveryWordsSkipController,
-  );
-
-  mainRouter.post(
-    "/recovery-words-setup",
-    nocache(),
-    urlencoded({ extended: false }),
-    ejsLayoutMiddlewareFactory(app, true),
-    userCanAccessAdminGuardMiddleware,
-    csrfProtectionMiddleware,
-    postRecoveryWordsSetupController,
-  );
-
-  mainRouter.post(
-    "/recovery-words-setup-completion",
-    nocache(),
-    urlencoded({ extended: false }),
-    userCanAccessAdminGuardMiddleware,
-    csrfProtectionMiddleware,
-    postRecoveryWordsSetupCompletionController,
   );
 
   mainRouter.get(
@@ -212,7 +172,7 @@ export const mainRouter = (app: Express) => {
     ejsLayoutMiddlewareFactory(app, true),
     userCanAccessAdminGuardMiddleware,
     csrfProtectionMiddleware,
-    getTotpConfigurationController,
+    getTotpConfigurationControllerFactory({ template: "totp-configuration" }),
   );
 
   mainRouter.post(
@@ -223,7 +183,10 @@ export const mainRouter = (app: Express) => {
     userCanAccessAdminGuardMiddleware,
     authenticatorRateLimiterMiddleware,
     csrfProtectionMiddleware,
-    postTotpConfigurationController,
+    postTotpConfigurationMiddlewareFactory({
+      successRedirectUrl: "/connection-and-account",
+      errorRedirectUrl: "/totp-configuration?notification=invalid_totp_token",
+    }),
   );
 
   mainRouter.post(
@@ -237,6 +200,16 @@ export const mainRouter = (app: Express) => {
   );
 
   mainRouter.post(
+    "/rename-totp-configuration",
+    nocache(),
+    urlencoded({ extended: false }),
+    ejsLayoutMiddlewareFactory(app, true),
+    userCanAccessAdminGuardMiddleware,
+    csrfProtectionMiddleware,
+    postRenameTotpConfigurationController,
+  );
+
+  mainRouter.post(
     "/passkeys/verify-registration",
     nocache(),
     urlencoded({ extended: false }),
@@ -244,10 +217,9 @@ export const mainRouter = (app: Express) => {
     userCanAccessAdminGuardMiddleware,
     csrfProtectionMiddleware,
     postVerifyRegistrationMiddlewareFactory({
+      successRedirectUrl: "/connection-and-account",
       errorRedirectUrl: "/connection-and-account?notification=invalid_passkey",
-      greetForConfiguredMfa: false,
     }),
-    postPasskeyRegisteredController,
   );
 
   mainRouter.post(
@@ -258,6 +230,16 @@ export const mainRouter = (app: Express) => {
     userCanAccessAdminGuardMiddleware,
     csrfProtectionMiddleware,
     deletePasskeyController,
+  );
+
+  mainRouter.post(
+    "/rename-passkeys/:credential_id",
+    nocache(),
+    urlencoded({ extended: false }),
+    ejsLayoutMiddlewareFactory(app, true),
+    userCanAccessAdminGuardMiddleware,
+    csrfProtectionMiddleware,
+    renamePasskeyController,
   );
 
   mainRouter.post(

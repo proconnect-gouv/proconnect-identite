@@ -1,7 +1,11 @@
 //
 
 import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
-import { createIdentiteRuntime } from "@proconnect-gouv/proconnect.identite.runtime";
+import {
+  certificationDirigeantActivities,
+  createIdentiteRuntime,
+  type ContextsOf,
+} from "@proconnect-gouv/proconnect.identite.runtime";
 import { createContext } from "@proconnect-gouv/proconnect.identite/connectors";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { instrument } from "../services/log";
@@ -28,10 +32,6 @@ export const context: typeof contextUntraced = {
     authenticators: instrument(
       "identite.repository.authenticators",
       contextUntraced.repository.authenticators,
-    ),
-    email_deliverability_whitelist: instrument(
-      "identite.repository.email_deliverability_whitelist",
-      contextUntraced.repository.email_deliverability_whitelist,
     ),
     email_domains: instrument(
       "identite.repository.email_domains",
@@ -72,7 +72,9 @@ export const context: typeof contextUntraced = {
   },
 };
 
-const runtimeUntraced = createIdentiteRuntime({
+const runtimeUntraced = createIdentiteRuntime<
+  ContextsOf<typeof certificationDirigeantActivities>
+>({
   app: "proconnect-identite",
   db,
 });

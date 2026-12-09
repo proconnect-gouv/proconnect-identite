@@ -1,5 +1,14 @@
 <%- include('../partials/mfa-decision-helper-header.ejs', { step: "two" }); %>
 
+<% if (locals.detected) { %>
+  <div class="fr-alert fr-alert--info fr-alert--sm fr-mb-3w">
+    <p>
+      Vous ne semblez utiliser ni un Mac ni un ordinateur Windows : répondez à cette question pour trouver la méthode adaptée.
+      <a href="<%= allMethodsPath %>">Ce n'est pas le cas ? Voir toutes les méthodes.</a>
+    </p>
+  </div>
+<% } %>
+
 <form action="<%= formAction %>" method="get">
   <fieldset
     class="fr-fieldset fr-mb-0 fr-mx-0 fr-px-0"

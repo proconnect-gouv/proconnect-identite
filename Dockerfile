@@ -1,4 +1,4 @@
-FROM node:24-slim AS base
+FROM node:26-slim AS base
 ENV NPM_CONFIG_UPDATE_NOTIFIER=false
 WORKDIR /app
 
@@ -44,6 +44,7 @@ COPY tsconfig.json vite.config.mjs ./
 COPY assets/ ./assets/
 COPY public/ ./public/
 COPY src/ ./src/
+COPY .env* ./
 COPY packages/ ./packages/
 COPY package*.json ./
 RUN npx run-s build:*
@@ -54,5 +55,6 @@ COPY --from=prod-deps /app/node_modules /app/node_modules
 COPY --from=build /app/dist /app/dist
 COPY --from=build /app/src /app/src
 COPY --from=build /app/packages /app/packages
+COPY --from=build /app/.env* /app/
 
 CMD [ "npm", "start" ]

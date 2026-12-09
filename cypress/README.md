@@ -39,7 +39,7 @@ Here we recommend choosing the `<my_cypress_test_case>` you launched.
 On your host, run the tests:
 
 ```bash
-npm run e2e:run <my_cypress_test_case>
+npm run test:e2e <my_cypress_test_case>
 ```
 
 ### Run all test cases sequentially
@@ -58,6 +58,7 @@ Server logs are written to `cypress/logs/<test_case>.log`.
 Load the specific fixtures in the database using
 
 ```bash
+export DEPLOY_ENV=e2e
 npm run build:workspaces
 npm run migrate up
 ENABLE_DATABASE_DELETION=True npm run delete-database
@@ -75,7 +76,7 @@ By default, the Docker Compose file is configured to launch enough test clients 
 To help support and the team better visualise the different ProConnect Identity paths, it is possible to film the paths via Cypress. The command to run is as follows:
 
 ```bash
-CYPRESS_RECORD=true CYPRESS_RECORD_FOR_HUMANS=true npx dotenvx run -- npx cypress run --headed --spec "cypress/e2e/join_and_moderation/index.cy.ts"
+CYPRESS_RECORD=true npx dotenvx run -- npx cypress run --headed --expose RECORD_FOR_HUMANS=true --spec "cypress/e2e/join_and_moderation/index.cy.ts"
 ```
 
 The videos are listed on the following documentation page: https://documentation.beta.numerique.gouv.fr/doc/videos-des-differents-parcours-A3UJiqFLZn

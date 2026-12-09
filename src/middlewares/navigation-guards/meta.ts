@@ -22,7 +22,7 @@ import {
   processOfficialContactEmailVerificationGuard,
   processPendingCertificationDirigeantGuard,
   processPendingModerationGuard,
-} from "./processPendingCertificationDirigeantGuard";
+} from "./process";
 
 export const userCanAccessAppGuard = async (prev: Pass<RequestContext>) => {
   let context;
@@ -47,6 +47,7 @@ export const userCanAccessAppGuard = async (prev: Pass<RequestContext>) => {
 
   return userHasSeenInclusionconnectOnboardingHelpGuard(context);
 };
+
 export const userCanConnectToSpGuard = async (
   prev: Pass<RequestContext>,
 ): Promise<GuardResult<string, RequestContext>> => {

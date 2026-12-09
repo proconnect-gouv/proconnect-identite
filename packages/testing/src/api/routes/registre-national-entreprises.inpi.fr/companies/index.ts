@@ -3,7 +3,6 @@
 import { zValidator } from "@hono/zod-validator";
 import type { CompaniesSirenResponse } from "@proconnect-gouv/proconnect.registre_national_entreprises/types";
 import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
 import { glob, readdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import z from "zod";
@@ -42,29 +41,20 @@ export default new Hono()
     },
   )
   //
-  .get(
-    "/companies/discover",
-    secureHeaders({
-      contentSecurityPolicy: {
-        styleSrcElem: ["'self'", "unpkg.com"],
-        imgSrc: ["'self'", "data:", "avataaars.io"],
-      },
-    }),
-    async ({ html }) => {
-      const companies_siren = await Promise.all(
-        (await readdir(import.meta.dirname))
-          .filter((filename) => filename.endsWith(".json"))
-          .toSorted((a, b) => a.localeCompare(b))
-          .map(async (filename) => {
-            const text = await readFile(
-              join(import.meta.dirname, filename),
-              "utf8",
-            );
-            const company: CompaniesSirenResponse = JSON.parse(text);
-            return { siren: basename(filename, ".json"), company };
-          }),
-      );
+  .get("/companies/discover", async ({ html }) => {
+    const companies_siren = await Promise.all(
+      (await readdir(import.meta.dirname))
+        .filter((filename) => filename.endsWith(".json"))
+        .toSorted((a, b) => a.localeCompare(b))
+        .map(async (filename) => {
+          const text = await readFile(
+            join(import.meta.dirname, filename),
+            "utf8",
+          );
+          const company: CompaniesSirenResponse = JSON.parse(text);
+          return { siren: basename(filename, ".json"), company };
+        }),
+    );
 
-      return html(DiscoverPage(companies_siren));
-    },
-  );
+    return html(DiscoverPage(companies_siren));
+  });

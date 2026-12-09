@@ -10,7 +10,6 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "noEmitOnError": true,
-    "plugins": [{ "name": "@kitajs/ts-html-plugin" }],
     "preserveSymlinks": true,
     "resolveJsonModule": true,
     "strictNullChecks": true,
