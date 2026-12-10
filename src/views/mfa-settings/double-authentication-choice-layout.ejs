@@ -50,14 +50,16 @@
         </label>
       </div>
     </div>
-    <div id="dont-know-option" class="fr-fieldset__element border fr-p-2w">
-      <div class="fr-radio-group">
-        <input type="radio" id="radio-dont-know" name="radio-2fa" value="dont-know" required/>
-        <label class="fr-label" for="radio-dont-know">
-          Je ne sais pas<span class="fr-hint-text">Laissez-nous vous guider vers la meilleure méthode pour vous.</span>
-        </label>
+    <% if (!locals.hideDontKnowOption) { %>
+      <div id="dont-know-option" class="fr-fieldset__element border fr-p-2w">
+        <div class="fr-radio-group">
+          <input type="radio" id="radio-dont-know" name="radio-2fa" value="dont-know" required/>
+          <label class="fr-label" for="radio-dont-know">
+            Je ne sais pas<span class="fr-hint-text">Laissez-nous vous guider vers la meilleure méthode pour vous.</span>
+          </label>
+        </div>
       </div>
-    </div>
+    <% } %>
   </fieldset>
   <button class="fr-btn btn--fullwidth" type="submit" id="webauthn-registration-button">Continuer</button>
 </form>
