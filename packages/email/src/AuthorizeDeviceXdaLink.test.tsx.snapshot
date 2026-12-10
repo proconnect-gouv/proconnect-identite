@@ -1,4 +1,4 @@
-exports[`VerifiedDeviceLink > should render 1`] = `
+exports[`AuthorizeDeviceXdaLink > should render 1`] = `
 <html>
   <head>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
@@ -134,11 +134,11 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                   >
                                     Bonjour,<br /><br />Vous souhaitez vous
                                     connecter à ProConnect sur un nouvel
-                                    appareil hors RIE (Réseau Interministériel
-                                    d’Etat) ou smartphone Néo.<br /><br />Pour
-                                    vérifier votre nouvel appareil, cliquez sur
-                                    ce lien depuis votre poste sécurisé (RIE ou
-                                    Néo).<br /><br />
+                                    appareil non sécurisé.<br /><br />Pour
+                                    autoriser la connexion sur le nouvel
+                                    appareil, cliquez sur ce lien depuis votre
+                                    poste sécurisé RIE (Réseau Interministériel
+                                    de l'État).<br /><br />
                                   </p>
                                   <a
                                     style="
@@ -162,7 +162,8 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                     "
                                     target="_blank"
                                     href="https://proconnect.gouv.fr/xda"
-                                    >Vérifier le nouvel appareil</a
+                                    >Autoriser la connexion sur le nouvel
+                                    appareil</a
                                   >
                                   <p
                                     style="
@@ -192,7 +193,9 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                         text-decoration: underline;
                                       "
                                       >https://proconnect.gouv.fr/xda</a
-                                    >
+                                    ><br /><br />Si vous n'êtes pas à l'origine
+                                    de cette demande, vous pouvez ignorer ce
+                                    message.
                                   </p>
                                   <p
                                     style="
@@ -208,23 +211,6 @@ exports[`VerifiedDeviceLink > should render 1`] = `
                                     "
                                   >
                                     Cordialement,<br />L'équipe ProConnect
-                                  </p>
-                                  <p
-                                    style="
-                                      color: #000;
-                                      font-family:
-                                        &quot;Source Sans Pro&quot;, Verdana,
-                                        Geneva, Arial, sans-serif;
-                                      font-size: 14px;
-                                      font-weight: 400;
-                                      line-height: 20px;
-                                      margin: 0;
-                                      margin-top: 32px;
-                                      text-align: center;
-                                    "
-                                  >
-                                    Si vous n'êtes pas à l'origine de cette
-                                    demande, vous pouvez ignorer ce message.
                                   </p>
                                 </td>
                               </tr>
