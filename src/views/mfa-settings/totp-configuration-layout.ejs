@@ -1,7 +1,7 @@
 <%- include('../partials/notifications.ejs', {notifications: notifications}) %>
 <%- include('../partials/stepper.ejs', {currentStep: "2", stepsTitle: "Configurer votre application TOTP", nextStepTitle: nextStepTitle }); %>
 
-<% if (locals.isAuthenticatorAlreadyConfigured) { %>
+<% if (locals.isTotpConfigured) { %>
     <h2>Changer d’application d’authentification</h2>
     <p>
         Vous ne pourrez pas vous connecter à votre compte ProConnect avec votre ancienne
