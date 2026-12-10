@@ -9,9 +9,11 @@
     </p>
 <% } %>
 
+<p aria-hidden="true" class="fr-hint-text">Les champs notés * sont obligatoires.</p>
+
 <div class="fr-input-group">
     <label class="fr-label" for="totpDisplayName">
-        Nom de votre application d’authentification
+        Nom de votre application d’authentification<span class="fr-hint-text">Exemple: FreeOTP, Authenticator, etc.</span>
     </label>
     <input
         class="fr-input"
@@ -21,14 +23,14 @@
         form="totp-configuration-form"
         maxlength="50"
         autocomplete="off"
-        placeholder="ex : FreeOTP, Authenticator, etc."
+        aria-describedby="totpDisplayName-message-info"
         data-1p-ignore
         data-lpignore="true"
         data-bwignore
         data-form-type="other"
     >
-    <div class="fr-messages-group" id="input-2-messages" aria-live="polite">
-        <p class="fr-message fr-message--info" id="input-2-message-info">Personnaliser le nom de votre outil pour le retrouver plus facilement</p>
+    <div class="fr-messages-group">
+        <p class="fr-message fr-message--info" id="totpDisplayName-message-info">Personnaliser le nom de votre outil pour le retrouver plus facilement</p>
     </div>
 </div>
 
@@ -43,7 +45,7 @@
             <img
             class="border fr-responsive-img"
             src="<%= locals.qrCodeDataUrl; %>"
-            alt="QR code de configuration. Si vous ne pouvez pas le scanner, utilisez la clé de configuration."
+            alt="QR code"
             >
         </div>
 
@@ -61,13 +63,13 @@
                 Algorithme : SHA1
             </p>
             <button
-                type="button"
+                aria-live="polite"
                 class="fr-btn fr-btn--secondary fr-btn--sm btn--fullwidth fr-mt-2w"
                 id="copy-totp-key-button"
+                type="button"
             >
                 Copier la clé
             </button>
-            <p id="copy-totp-key-status" class="fr-sr-only" aria-live="polite"></p>
         </div>
     </div>
 </div>
@@ -78,7 +80,8 @@
 
     <div class="fr-input-group<% if (locals.hasCodeError) { %>  fr-input-group--error<% } %>">
         <label class="fr-label" for="totpToken">
-            Insérer ensuite le code généré par l’application *
+            Insérer ensuite le code généré par l’application<span aria-hidden="true"> *</span>
+            <span class="fr-hint-text">Exemple: 123 456</span>
         </label>
         <input
                 class="fr-input"
@@ -89,14 +92,13 @@
                 title="code composé de 6 chiffres"
                 autocomplete="one-time-code"
                 required
-                placeholder="ex : 123 456"
                 <% if (locals.hasCodeError) { %>
                 autofocus
-                aria-describedby="email-error"
+                aria-describedby="totpToken-error"
                 <% } %>
         >
         <% if (locals.hasCodeError) { %>
-            <p class="fr-error-text" id="email-error" role="alert">
+            <p class="fr-error-text" id="totpToken-error" role="alert">
                 Code invalide.
                 <a href="https://proconnect.crisp.help/fr/article/quest-ce-que-la-double-authentification-1m5mpmj/#2-comment-faire-si-le-code-a-usage-unique-ne-fonctionne-pas"
                     target="_blank"
