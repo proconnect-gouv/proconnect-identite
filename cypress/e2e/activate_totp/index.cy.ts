@@ -26,7 +26,7 @@ describe("add 2fa authentication", () => {
 
     cy.contains("Confirmer").click();
 
-    cy.contains("Scannez le QR Code avec votre smartphone");
+    cy.contains("Scanner le QR code");
 
     cy.get("[name=totpToken]").type("123456");
     cy.get('[action="/totp-configuration"] [type="submit"]').click();
