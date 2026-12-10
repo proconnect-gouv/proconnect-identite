@@ -147,14 +147,43 @@
                 <% }); %>
             <% }; %>
 
-            <% if (isAuthenticatorConfigured || passkeys.length > 0){ %>
+            <% if (isAuthenticatorConfigured) { %>
+                <div class="fr-callout fr-icon-alert-line" id="webauthn-not-supported" hidden>
+                    <p class="fr-callout__title fr-h4">
+                        Impossible de créer une clé d’accès sur cet appareil
+                    </p>
+                    <p class="fr-callout__text">
+                        Assurez-vous que le système d’exploitation de votre appareil est à jour,
+                        que le verrouillage de l’écran et le Bluetooth sont activés, et que vous
+                        utilisez un navigateur compatible.
+                    </p>
+                </div>
+
+                <div class="fr-alert fr-alert--error fr-mb-2w" id="webauthn-alert-error" hidden></div>
+
+                <button
+                    type="button"
+                    id="webauthn-registration-button"
+                    class="fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-add-line"
+                >
+                    Ajouter une clé d’accès
+                </button>
+
+                <form id="webauthn-registration-response-form" action="/passkeys/verify-registration" method="post" hidden>
+                    <input type="hidden" name="_csrf" value="<%= csrfToken; %>" />
+                    <input type="hidden" name="webauthn_registration_response_string" />
+                    <button type="submit" class="fr-btn"></button>
+                </form>
+
+                <script type="module" src="<%= js('webauthn-registration.js') %>"></script>
+            <% } else if (passkeys.length > 0) { %>
                 <a
                     class="fr-btn fr-btn--tertiary fr-btn--icon-left fr-icon-add-line"
                     href="/double-authentication-choice"
                 >
                     Ajouter une méthode de validation supplémentaire
                 </a>
-            <% }; %>
+            <% } %>
 
             <% if (!isAuthenticatorConfigured && passkeys.length === 0) { %>
                 <p>

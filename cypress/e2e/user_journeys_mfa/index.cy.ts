@@ -80,6 +80,38 @@ describe("Parcours utilisateurs : la double authentification", () => {
       );
     });
 
+    it("Ajouter une méthode de validation supplémentaire depuis son compte : « Je ne sais pas » n'est pas proposé à un utilisateur qui a déjà une connexion renforcée", function () {
+      cy.addVirtualAuthenticator({
+        protocol: "ctap2",
+        transport: "internal",
+        hasResidentKey: true,
+        hasUserVerification: true,
+        isUserVerified: true,
+      });
+
+      cy.visit("/connection-and-account");
+      cy.login("pas-de-2e-facteur@example.org");
+
+      cy.contains("Configurer la connexion renforcée").click();
+      cy.contains("Clé d'accès").click();
+      cy.contains("Continuer").click();
+
+      cy.contains("Générer les mots de secours").click();
+      cy.contains("label", "J’ai sauvegardé mes mots de secours").click();
+      cy.contains("Continuer").click();
+
+      cy.contains("Votre connexion renforcée est bien configurée");
+      cy.contains("Continuer").click();
+
+      cy.title().should("include", "Compte et connexion");
+      cy.contains("Ajouter une méthode de validation supplémentaire").click();
+
+      cy.contains("Choisir votre méthode de connexion renforcée");
+      cy.contains("Code à usage unique");
+      cy.contains("Clé d'accès");
+      cy.contains("Je ne sais pas").should("not.exist");
+    });
+
     it("Activer la double authentification depuis son compte : accéder à « Compte et connexion » puis choisir une méthode de validation supplémentaire", function () {
       cy.visit("/connection-and-account");
       cy.login("pas-de-2e-facteur@example.org");
@@ -202,6 +234,25 @@ describe("Parcours utilisateurs : la double authentification", () => {
           cy.maildevDeleteMessageById(email.id);
         },
       );
+    });
+
+    it("Avec un TOTP configuré, « Compte et connexion » propose directement d'ajouter une clé d'accès", function () {
+      cy.visit("/connection-and-account");
+      cy.mfaLogin("avec-totp-et-mots-de-secours@example.org");
+
+      cy.contains("button", "Ajouter une clé d’accès").should(
+        "have.attr",
+        "id",
+        "webauthn-registration-button",
+      );
+    });
+
+    it("Avec un TOTP configuré, la page de choix de méthode redirige vers « Compte et connexion »", function () {
+      cy.visit("/connection-and-account");
+      cy.mfaLogin("avec-totp-et-mots-de-secours@example.org");
+
+      cy.visit("/double-authentication-choice");
+      cy.title().should("include", "Compte et connexion");
     });
   });
 });

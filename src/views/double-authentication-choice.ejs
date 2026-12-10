@@ -3,6 +3,7 @@
   <div class="dashboard-content fr-col-12 fr-col-lg-10 fr-col-xl-9 fr-col-offset-lg-1">
     <%- include('mfa-settings/double-authentication-choice-layout.ejs', {
       withInfoAlert: false,
+      hideDontKnowOption: hideDontKnowOption,
       isTotpAppInstalledUrl: '/is-totp-app-installed',
       verifyRegistrationAction: '/passkeys/verify-registration',
       csrfToken: csrfToken,
