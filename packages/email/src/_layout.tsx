@@ -12,10 +12,7 @@ export function VSpacing({ height }: { height: number }) {
     </Section>
   );
 }
-export function Layout({
-  children,
-  footer,
-}: PropsWithChildren<{ footer?: JSX.Element }>) {
+export function Layout({ children }: PropsWithChildren) {
   return (
     <Html>
       <Section
@@ -56,19 +53,6 @@ export function Layout({
               <br />
               L'équipe ProConnect
             </Text>
-
-            {footer && (
-              <Text
-                style={{
-                  marginTop: "32px",
-                  fontSize: "14px",
-                  lineHeight: "20px",
-                  textAlign: "center",
-                }}
-              >
-                {footer}
-              </Text>
-            )}
           </Section>
 
           <VSpacing height={64} />
