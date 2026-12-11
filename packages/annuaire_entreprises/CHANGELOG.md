@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.annuaire_entreprises
 
+## 3.0.14
+
+### Patch Changes
+
+- [#2668](https://github.com/proconnect-gouv/proconnect-identite/pull/2668) [`8b4f10b`](https://github.com/proconnect-gouv/proconnect-identite/commit/8b4f10bd84cba54b7258b15e7801d44a3e4de932) Thanks [@github-actions](https://github.com/apps/github-actions)! - ⬆️ Mise à jour du Grist contenant la liste des administrations
+
 ## 3.0.13
 
 ### Patch Changes

@@ -1,5 +1,23 @@
 # @proconnect-gouv/proconnect.testing
 
+## 2.1.3
+
+### Patch Changes
+
+- [#2614](https://github.com/proconnect-gouv/proconnect-identite/pull/2614) [`d5227ea`](https://github.com/proconnect-gouv/proconnect-identite/commit/d5227ead81c79a4a1a857f5353d92191e9450f39) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Le serveur de test refuse les requêtes de plus de 16 Ko
+
+- [#2609](https://github.com/proconnect-gouv/proconnect-identite/pull/2609) [`18353cd`](https://github.com/proconnect-gouv/proconnect-identite/commit/18353cde2e350e10bb54ff5c45abd0d31e76f3a9) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Toutes les pages du serveur de test interdisent l'exécution de scripts
+
+- [#2610](https://github.com/proconnect-gouv/proconnect-identite/pull/2610) [`e0e21e3`](https://github.com/proconnect-gouv/proconnect-identite/commit/e0e21e373214b939f375104f214a7354a6787356) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Le faux FranceConnect délivre des codes aléatoires et n'en garde que les 1000 derniers
+
+- [#2607](https://github.com/proconnect-gouv/proconnect-identite/pull/2607) [`7e5d7b0`](https://github.com/proconnect-gouv/proconnect-identite/commit/7e5d7b0a8d21fa1e74aac2b4b9babcafb8ad7c9e) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Le faux FranceConnect refuse les `redirect_uri` et `post_logout_redirect_uri` hors de l'hôte qui l'appelle
+
+- [#2608](https://github.com/proconnect-gouv/proconnect-identite/pull/2608) [`3974946`](https://github.com/proconnect-gouv/proconnect-identite/commit/397494617d3dc36ebca450374c449f9d0466f956) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Le faux FranceConnect répond `400 invalid_grant` à un code inconnu ou à une `redirect_uri` différente, et 500 sans détail quand une route échoue
+
+- [#2615](https://github.com/proconnect-gouv/proconnect-identite/pull/2615) [`5ce4908`](https://github.com/proconnect-gouv/proconnect-identite/commit/5ce49086adc7c34574b37ebc31b2cdefc807c260) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🐛 Le faux FranceConnect répond 401 au lieu de 500 à un jeton d'accès invalide
+
+- [#2611](https://github.com/proconnect-gouv/proconnect-identite/pull/2611) [`3f3d387`](https://github.com/proconnect-gouv/proconnect-identite/commit/3f3d387b66d17d489447a33b83da0fa02173319f) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Le faux FranceConnect renvoie l'identité choisie par chaque visiteur, liée à son jeton d'accès, au lieu de la dernière identité choisie par n'importe qui
+
 ## 2.1.2
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.identite.database
 
+## 3.1.2
+
+### Patch Changes
+
+- [#2601](https://github.com/proconnect-gouv/proconnect-identite/pull/2601) [`04cf4ef`](https://github.com/proconnect-gouv/proconnect-identite/commit/04cf4ef49566cfcda5163012eacf506b2c2f5717) Thanks [@rdubigny](https://github.com/rdubigny)! - ⚡️ Ajout des index `idx_users_magic_link_token` et `idx_authenticators_user_id`
+
 ## 3.1.1
 
 ### Patch Changes
