@@ -1,5 +1,28 @@
 # Changelog
 
+## [2026.12.8](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.7...2026.12.8) (2026-12-11)
+
+### Modifié
+
+- ♻️ replace the VerifiedDeviceLink email template with AuthorizeDeviceXdaLink ([4b713d1](https://github.com/proconnect-gouv/proconnect-identite/commit/4b713d15860f65050f660bd42a53466e5fb8aa26))
+
+### Dépendances
+
+- :arrow_up: Bump oidc-provider and @types/oidc-provider ([63a6ffb](https://github.com/proconnect-gouv/proconnect-identite/commit/63a6ffbd072ced59e493c2bcf5b384960293812a))
+- ⬆️ Synchronisation du Grist contenant la liste des administrations ([#2668](https://github.com/proconnect-gouv/proconnect-identite/issues/2668)) ([8b4f10b](https://github.com/proconnect-gouv/proconnect-identite/commit/8b4f10bd84cba54b7258b15e7801d44a3e4de932))
+- ⬆️ Bump drizzle-orm from 0.44.0 to 0.45.4 ([#2663](https://github.com/proconnect-gouv/proconnect-identite/issues/2663)) ([9ab4e68](https://github.com/proconnect-gouv/proconnect-identite/commit/9ab4e6871dd28a3ed3dacd9a90d3742f664ab652))
+- ⬆️ Bump yargs from 18.0.0 to 18.2.0 ([#2665](https://github.com/proconnect-gouv/proconnect-identite/issues/2665)) ([53d68ce](https://github.com/proconnect-gouv/proconnect-identite/commit/53d68ce3cab34c77047b54f31f44b08d3f355d29))
+- ⬆️ Bump zx to v8.8.5 ([#2666](https://github.com/proconnect-gouv/proconnect-identite/issues/2666)) ([779fe05](https://github.com/proconnect-gouv/proconnect-identite/commit/779fe05c81900435aeb1d7bf8164ab347d106af7))
+- ⬆️ Bump reproducible-containers/buildkit-cache-dance from v3.0.0 to v3.4.0 ([#2664](https://github.com/proconnect-gouv/proconnect-identite/issues/2664)) ([a79a52d](https://github.com/proconnect-gouv/proconnect-identite/commit/a79a52d6a7345f57397f87912848d7a1735c3374))
+- ⬆️ Bump npm-run-all2 from 8.0.4 to 9.1.0 ([#2667](https://github.com/proconnect-gouv/proconnect-identite/issues/2667)) ([29144a7](https://github.com/proconnect-gouv/proconnect-identite/commit/29144a776d84ab66ae805889b4b38a16237f0132))
+- ⬆️ Bump concurrently from 10.0.6 to 10.1.0 ([#2658](https://github.com/proconnect-gouv/proconnect-identite/issues/2658)) ([f57cd6d](https://github.com/proconnect-gouv/proconnect-identite/commit/f57cd6df5a23886ab2007d7d79c8326cef346770))
+- ⬆️ Bump prettier ([#2661](https://github.com/proconnect-gouv/proconnect-identite/issues/2661)) ([46dd6c3](https://github.com/proconnect-gouv/proconnect-identite/commit/46dd6c309a55892a5dcc6d29b5e6562fdaed30b8))
+- ⬆️ Bump @changesets/cli from 3.0.3 to 3.1.0 ([#2657](https://github.com/proconnect-gouv/proconnect-identite/issues/2657)) ([64e094a](https://github.com/proconnect-gouv/proconnect-identite/commit/64e094a6b830f8acc422d7d16d5a9fea2ac1ca35))
+- ⬆️ Bump http-errors from 2.0.1 to 2.0.1 ([#2656](https://github.com/proconnect-gouv/proconnect-identite/issues/2656)) ([c02dc99](https://github.com/proconnect-gouv/proconnect-identite/commit/c02dc99502b20d598c4a9ff60d15fe7315e99291))
+- ⬆️ Bump cypress from 16.4.0 to 16.5.0 ([#2659](https://github.com/proconnect-gouv/proconnect-identite/issues/2659)) ([4ee4421](https://github.com/proconnect-gouv/proconnect-identite/commit/4ee4421ea35c62dcd177115fb93dab33cd7bc7a9))
+- ⬆️ Bump ghcr.io/proconnect-gouv/proconnect-test-client from a000b03 to 264b8ab ([#2655](https://github.com/proconnect-gouv/proconnect-identite/issues/2655)) ([af9b8b1](https://github.com/proconnect-gouv/proconnect-identite/commit/af9b8b15c1863fbb845d4950fb221fc07b765508))
+- ⬆️ Bump peter-evans/create-pull-request from v8.0.0 to v8.1.3 ([#2660](https://github.com/proconnect-gouv/proconnect-identite/issues/2660)) ([17e240e](https://github.com/proconnect-gouv/proconnect-identite/commit/17e240e01aa4aabcccbd6ede585a0e5e2143989d))
+
 ## [2026.12.7](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.6...2026.12.7) (2026-12-09)
 
 ### Changements
