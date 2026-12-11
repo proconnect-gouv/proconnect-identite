@@ -61,7 +61,6 @@ export async function createOidcProvider() {
         session: "oidc.session",
         interaction: "oidc.interaction",
         resume: "oidc.interaction_resume",
-        state: "oidc.state",
       },
       long: {
         overwrite: true,
