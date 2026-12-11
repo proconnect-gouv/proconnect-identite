@@ -1,5 +1,11 @@
 # @proconnect-gouv/proconnect.email
 
+## 1.6.0
+
+### Minor Changes
+
+- [#2670](https://github.com/proconnect-gouv/proconnect-identite/pull/2670) [`4b713d1`](https://github.com/proconnect-gouv/proconnect-identite/commit/4b713d15860f65050f660bd42a53466e5fb8aa26) Thanks [@BenoitSerrano](https://github.com/BenoitSerrano)! - ✨ Ajout du template AuthorizeDeviceXdaLink pour autoriser un nouvel appareil non sécurisé, en remplacement du template VerifiedDeviceLink qui est supprimé
+
 ## 1.5.2
 
 ### Patch Changes
