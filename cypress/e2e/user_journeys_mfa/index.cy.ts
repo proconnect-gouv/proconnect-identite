@@ -45,7 +45,7 @@ describe("Parcours utilisateurs : la double authentification", () => {
       cy.get('img[alt="QR code"]');
 
       cy.contains("Saisir la clé");
-      cy.get("#humanReadableTotpKey").should("be.visible");
+      cy.get("#human-readable-totp-key").should("be.visible");
       cy.contains("button", "Copier la clé");
 
       cy.get("[name=totpToken]").type("123456");
