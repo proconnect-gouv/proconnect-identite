@@ -1,5 +1,12 @@
 # @proconnect-gouv/proconnect.testing
 
+## 2.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`fca023c`](https://github.com/proconnect-gouv/proconnect-identite/commit/fca023ce69b61722b6d766fa87f19debc8923638)]:
+  - @proconnect-gouv/proconnect.api_entreprise@3.0.0
+
 ## 2.1.3
 
 ### Patch Changes
