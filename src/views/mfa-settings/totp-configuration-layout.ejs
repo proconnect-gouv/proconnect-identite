@@ -13,7 +13,8 @@
 
 <div class="fr-input-group">
     <label class="fr-label" for="totpDisplayName">
-        Nom de votre application d’authentification<span class="fr-hint-text">Exemple: FreeOTP, Authenticator, etc.</span>
+        Nom de votre application d’authentification
+        <span class="fr-hint-text">Exemple : FreeOTP, Authenticator, etc.</span>
     </label>
     <input
         class="fr-input"
@@ -43,9 +44,9 @@
         <div class="fr-col-12 fr-col-md-5 centered-content">
             <h3 class="fr-h6 fr-mb-2w">Scanner le QR code</h3>
             <img
-            class="border fr-responsive-img"
-            src="<%= locals.qrCodeDataUrl; %>"
-            alt="QR code"
+                class="border fr-responsive-img"
+                src="<%= locals.qrCodeDataUrl; %>"
+                alt="QR code"
             >
         </div>
 
@@ -78,24 +79,24 @@
     <input type="hidden" name="_csrf" value="<%= csrfToken; %>">
     <input type="hidden" name="totp-tool-type" value="<%= locals.totpToolType; %>">
 
-    <div class="fr-input-group<% if (locals.hasCodeError) { %>  fr-input-group--error<% } %>">
+    <div class="fr-input-group<% if (locals.hasCodeError) { %> fr-input-group--error<% } %>">
         <label class="fr-label" for="totpToken">
             Insérer ensuite le code généré par l’application<span aria-hidden="true"> *</span>
-            <span class="fr-hint-text">Exemple: 123 456</span>
+            <span class="fr-hint-text">Exemple : 123 456</span>
         </label>
         <input
-                class="fr-input"
-                type="text"
-                id="totpToken"
-                name="totpToken"
-                pattern="^(\s*\d){6}$"
-                title="code composé de 6 chiffres"
-                autocomplete="one-time-code"
-                required
-                <% if (locals.hasCodeError) { %>
+            class="fr-input"
+            type="text"
+            id="totpToken"
+            name="totpToken"
+            pattern="^(\s*\d){6}$"
+            title="code composé de 6 chiffres"
+            autocomplete="one-time-code"
+            required
+            <% if (locals.hasCodeError) { %>
                 autofocus
                 aria-describedby="totpToken-error"
-                <% } %>
+            <% } %>
         >
         <% if (locals.hasCodeError) { %>
             <p class="fr-error-text" id="totpToken-error" role="alert">
