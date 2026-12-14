@@ -1,4 +1,3 @@
-import { ApiEntrepriseConnectionError } from "@proconnect-gouv/proconnect.api_entreprise/types";
 import { isEmailValid } from "@proconnect-gouv/proconnect.core/security";
 import { getEmailDomain } from "@proconnect-gouv/proconnect.core/services/email";
 import { Welcome } from "@proconnect-gouv/proconnect.email";
@@ -38,6 +37,7 @@ import {
   ApiAnnuaireConnectionError,
   ApiAnnuaireInvalidEmailError,
   ApiAnnuaireNotFoundError,
+  ApiEntrepriseConnectionError,
   DomainNotAllowedForOrganizationError,
   DomainRefusedForOrganizationError,
   GouvFrDomainsForbiddenForPrivateOrg,

@@ -1,7 +1,4 @@
-import {
-  ApiEntrepriseConnectionError,
-  ApiEntrepriseError,
-} from "@proconnect-gouv/proconnect.api_entreprise/types";
+import { ApiEntrepriseError } from "@proconnect-gouv/proconnect.api_entreprise/types";
 import { getEmailDomain } from "@proconnect-gouv/proconnect.core/services/email";
 import { DOMAINS_WHITELIST } from "@proconnect-gouv/proconnect.identite/data/organization";
 import {
@@ -19,6 +16,7 @@ import { isEmpty } from "lodash-es";
 import { z, ZodError } from "zod";
 import {
   AccessRestrictedToPublicServiceEmailError,
+  ApiEntrepriseConnectionError,
   CertificationDirigeantCloseMatchError,
   CertificationDirigeantNoMatchError,
   CertificationDirigeantOrganizationNotCoveredError,
