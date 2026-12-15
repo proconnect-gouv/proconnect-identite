@@ -25,7 +25,7 @@ describe("sign-in with totp enrollment", () => {
 
     cy.contains("Confirmer").click();
 
-    cy.contains("Scannez le QR Code avec votre smartphone");
+    cy.contains("Scanner le QR code");
 
     const invalidTotpCode = "123456";
 
@@ -87,7 +87,7 @@ describe("sign-in with totp enrollment", () => {
 
     cy.contains("Confirmer").click();
 
-    cy.contains("Scannez le QR Code avec votre smartphone");
+    cy.contains("Scanner le QR code");
 
     cy.fillAndSubmitTotpForm("/users/totp-configuration");
 
@@ -112,7 +112,7 @@ describe("sign-in with totp enrollment", () => {
     cy.contains("Quel outil utilisez-vous ?");
     cy.contains("J'ai une application sur mon smartphone").click();
     cy.contains("Confirmer").click();
-    cy.contains("Scannez le QR Code avec votre smartphone");
+    cy.contains("Scanner le QR code");
 
     cy.fillAndSubmitTotpForm("/users/totp-configuration");
 

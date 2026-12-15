@@ -41,14 +41,12 @@ describe("Parcours utilisateurs : la double authentification", () => {
       cy.contains("J'ai une application sur mon smartphone").click();
       cy.contains("Confirmer").click();
 
-      cy.contains("Scannez le QR Code avec votre smartphone");
-      cy.get('img[alt="Code QR à utiliser dans l’appli FreeOTP"]');
+      cy.contains("Scanner le QR code");
+      cy.get('img[alt="QR code"]');
 
-      cy.contains("Vous ne pouvez pas scanner le code ?").click();
-      cy.contains(
-        "Pour configurer manuellement votre application d’authentification mobile :",
-      );
-      cy.get("#humanReadableTotpKey").should("be.visible");
+      cy.contains("Saisir la clé");
+      cy.get("#human-readable-totp-key").should("be.visible");
+      cy.contains("button", "Copier la clé");
 
       cy.get("[name=totpToken]").type("123456");
       cy.get('[action="/users/totp-configuration"] [type="submit"]').click();
@@ -146,7 +144,7 @@ describe("Parcours utilisateurs : la double authentification", () => {
       cy.contains("J'ai une application sur mon smartphone").click();
       cy.contains("Confirmer").click();
 
-      cy.contains("Scannez le QR Code avec votre smartphone");
+      cy.contains("Scanner le QR code");
       cy.fillAndSubmitTotpForm("/users/totp-configuration");
 
       cy.title().should("include", "Sauvegardez vos mots de secours");

@@ -49,7 +49,7 @@ export function fillTotpFields(totpSecret = defaultTotpSecret) {
 
 export function fillAndSubmitTotpForm(action: string) {
   return cy
-    .get("#humanReadableTotpKey")
+    .get("#human-readable-totp-key")
     .invoke("text")
     .then((text) => {
       const humanReadableTotpKey = text.trim().replace(/\s+/g, "");
