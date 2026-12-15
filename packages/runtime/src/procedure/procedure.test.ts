@@ -39,27 +39,36 @@ async function given() {
     runtime: createIdentiteRuntime({
       app: "proconnect-identite",
       db,
-      procedures: { test: { job_renamed: jobRenamed } },
+      procedures: { user: { password_changed: jobRenamed } },
     }).as({ type: "user", user_id: 1 }),
     users: () => db.query.users.findMany(),
   };
 }
 
+// mirrors the published user.password_changed activity schema
 const renamed = z.object({
-  inputs: z.object({ job: z.string() }),
-  outcome: z.object({ previous: z.string().nullable() }),
+  inputs: z.object({
+    source: z.enum(["reset_password", "signup"]),
+  }),
+  outcome: z.object({
+    previous: z.object({ email_verified: z.boolean() }),
+  }),
 });
 
 const jobRenamed = procedure
   .input(
-    renamed.shape.inputs.extend({ secret: z.string(), user_id: z.number() }),
+    renamed.shape.inputs.extend({
+      job: z.string(),
+      secret: z.string(),
+      user_id: z.number(),
+    }),
   )
   .journal(renamed)
   .mutation(async ({ input, tx }) => {
     const { job, secret, user_id } = input;
     if (job === "unchanged") return { kind: "job_unchanged" } as const;
     const [previous] = await tx
-      .select({ encrypted_password: schema.users.encrypted_password })
+      .select({ email_verified: schema.users.email_verified })
       .from(schema.users)
       .where(eq(schema.users.id, user_id));
     await tx
@@ -72,7 +81,7 @@ const jobRenamed = procedure
         // the whole call leaks the secret unless the journal schema strips it
         inputs: input,
         // the whole row leaks the old hash unless the context schema strips it
-        outcome: { previous: null, ...previous },
+        outcome: { previous: { email_verified: previous.email_verified } },
         targets: { user_id },
       },
       kind: "job_renamed",
@@ -83,17 +92,18 @@ describe("procedure", () => {
   it("✅ journals what the journal schema declares, never the rest of the call", async () => {
     const { journal, runtime } = await given();
 
-    const outcome = await runtime.test.job_renamed.mutate({
+    const outcome = await runtime.user.password_changed.mutate({
       job: "baker",
       secret: "new-hash",
+      source: "signup",
       user_id: 1,
     });
 
     assert.deepEqual(outcome, { activity_id: 1, kind: "job_renamed" });
     const [row] = await journal();
     assert.deepEqual(row?.context, {
-      inputs: { job: "baker" },
-      outcome: { previous: null },
+      inputs: { source: "signup" },
+      outcome: { previous: { email_verified: false } },
     });
     assert.equal(JSON.stringify(row).includes("hash"), false);
   });
@@ -101,9 +111,10 @@ describe("procedure", () => {
   it("❎ writes nothing for an outcome without a journal", async () => {
     const { journal, runtime } = await given();
 
-    const outcome = await runtime.test.job_renamed.mutate({
+    const outcome = await runtime.user.password_changed.mutate({
       job: "unchanged",
       secret: "new-hash",
+      source: "signup",
       user_id: 1,
     });
 
@@ -115,9 +126,10 @@ describe("procedure", () => {
     const { journal, runtime, users } = await given();
 
     await assert.rejects(
-      runtime.test.job_renamed.mutate({
+      runtime.user.password_changed.mutate({
         job: "explode",
         secret: "new-hash",
+        source: "signup",
         user_id: 1,
       }),
       /boom/,
@@ -132,8 +144,9 @@ describe("procedure", () => {
     const { journal, runtime } = await given();
 
     await assert.rejects(
-      runtime.test.job_renamed.mutate({
+      runtime.user.password_changed.mutate({
         job: "baker",
+        source: "signup",
         user_id: 1,
       } as never),
       z.ZodError,
@@ -158,10 +171,10 @@ describe("procedure", () => {
       createIdentiteRuntime({
         app: "proconnect-identite",
         db,
-        procedures: { test: { quit: quitAndExplode } },
+        procedures: { user: { force_2fa_disabled: quitAndExplode } },
       })
         .as({ type: "user", user_id: 1 })
-        .test.quit.mutate({}),
+        .user.force_2fa_disabled.mutate({}),
       /after the nested procedure/,
     );
 
