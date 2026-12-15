@@ -110,6 +110,20 @@ describe("trigger rate limiting by ip", () => {
     });
   });
 
+  it("should trigger IP rate limiting when signing in with magic links", function () {
+    cy.visit(
+      "http://localhost:3000/users/sign-in-with-magic-link?magic_link_token=invalid",
+    );
+    cy.contains("Se connecter").click();
+    cy.url().should("include", "notification=invalid_magic_link");
+
+    cy.visit(
+      "http://localhost:3000/users/sign-in-with-magic-link?magic_link_token=invalid",
+    );
+    cy.contains("Se connecter").click();
+    cy.contains("Too Many Requests");
+  });
+
   it("should trigger IP rate limiting for rne ping routes", function () {
     cy.request({
       url: "http://localhost:3000/api/rne/ping",

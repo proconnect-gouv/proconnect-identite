@@ -125,6 +125,7 @@ import {
   recoveryWordsRateLimiterMiddleware,
   sendEmailVerificationRateLimiterMiddleware,
   sendMagicLinkRateLimiterMiddleware,
+  signInWithMagicLinkRateLimiterMiddleware,
   verifyEmailRateLimiterMiddleware,
 } from "../middlewares/rate-limiter";
 
@@ -365,6 +366,7 @@ export const userRouter = () => {
   userRouter.post(
     "/sign-in-with-magic-link",
     csrfProtectionMiddleware,
+    signInWithMagicLinkRateLimiterMiddleware,
     postSignInWithMagicLinkController,
     userComplyWithAllRequirementsGuardMiddleware,
     issueSessionOrRedirectController,

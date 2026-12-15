@@ -7,6 +7,7 @@ import {
   IP_RATE_LIMITER_DEFAULT_POINTS_PER_MINUTE,
   IP_RATE_LIMITER_EXTERNAL_POINTS_PER_MINUTE,
   IP_RATE_LIMITER_MACHINE_POINTS_PER_MINUTE,
+  IP_RATE_LIMITER_MAGIC_LINK_POINTS_PER_MINUTE,
   IP_RATE_LIMITER_RNE_PING_POINTS_PER_MINUTE,
 } from "../config/env";
 import { getNewRedisClient } from "../connectors/redis";
@@ -124,6 +125,17 @@ export const machineToMachineRateLimiterMiddleware =
       useRedisPackage: true,
       keyPrefix: "ip-rate-limiter-machine",
       points: IP_RATE_LIMITER_MACHINE_POINTS_PER_MINUTE,
+      duration: 60, // per minute per IP
+    }),
+  );
+
+export const signInWithMagicLinkRateLimiterMiddleware =
+  ipRateLimiterMiddlewareFactory(
+    new RateLimiterRedis({
+      storeClient: redisClient,
+      useRedisPackage: true,
+      keyPrefix: "ip-rate-limiter-magic-link",
+      points: IP_RATE_LIMITER_MAGIC_LINK_POINTS_PER_MINUTE,
       duration: 60, // per minute per IP
     }),
   );
