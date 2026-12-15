@@ -120,6 +120,7 @@ const maxInseeCallRateInMs = rateInMsFromArgs !== 0 ? rateInMsFromArgs : 250;
         }
 
         if (organizationInfo.siret !== siret) {
+          organizationInfo = undefined;
           throw new Error("invalid response from sirene API");
         }
       } catch (error) {
