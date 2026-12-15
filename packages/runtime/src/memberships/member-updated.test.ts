@@ -147,6 +147,28 @@ describe("member.updated", () => {
     });
   });
 
+  it("✅ renews verified_at of the current verification type when none is passed", async () => {
+    const { journal, memberships, runtime } = await given();
+
+    const outcome = await runtime.member.updated.mutate({
+      organization_id: 1,
+      renew_verification: true,
+      user_id: 2,
+    });
+
+    assert.equal(outcome.kind, "member_updated");
+    const [, membership] = await memberships();
+    assert.equal(membership?.verification_type, "domain");
+    assert.notEqual(membership?.verified_at, "4444-04-04 00:00:00+00");
+    const [activity] = await journal();
+    assert.deepEqual(activity?.context, {
+      inputs: { renew_verification: true },
+      outcome: {
+        previous: { is_external: false, verification_type: "domain" },
+      },
+    });
+  });
+
   it("✅ clears verified_at when the membership goes back to domain_not_verified_yet", async () => {
     const { memberships, runtime } = await given();
 
