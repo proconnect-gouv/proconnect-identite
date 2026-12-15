@@ -51,6 +51,7 @@ export const postPersonalInformationsController = async (
   const { id: userId } = getUserFromAuthenticatedSession(req);
 
   if (await lastFranceConnectIdentityUpdate(userId)) {
+    delete req.session.pendingReopenModerationId;
     return next();
   }
 
@@ -82,6 +83,7 @@ export const postPersonalInformationsController = async (
   }
 
   if (outcome.kind === "info_unchanged") {
+    delete req.session.pendingReopenModerationId;
     return next();
   }
 
