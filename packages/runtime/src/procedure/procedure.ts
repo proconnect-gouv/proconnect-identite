@@ -120,7 +120,7 @@ type Drifted<R, Published extends SchemaMap, Prefix extends string = ""> = {
       ? Same<Context, z.output<Published[`${Prefix}${Key}`]>> extends true
         ? never
         : `${Prefix}${Key}`
-      : never
+      : `${Prefix}${Key}`
     : Drifted<R[Key], Published, `${Prefix}${Key}.`>;
 }[keyof R & string];
 
