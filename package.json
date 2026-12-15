@@ -161,7 +161,7 @@
     "@types/lodash-es": "^4.17.12",
     "@types/morgan": "^1.9.10",
     "@types/node": "^26.6.11",
-    "@types/nodemailer": "^7.0.9",
+    "@types/nodemailer": "^7.0.12",
     "@types/oidc-provider": "^9.15.0",
     "@types/pg": "^8.23.1",
     "@types/qrcode": "^1.5.5",
