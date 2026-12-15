@@ -59,7 +59,7 @@ export const getTotpConfigurationControllerFactory =
       notifications: await getNotificationsFromRequest(req),
       hasCodeError,
       csrfToken: csrfToken(req),
-      isAuthenticatorAlreadyConfigured: await isTotpConfiguredForUser(user_id),
+      isTotpConfigured: await isTotpConfiguredForUser(user_id),
       humanReadableTotpKey,
       qrCodeDataUrl,
       totpToolType,

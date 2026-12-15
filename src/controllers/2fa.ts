@@ -19,6 +19,7 @@ import {
 import { setLoginHintInUnauthenticatedSession } from "../managers/session/unauthenticated";
 import { isTotpConfiguredForUser } from "../managers/totp";
 import { sendAccountRecoveredMail, sendDisable2faMail } from "../managers/user";
+import { isWebauthnConfiguredForUser } from "../managers/webauthn";
 import { csrfToken } from "../middlewares/csrf-protection";
 import {
   dicewareWordsSchema,
@@ -35,10 +36,18 @@ export const getDoubleAuthenticationController = async (
   try {
     const { id: user_id } = getUserFromAuthenticatedSession(req);
 
+    const isTotpConfigured = await isTotpConfiguredForUser(user_id);
+
+    if (isTotpConfigured) {
+      return res.redirect("/connection-and-account");
+    }
+
+    const isPasskeyConfigured = await isWebauthnConfiguredForUser(user_id);
+
     return res.render("double-authentication-choice", {
       pageTitle: "Connexion renforcée",
       notifications: await getNotificationsFromRequest(req),
-      isAuthenticatorConfigured: await isTotpConfiguredForUser(user_id),
+      hideDontKnowOption: isPasskeyConfigured,
       csrfToken: csrfToken(req),
     });
   } catch (error) {

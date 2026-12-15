@@ -226,7 +226,7 @@ export const getConnectionAndAccountController = async (
       pageTitle: "Compte et connexion",
       notifications: await getNotificationsFromRequest(req),
       email: email,
-      isAuthenticatorConfigured: await isTotpConfiguredForUser(user_id),
+      isTotpConfigured: await isTotpConfiguredForUser(user_id),
       isVerifiedWithFranceConnect,
       passkeys,
       totpKeyVerifiedAt: totp_key_verified_at
