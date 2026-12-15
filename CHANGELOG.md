@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026.12.9](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.8...2026.12.9) (2026-12-15)
+
+### Changements
+
+- 💄 La clé de configuration TOTP s’affiche désormais à côté du QR code, avec un bouton pour la copier
+
+### Modifié
+
+- 💄 Make TOTP configuration key accessible alongside the QR code ([#2595](https://github.com/proconnect-gouv/proconnect-identite/issues/2595)) ([ba7cf5f](https://github.com/proconnect-gouv/proconnect-identite/commit/ba7cf5fd8114bbdc9617c29fe7053e8f3a94f5b4))
+
+### Corrigé
+
+- 🔒 Ignore unknown X-Forwarded-Host values ([ed58a79](https://github.com/proconnect-gouv/proconnect-identite/commit/ed58a792703d5ffe17900a0ff51ec73a9acfc601))
+
 ## [2026.12.8](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.7...2026.12.8) (2026-12-14)
 
 ### Changements
