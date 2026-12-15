@@ -181,7 +181,7 @@
     "prettier-plugin-sql": "^0.20.0",
     "tld-extract": "^2.1.0",
     "typescript": "^6.0.3",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "zx": "^8.8.5"
   },
   "overrides": {
