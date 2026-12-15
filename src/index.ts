@@ -18,6 +18,7 @@ import {
   FEATURE_USE_SECURE_COOKIES,
   FEATURE_USE_SECURITY_RESPONSE_HEADERS,
   FRANCECONNECT_ISSUER,
+  HOST,
   NODE_ENV,
   PORT,
   SESSION_COOKIE_SECRET,
@@ -28,6 +29,7 @@ import { createOidcProvider } from "./config/oidc-provider";
 import { getNewRedisClient } from "./connectors/redis";
 import { trustedBrowserMiddleware } from "./managers/browser-authentication";
 import { StoredSessionSchema } from "./managers/session/session-data";
+import { dropUnknownForwardedHostMiddlewareFactory } from "./middlewares/drop-unknown-forwarded-host";
 import {
   defaultRateLimiterMiddleware,
   machineToMachineRateLimiterMiddleware,
@@ -46,6 +48,9 @@ import { usesAuthHeaders } from "./services/uses-auth-headers";
 
 const app = express();
 const oidcProvider = await createOidcProvider();
+
+// First, so that no later middleware reads a spoofed host.
+app.use(dropUnknownForwardedHostMiddlewareFactory(new URL(HOST).host));
 
 if (FEATURE_USE_SECURITY_RESPONSE_HEADERS) {
   app.use(
