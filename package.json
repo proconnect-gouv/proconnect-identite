@@ -164,7 +164,7 @@
     "@types/nodemailer": "^7.0.9",
     "@types/oidc-provider": "^9.15.0",
     "@types/pg": "^8.23.1",
-    "@types/qrcode": "^1.5.5",
+    "@types/qrcode": "^1.5.6",
     "concurrently": "^10.1.0",
     "copy-and-watch": "^0.1.8",
     "csv": "^6.6.4",
