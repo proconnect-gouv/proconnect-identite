@@ -37,38 +37,32 @@ export const getStartSignInController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    // Bypass email submission when a login hint is provided in the interaction
-    const hintFromOidcInteraction =
-      getAndRemoveLoginHintFromUnauthenticatedSession(req);
-    if (hintFromOidcInteraction) {
-      setEmailInUnauthenticatedSession(req, hintFromOidcInteraction);
-      req.body = req.body || {};
-      req.body.login = hintFromOidcInteraction;
-      return postStartSignInController(req, res, next);
-    }
-
-    const { did_you_mean: didYouMean } = await QuerySchema.parseAsync(
-      req.query,
-    );
-
-    const hintFromSession = getEmailFromUnauthenticatedSession(req);
-
-    const hasEmailError =
-      (await getNotificationLabelFromRequest(req)) === "invalid_email";
-
-    return res.render("user/start-sign-in", {
-      pageTitle: "S'inscrire ou se connecter",
-      notifications: !hasEmailError && (await getNotificationsFromRequest(req)),
-      hasEmailError,
-      didYouMean,
-      loginHint: hintFromSession,
-      csrfToken: csrfToken(req),
-      displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
-    });
-  } catch (error) {
-    next(error);
+  // Bypass email submission when a login hint is provided in the interaction
+  const hintFromOidcInteraction =
+    getAndRemoveLoginHintFromUnauthenticatedSession(req);
+  if (hintFromOidcInteraction) {
+    setEmailInUnauthenticatedSession(req, hintFromOidcInteraction);
+    req.body = req.body || {};
+    req.body.login = hintFromOidcInteraction;
+    return postStartSignInController(req, res, next);
   }
+
+  const { did_you_mean: didYouMean } = await QuerySchema.parseAsync(req.query);
+
+  const hintFromSession = getEmailFromUnauthenticatedSession(req);
+
+  const hasEmailError =
+    (await getNotificationLabelFromRequest(req)) === "invalid_email";
+
+  return res.render("user/start-sign-in", {
+    pageTitle: "S'inscrire ou se connecter",
+    notifications: !hasEmailError && (await getNotificationsFromRequest(req)),
+    hasEmailError,
+    didYouMean,
+    loginHint: hintFromSession,
+    csrfToken: csrfToken(req),
+    displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
+  });
 };
 
 export const postStartSignInController = async (
@@ -129,56 +123,38 @@ export const postStartSignInController = async (
 export const getInclusionconnectWelcomeController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    return res.render("user/inclusionconnect-welcome", {
-      pageTitle: "Première connexion",
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/inclusionconnect-welcome", {
+    pageTitle: "Première connexion",
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const postInclusionconnectWelcomeController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    await updatePartialUserFromUnauthenticatedSession(req, {
-      needs_inclusionconnect_welcome_page: false,
-    });
+  await updatePartialUserFromUnauthenticatedSession(req, {
+    needs_inclusionconnect_welcome_page: false,
+  });
 
-    return res.redirect("/users/sign-up?notification=new_password_needed");
-  } catch (error) {
-    next(error);
-  }
+  return res.redirect("/users/sign-up?notification=new_password_needed");
 };
 
-export const getSignInController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const { email, hasWebauthnConfigured } =
-      getPartialUserFromUnauthenticatedSession(req);
+export const getSignInController = async (req: Request, res: Response) => {
+  const { email, hasWebauthnConfigured } =
+    getPartialUserFromUnauthenticatedSession(req);
 
-    return res.render("user/sign-in", {
-      pageTitle: "Accéder au compte",
-      notifications: await getNotificationsFromRequest(req),
-      csrfToken: csrfToken(req),
-      email,
-      showPasskeySection: hasWebauthnConfigured,
-      changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
-      displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
-      illustration: "illu-password.svg",
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/sign-in", {
+    pageTitle: "Accéder au compte",
+    notifications: await getNotificationsFromRequest(req),
+    csrfToken: csrfToken(req),
+    email,
+    showPasskeySection: hasWebauthnConfigured,
+    changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
+    displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
+    illustration: "illu-password.svg",
+  });
 };
 
 export const postSignInMiddleware = async (
@@ -210,34 +186,26 @@ export const postSignInMiddleware = async (
   }
 };
 
-export const getSignUpController = async (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    const schema = z.object({
-      login_hint: emailSchema().optional(),
-      notification: z.string().optional(),
-    });
+export const getSignUpController = async (req: Request, res: Response) => {
+  const schema = z.object({
+    login_hint: emailSchema().optional(),
+    notification: z.string().optional(),
+  });
 
-    const { login_hint, notification } = await schema.parseAsync(req.query);
+  const { login_hint, notification } = await schema.parseAsync(req.query);
 
-    const isNewAccount = notification !== "new_password_needed";
+  const isNewAccount = notification !== "new_password_needed";
 
-    return res.render("user/sign-up", {
-      pageTitle: "Choisir un mot de passe",
-      notifications: await getNotificationsFromRequest(req),
-      csrfToken: csrfToken(req),
-      loginHint: login_hint,
-      email: getEmailFromUnauthenticatedSession(req),
-      changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
-      displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
-      isNewAccount,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/sign-up", {
+    pageTitle: "Choisir un mot de passe",
+    notifications: await getNotificationsFromRequest(req),
+    csrfToken: csrfToken(req),
+    loginHint: login_hint,
+    email: getEmailFromUnauthenticatedSession(req),
+    changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
+    displayTestEnvWarning: FEATURE_DISPLAY_TEST_ENV_WARNING,
+    isNewAccount,
+  });
 };
 
 export const postSignUpController = async (

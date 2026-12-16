@@ -48,38 +48,32 @@ export const getHomeController = async (
 export const getPersonalInformationsController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const user = getUserFromAuthenticatedSession(req);
-    const givenNameOptions = await getGivenNameOptionsFromFranceConnectIdentity(
-      user.id,
-    );
-    const familyNameOptions =
-      await getFamilyNameOptionsFromFranceConnectIdentity(user.id);
+  const user = getUserFromAuthenticatedSession(req);
+  const givenNameOptions = await getGivenNameOptionsFromFranceConnectIdentity(
+    user.id,
+  );
+  const familyNameOptions = await getFamilyNameOptionsFromFranceConnectIdentity(
+    user.id,
+  );
 
-    const franceconnectUpdatedAt = await lastFranceConnectIdentityUpdate(
-      user.id,
-    );
+  const franceconnectUpdatedAt = await lastFranceConnectIdentityUpdate(user.id);
 
-    return res.render("personal-information", {
-      csrfToken: csrfToken(req),
-      email: user.email,
-      family_name: user.family_name,
-      given_name: user.given_name,
-      job: user.job,
-      notifications: await getNotificationsFromRequest(req),
-      pageTitle: "Informations personnelles",
-      phone_number: user.phone_number,
-      franceconnect_updated_at: franceconnectUpdatedAt
-        ? formatDate(franceconnectUpdatedAt)
-        : null,
-      givenNameOptions,
-      familyNameOptions,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("personal-information", {
+    csrfToken: csrfToken(req),
+    email: user.email,
+    family_name: user.family_name,
+    given_name: user.given_name,
+    job: user.job,
+    notifications: await getNotificationsFromRequest(req),
+    pageTitle: "Informations personnelles",
+    phone_number: user.phone_number,
+    franceconnect_updated_at: franceconnectUpdatedAt
+      ? formatDate(franceconnectUpdatedAt)
+      : null,
+    givenNameOptions,
+    familyNameOptions,
+  });
 };
 
 export const postPersonalInformationsController = async (
@@ -167,126 +161,93 @@ export const postPersonalInformationsController = async (
 export const postDisconnectFranceConnectController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { id: userId } = getUserFromAuthenticatedSession(req);
+  const { id: userId } = getUserFromAuthenticatedSession(req);
 
-    await disconnectFranceConnectIdentity(userId);
+  await disconnectFranceConnectIdentity(userId);
 
-    return res.redirect(
-      "/personal-information?notification=personal_information_franceconnect_disconnected_success",
-    );
-  } catch (error) {
-    next(error);
-  }
+  return res.redirect(
+    "/personal-information?notification=personal_information_franceconnect_disconnected_success",
+  );
 };
 
 export const getManageOrganizationsController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { userOrganizations, pendingUserOrganizations } =
-      await getUserOrganizations(getUserFromAuthenticatedSession(req).id);
+  const { userOrganizations, pendingUserOrganizations } =
+    await getUserOrganizations(getUserFromAuthenticatedSession(req).id);
 
-    return res.render("manage-organizations", {
-      pageTitle: "Organisations",
-      notifications: await getNotificationsFromRequest(req),
-      userOrganizations,
-      pendingUserOrganizations,
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("manage-organizations", {
+    pageTitle: "Organisations",
+    notifications: await getNotificationsFromRequest(req),
+    userOrganizations,
+    pendingUserOrganizations,
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const getConnectionAndAccountController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const {
-      id: user_id,
-      email,
-      totp_display_name,
-      totp_key_verified_at,
-      force_2fa: force2fa,
-    } = getUserFromAuthenticatedSession(req);
+  const {
+    id: user_id,
+    email,
+    totp_display_name,
+    totp_key_verified_at,
+    force_2fa: force2fa,
+  } = getUserFromAuthenticatedSession(req);
 
-    const passkeys = await getUserAuthenticators(email);
-    const is2faCapable = await is2FACapable(user_id);
-    const isVerifiedWithFranceConnect =
-      await hasValidFranceConnectIdentity(user_id);
-    const hasRecoveryWordsConfigured =
-      await hasRecoveryWordsConfiguredForUser(user_id);
-    const recoveryWordsCreatedAt = await getRecoveryWordsCreatedAt(user_id);
+  const passkeys = await getUserAuthenticators(email);
+  const is2faCapable = await is2FACapable(user_id);
+  const isVerifiedWithFranceConnect =
+    await hasValidFranceConnectIdentity(user_id);
+  const hasRecoveryWordsConfigured =
+    await hasRecoveryWordsConfiguredForUser(user_id);
+  const recoveryWordsCreatedAt = await getRecoveryWordsCreatedAt(user_id);
 
-    return res.render("connection-and-account", {
-      pageTitle: "Compte et connexion",
-      notifications: await getNotificationsFromRequest(req),
-      email: email,
-      isTotpConfigured: await isTotpConfiguredForUser(user_id),
-      isVerifiedWithFranceConnect,
-      passkeys,
-      totpKeyVerifiedAt: totp_key_verified_at
-        ? formatDate(totp_key_verified_at)
-        : null,
-      totpDisplayName: totp_display_name || DEFAULT_TOTP_DISPLAY_NAME,
-      csrfToken: csrfToken(req),
-      is2faCapable,
-      force2fa,
-      hasRecoveryWordsConfigured,
-      recoveryWordsCreatedAt: recoveryWordsCreatedAt
-        ? formatDate(recoveryWordsCreatedAt)
-        : null,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("connection-and-account", {
+    pageTitle: "Compte et connexion",
+    notifications: await getNotificationsFromRequest(req),
+    email: email,
+    isTotpConfigured: await isTotpConfiguredForUser(user_id),
+    isVerifiedWithFranceConnect,
+    passkeys,
+    totpKeyVerifiedAt: totp_key_verified_at
+      ? formatDate(totp_key_verified_at)
+      : null,
+    totpDisplayName: totp_display_name || DEFAULT_TOTP_DISPLAY_NAME,
+    csrfToken: csrfToken(req),
+    is2faCapable,
+    force2fa,
+    hasRecoveryWordsConfigured,
+    recoveryWordsCreatedAt: recoveryWordsCreatedAt
+      ? formatDate(recoveryWordsCreatedAt)
+      : null,
+  });
 };
 
 export const getConditionsGeneralesDUtilisationController = (
   _req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    return res.render("legal-proconnect/cgu", {
-      pageTitle: "Conditions Générales d'Utilisation - ProConnect",
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("legal-proconnect/cgu", {
+    pageTitle: "Conditions Générales d'Utilisation - ProConnect",
+  });
 };
 
 export const getPolitiqueDeConfidentialiteController = (
   _req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    return res.render("legal-proconnect/privacy-policy", {
-      pageTitle: "Politique de confidentialité - ProConnect",
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("legal-proconnect/privacy-policy", {
+    pageTitle: "Politique de confidentialité - ProConnect",
+  });
 };
 
-export const getAccessibiliteController = (
-  _req: Request,
-  res: Response,
-  next: NextFunction,
-) => {
-  try {
-    return res.render("legal-proconnect/accessibility", {
-      pageTitle: "Accessibilité - ProConnect",
-    });
-  } catch (error) {
-    next(error);
-  }
+export const getAccessibiliteController = (_req: Request, res: Response) => {
+  return res.render("legal-proconnect/accessibility", {
+    pageTitle: "Accessibilité - ProConnect",
+  });
 };

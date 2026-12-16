@@ -34,17 +34,12 @@ export const postSendMagicLinkController = async (
 export const getMagicLinkSentController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const email = getEmailFromUnauthenticatedSession(req);
-    return res.render("user/magic-link-sent", {
-      pageTitle: "Recevoir un lien d'identification",
-      email,
-    });
-  } catch (error) {
-    next(error);
-  }
+  const email = getEmailFromUnauthenticatedSession(req);
+  return res.render("user/magic-link-sent", {
+    pageTitle: "Recevoir un lien d'identification",
+    email,
+  });
 };
 
 export const getSignInWithMagicLinkController = async (

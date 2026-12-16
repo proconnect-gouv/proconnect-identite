@@ -31,20 +31,15 @@ import { track } from "../../services/log";
 export const getResetPasswordController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    return res.render("user/reset-password", {
-      pageTitle: "Réinitialiser mon mot de passe",
-      notifications: await getNotificationsFromRequest(req),
-      loginHint: isWithinAuthenticatedSession(req.session)
-        ? getUserFromAuthenticatedSession(req).email
-        : getEmailFromUnauthenticatedSession(req) || null,
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/reset-password", {
+    pageTitle: "Réinitialiser mon mot de passe",
+    notifications: await getNotificationsFromRequest(req),
+    loginHint: isWithinAuthenticatedSession(req.session)
+      ? getUserFromAuthenticatedSession(req).email
+      : getEmailFromUnauthenticatedSession(req) || null,
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const postResetPasswordController = async (

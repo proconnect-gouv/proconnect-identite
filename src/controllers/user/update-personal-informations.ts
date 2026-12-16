@@ -15,32 +15,27 @@ import { track } from "../../services/log";
 export const getPersonalInformationsController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const {
-      family_name,
-      given_name,
-      id: userId,
-      job,
-      needs_inclusionconnect_onboarding_help,
-      phone_number,
-    } = getUserFromAuthenticatedSession(req);
+  const {
+    family_name,
+    given_name,
+    id: userId,
+    job,
+    needs_inclusionconnect_onboarding_help,
+    phone_number,
+  } = getUserFromAuthenticatedSession(req);
 
-    return res.render("user/personal-information", {
-      csrfToken: csrfToken(req),
-      family_name,
-      given_name,
-      job,
-      needs_inclusionconnect_onboarding_help,
-      notifications: await getNotificationsFromRequest(req),
-      pageTitle: "Renseigner votre identité",
-      phone_number,
-      hasFranceConnectIdentity: await lastFranceConnectIdentityUpdate(userId),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/personal-information", {
+    csrfToken: csrfToken(req),
+    family_name,
+    given_name,
+    job,
+    needs_inclusionconnect_onboarding_help,
+    notifications: await getNotificationsFromRequest(req),
+    pageTitle: "Renseigner votre identité",
+    phone_number,
+    hasFranceConnectIdentity: await lastFranceConnectIdentityUpdate(userId),
+  });
 };
 
 export const postPersonalInformationsController = async (
