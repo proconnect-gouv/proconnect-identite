@@ -9,6 +9,38 @@ import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { InvalidMagicLinkError, InvalidTokenError } from "../config/errors";
 
+const created = activityContextSchemas["user.created"];
+
+export const userCreated = procedure
+  .input(
+    created.shape.inputs.extend({
+      email: z.string(),
+      encrypted_password: z.string().optional(),
+    }),
+  )
+  .journal(created)
+  .mutation(async ({ input: { email, encrypted_password, source }, tx }) => {
+    const [user] = await tx
+      .insert(users)
+      .values({
+        created_at: sql`now()`,
+        email,
+        encrypted_password,
+        updated_at: sql`now()`,
+      })
+      .returning();
+
+    return {
+      journal: {
+        inputs: { source },
+        outcome: {},
+        targets: { user_id: user.id },
+      },
+      kind: "user_created",
+      user,
+    } as const;
+  });
+
 const infoChanged = activityContextSchemas["user.info_changed"];
 
 export const userInfoChanged = procedure

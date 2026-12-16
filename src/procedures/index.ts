@@ -12,6 +12,7 @@ import {
 } from "./moderation";
 import { officialContactCodeSent } from "./official-contact";
 import {
+  userCreated,
   userEmailVerified,
   userInfoChanged,
   userPasswordChanged,
@@ -43,6 +44,7 @@ export const identiteProcedures = {
   official_contact: { code_sent: officialContactCodeSent },
   user: {
     account_recovered: userAccountRecovered,
+    created: userCreated,
     email_verified: userEmailVerified,
     force_2fa_disabled: userForce2faDisabled,
     force_2fa_enabled: userForce2faEnabled,

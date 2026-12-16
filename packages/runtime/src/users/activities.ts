@@ -18,6 +18,10 @@ export const userActivities = {
       }),
     }),
   }),
+  "user.created": z.object({
+    inputs: z.object({ source: z.enum(["magic_link", "password"]) }),
+    outcome: z.object({}),
+  }),
   "user.email_verified": z.object({
     inputs: z.object({ method: z.enum(["code", "magic_link"]) }),
     outcome: z.object({

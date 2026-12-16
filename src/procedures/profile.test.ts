@@ -2,14 +2,48 @@ import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { given, userActivity } from "../../testing";
-import { userInfoChanged, userPasswordChanged } from "./profile";
+import { userCreated, userInfoChanged, userPasswordChanged } from "./profile";
 
 const procedures = {
   user: {
+    created: userCreated,
     info_changed: userInfoChanged,
     password_changed: userPasswordChanged,
   },
 };
+
+describe("user.created", () => {
+  it("✅ creates the account and journals its source, by the sign-up job", async () => {
+    const { db, journal, runtime } = await given({
+      actor: { job: "user.signup", type: "app" },
+      procedures,
+    });
+
+    const { user } = await runtime.user.created.mutate({
+      email: "cosette@republic.fr",
+      source: "magic_link",
+    });
+
+    assert.deepEqual(
+      await db.query.users.findFirst({
+        columns: { email: true, encrypted_password: true, id: true },
+        where: (users, { eq }) => eq(users.id, user.id),
+      }),
+      { email: "cosette@republic.fr", encrypted_password: null, id: user.id },
+    );
+    assert.deepEqual(await journal(), [
+      {
+        ...userActivity("user.created", {
+          inputs: { source: "magic_link" },
+          outcome: {},
+        }),
+        actor_ref: "user.signup",
+        actor_type: "app",
+        user_id: user.id,
+      },
+    ]);
+  });
+});
 
 describe("user.info_changed", () => {
   it("✅ journals the previous and next value of each changed field only", async () => {
