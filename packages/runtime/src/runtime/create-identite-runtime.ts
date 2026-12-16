@@ -44,7 +44,7 @@ export function createIdentiteRuntime<
   return {
     as(actor: Actor) {
       return {
-        ...bindProcedures(merged, { actor, app, db }, activityContextSchemas),
+        ...bindProcedures(merged, { actor, app, db }),
         record: (
           tx: IdentiteTransaction,
           activity: ActivityOf<OwnContexts> & ActivityTargets,

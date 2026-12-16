@@ -16,23 +16,29 @@ type ActivityContext = ContextMap[string];
 
 type SchemaMap = Record<string, z.ZodType<ActivityContext>>;
 
-// A row the action causes for someone else, written by the runtime after the
-// action's own row, under `{ type: "app", job }`, with `cause_activity_id`
-// pointing at it; `context` is parsed by the published schema of `action`.
-export type CausedActivity = {
-  action: string;
-  context: unknown;
-  job: string;
-  targets: ActivityTargets;
-};
+// A row the action causes for someone else, one of the actions its procedure
+// declares in `causes`, written by the runtime after the action's own row,
+// under `{ type: "app", job }`, with `cause_activity_id` pointing at it;
+// `context` is parsed by the schema declared for `action`.
+type Caused<Causes extends SchemaMap> = {
+  [Action in keyof Causes & string]: {
+    action: Action;
+    context: z.output<Causes[Action]>;
+    job: string;
+    targets: ActivityTargets;
+  };
+}[keyof Causes & string];
 
 // The row the mutation writes, whole: `inputs` and `outcome` are parsed by the
 // action's context schema, `targets` fill the row's columns. Every `inputs`
 // key is named, optional ones included (`undefined` when absent), so a port
 // cannot drop a field the schema journals.
-type Journal<Context extends ActivityContext> = {
+type Journal<
+  Context extends ActivityContext,
+  Causes extends SchemaMap = SchemaMap,
+> = {
   cause_activity_id?: number;
-  caused?: ReadonlyArray<CausedActivity>;
+  caused?: ReadonlyArray<Caused<Causes>>;
   inputs: {
     [Key in keyof Required<Context["inputs"]>]: Context["inputs"][Key];
   };
@@ -40,9 +46,12 @@ type Journal<Context extends ActivityContext> = {
   targets: ActivityTargets;
 };
 
-type Result<Context extends ActivityContext> = {
+type Result<
+  Context extends ActivityContext,
+  Causes extends SchemaMap = SchemaMap,
+> = {
   kind: string;
-  journal?: Journal<Context>;
+  journal?: Journal<Context, Causes>;
 };
 
 type Mutation<Input, Returned> = (args: {
@@ -62,7 +71,12 @@ type Leaf = {
   ) => (tx: IdentiteTransaction) => Promise<{
     journal?: {
       cause_activity_id: number | undefined;
-      caused: ReadonlyArray<CausedActivity>;
+      caused: ReadonlyArray<{
+        action: string;
+        context: ActivityContext;
+        job: string;
+        targets: ActivityTargets;
+      }>;
       context: ActivityContext;
       targets: ActivityTargets;
     };
@@ -149,38 +163,65 @@ export const procedure = {
     journal: <Context extends ActivityContext>(
       context: z.ZodType<Context>,
     ) => ({
-      mutation: <Returned extends Result<Context>>(
-        mutation: Mutation<Input, Returned>,
-      ): Procedure<Input, Context, Returned> => ({
-        context,
-        input,
-        mutation,
-        prepare: (raw, actor) => {
-          const parsed = input.parse(raw);
-          return async (tx) => {
-            const { journal, ...returned } = await mutation({
-              actor,
-              input: parsed,
-              tx,
-            });
-            if (!journal) return { returned };
-            const { cause_activity_id, caused, inputs, outcome, targets } =
-              journal;
-            return {
-              journal: {
-                cause_activity_id,
-                caused: caused ?? [],
-                context: context.parse({ inputs, outcome }),
-                targets,
-              },
-              returned,
-            };
-          };
-        },
+      causes: <Causes extends SchemaMap>(causes: Causes) => ({
+        mutation: <Returned extends Result<Context, Causes>>(
+          mutation: Mutation<Input, Returned>,
+        ) => build(input, context, causes, mutation),
       }),
+      mutation: <Returned extends Result<Context, {}>>(
+        mutation: Mutation<Input, Returned>,
+      ) => build(input, context, {}, mutation),
     }),
   }),
 };
+
+function build<
+  Input,
+  Context extends ActivityContext,
+  Causes extends SchemaMap,
+  Returned extends Result<Context, Causes>,
+>(
+  input: z.ZodType<Input>,
+  context: z.ZodType<Context>,
+  causes: Causes,
+  mutation: Mutation<Input, Returned>,
+): Procedure<Input, Context, Returned> {
+  return {
+    context,
+    input,
+    mutation,
+    prepare: (raw, actor) => {
+      const parsed = input.parse(raw);
+      return async (tx) => {
+        const { journal, ...returned } = await mutation({
+          actor,
+          input: parsed,
+          tx,
+        });
+        if (!journal) return { returned };
+        const {
+          cause_activity_id,
+          caused = [],
+          inputs,
+          outcome,
+          targets,
+        } = journal;
+        return {
+          journal: {
+            cause_activity_id,
+            caused: caused.map((row) => ({
+              ...row,
+              context: causes[row.action].parse(row.context),
+            })),
+            context: context.parse({ inputs, outcome }),
+            targets,
+          },
+          returned,
+        };
+      };
+    },
+  };
+}
 
 export function contextSchemasOf<P extends Procedures>(
   procedures: P,
@@ -240,15 +281,11 @@ function leaves(procedures: Procedures, path: string[]): [string, Leaf][] {
 export function bindProcedures<P extends Procedures>(
   procedures: P,
   { actor, app, db }: RuntimeContext,
-  schemas: SchemaMap = {},
   path: string[] = [],
 ): Client<P> {
   const entries = Object.entries(procedures).map(([key, node]) => {
     if (!isLeaf(node)) {
-      return [
-        key,
-        bindProcedures(node, { actor, app, db }, schemas, [...path, key]),
-      ];
+      return [key, bindProcedures(node, { actor, app, db }, [...path, key])];
     }
     const action = [...path, key].join(".");
     const mutate = async (raw: unknown) => {
@@ -265,14 +302,12 @@ export function bindProcedures<P extends Procedures>(
           ...journal.targets,
         });
         for (const caused of journal.caused) {
-          const schema = schemas[caused.action];
-          if (!schema) throw new Error(`unknown action ${caused.action}`);
           await insertActivity<ContextMap>(tx, {
             action: caused.action,
             actor: { job: caused.job, type: "app" },
             app,
             cause_activity_id: activity_id,
-            context: schema.parse(caused.context),
+            context: caused.context,
             ...caused.targets,
           });
         }
