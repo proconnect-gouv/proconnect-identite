@@ -73,6 +73,16 @@ Veuillez vous connecter avec votre nouveau mot de passe.`,
     type: "info",
     description: "Information : aucune demande de rattachement n’est en cours.",
   },
+  certification_offer_not_found: {
+    type: "error",
+    description:
+      "Erreur : nous n’avons pas trouvé de demande de rattachement à certifier. Merci de renseigner à nouveau le SIRET de votre organisation.",
+  },
+  certification_refused: {
+    type: "info",
+    description:
+      "Information : votre identité FranceConnect ne correspond à aucun dirigeant de cette organisation dans les registres officiels. Notre équipe va vérifier votre demande.",
+  },
   certification_dirigeant_data_missing: {
     type: "error",
     description:

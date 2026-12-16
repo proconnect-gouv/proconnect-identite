@@ -134,6 +134,7 @@ export const postJoinOrganizationMiddleware = async (
     const { confirmed, siret } = await schema.parseAsync(req.body);
     const { id: user_id } = getUserFromAuthenticatedSession(req);
 
+    req.session.certificationOffer = undefined;
     req.session.pendingModerationOrganizationId = undefined;
     req.session.pendingCertificationDirigeantOrganizationId = undefined;
     req.session.pendingOfficialContactEmailVerificationOrganizationId =
@@ -399,6 +400,7 @@ export const getUnableToAutoJoinOrganizationController = async (
       siret,
       adresse: cached_adresse,
       moderation_id,
+      notifications: await getNotificationsFromRequest(req),
       siege_social: cached_siege_social,
     });
   } catch (e) {

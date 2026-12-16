@@ -1,0 +1,100 @@
+{
+  "data": {
+    "siret": "33332825000019",
+    "siege_social": true,
+    "etat_administratif": "A",
+    "date_fermeture": null,
+    "enseigne": null,
+    "activite_principale": {
+      "code": "01.50Z",
+      "nomenclature": "NAFRev2",
+      "libelle": "Culture et élevage associés"
+    },
+    "tranche_effectif_salarie": {
+      "de": 3,
+      "a": 5,
+      "code": "02",
+      "date_reference": "2024",
+      "intitule": "3 à 5 salariés"
+    },
+    "diffusable_commercialement": true,
+    "status_diffusion": "diffusible",
+    "date_creation": 486424800,
+    "unite_legale": {
+      "siren": "333328250",
+      "rna": null,
+      "siret_siege_social": "33332825000019",
+      "type": "personne_morale",
+      "personne_morale_attributs": {
+        "raison_sociale": "EARL DE LA TOUCHE GUILLET",
+        "sigle": "EARL"
+      },
+      "personne_physique_attributs": {
+        "pseudonyme": null,
+        "prenom_usuel": null,
+        "prenom_1": null,
+        "prenom_2": null,
+        "prenom_3": null,
+        "prenom_4": null,
+        "nom_usage": null,
+        "nom_naissance": null,
+        "sexe": null
+      },
+      "categorie_entreprise": null,
+      "status_diffusion": "diffusible",
+      "diffusable_commercialement": true,
+      "forme_juridique": {
+        "code": "6598",
+        "libelle": "Exploitation agricole à responsabilité limitée"
+      },
+      "activite_principale": {
+        "code": "01.50Z",
+        "nomenclature": "NAFRev2",
+        "libelle": "Culture et élevage associés"
+      },
+      "tranche_effectif_salarie": {
+        "de": 3,
+        "a": 5,
+        "code": "02",
+        "date_reference": "2024",
+        "intitule": "3 à 5 salariés"
+      },
+      "economie_sociale_et_solidaire": false,
+      "date_creation": 486424800,
+      "etat_administratif": "A"
+    },
+    "adresse": {
+      "status_diffusion": "diffusible",
+      "complement_adresse": null,
+      "numero_voie": "605",
+      "indice_repetition_voie": null,
+      "type_voie": "CHEMIN",
+      "libelle_voie": "DE TOUCHE GUILLET",
+      "code_postal": "53230",
+      "libelle_commune": "COSSE-LE-VIVIEN",
+      "libelle_commune_etranger": null,
+      "distribution_speciale": null,
+      "code_commune": "53077",
+      "code_cedex": null,
+      "libelle_cedex": null,
+      "code_pays_etranger": null,
+      "libelle_pays_etranger": null,
+      "acheminement_postal": {
+        "l1": "EARL DE LA TOUCHE GUILLET",
+        "l2": "",
+        "l3": "",
+        "l4": "605 CHEMIN DE TOUCHE GUILLET",
+        "l5": "",
+        "l6": "53230 COSSE-LE-VIVIEN",
+        "l7": "FRANCE"
+      }
+    }
+  },
+  "links": {
+    "unite_legale": "https://entreprise.api.gouv.fr/v3/insee/sirene/unites_legales/333328250"
+  },
+  "meta": {
+    "date_derniere_mise_a_jour": 1738191600,
+    "redirect_from_siret": null
+  }
+}
