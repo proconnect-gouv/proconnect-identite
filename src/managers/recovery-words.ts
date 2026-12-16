@@ -72,7 +72,11 @@ export const recoverUserAccount = async (user_id: number, input: string) => {
     throw new InvalidRecoveryWordsError();
   }
 
-  await runtime
+  const result = await runtime
     .as({ type: "user", user_id })
     .user.account_recovered.mutate({ user_id });
+
+  if (result.kind === "recovery_words_already_used") {
+    throw new InvalidRecoveryWordsError();
+  }
 };

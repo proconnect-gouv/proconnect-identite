@@ -28,12 +28,18 @@ export const userAccountRecovered = procedure
 
     if (!previous) throw new UserNotFoundError();
 
+    const usedRecoveryWords = await tx
+      .delete(recovery_words)
+      .where(eq(recovery_words.user_id, user_id))
+      .returning({ user_id: recovery_words.user_id });
+
+    if (usedRecoveryWords.length === 0)
+      return { kind: "recovery_words_already_used" } as const;
+
     const removedAuthenticators = await tx
       .delete(authenticators)
       .where(eq(authenticators.user_id, user_id))
       .returning({ credential_id: authenticators.credential_id });
-
-    await tx.delete(recovery_words).where(eq(recovery_words.user_id, user_id));
 
     await tx
       .update(users)
