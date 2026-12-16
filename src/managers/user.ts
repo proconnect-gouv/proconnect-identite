@@ -460,7 +460,7 @@ export const verifyEmail = async (
 
   const { user: updatedUser } = await runtime
     .as({ type: "user", user_id: user.id })
-    .user.email_verified.mutate({ method: "code", user_id: user.id });
+    .user.email_verified.mutate({ method: "code", token, user_id: user.id });
 
   return updatedUser;
 };
@@ -536,7 +536,11 @@ export const loginWithMagicLink = async (token: string): Promise<User> => {
 
   const { user: updatedUser } = await runtime
     .as({ type: "user", user_id: user.id })
-    .user.email_verified.mutate({ method: "magic_link", user_id: user.id });
+    .user.email_verified.mutate({
+      method: "magic_link",
+      token,
+      user_id: user.id,
+    });
 
   return updatedUser;
 };

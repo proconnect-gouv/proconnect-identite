@@ -5,8 +5,9 @@ import {
 } from "@proconnect-gouv/proconnect.identite.runtime";
 import { UserNotFoundError } from "@proconnect-gouv/proconnect.identite/errors";
 import { UserInformationSchema } from "@proconnect-gouv/proconnect.identite/types";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { InvalidMagicLinkError, InvalidTokenError } from "../config/errors";
 
 const infoChanged = activityContextSchemas["user.info_changed"];
 
@@ -116,14 +117,23 @@ export const userPasswordChanged = procedure
 const emailVerified = activityContextSchemas["user.email_verified"];
 
 export const userEmailVerified = procedure
-  .input(emailVerified.shape.inputs.extend({ user_id: z.number() }))
+  .input(
+    emailVerified.shape.inputs.extend({
+      token: z.string(),
+      user_id: z.number(),
+    }),
+  )
   .journal(emailVerified)
-  .mutation(async ({ input: { method, user_id }, tx }) => {
+  .mutation(async ({ input: { method, token, user_id }, tx }) => {
     const [previous] = await tx
       .select({ email_verified: users.email_verified })
       .from(users)
       .where(eq(users.id, user_id))
       .for("update");
+
+    if (!previous) {
+      throw new UserNotFoundError(`user ${user_id} not found`);
+    }
 
     const [user] = await tx
       .update(users)
@@ -135,8 +145,21 @@ export const userEmailVerified = procedure
           : { magic_link_sent_at: null, magic_link_token: null }),
         updated_at: sql`now()`,
       })
-      .where(eq(users.id, user_id))
+      .where(
+        and(
+          eq(users.id, user_id),
+          method === "code"
+            ? eq(users.verify_email_token, token)
+            : eq(users.magic_link_token, token),
+        ),
+      )
       .returning();
+
+    if (!user) {
+      throw method === "magic_link"
+        ? new InvalidMagicLinkError()
+        : new InvalidTokenError();
+    }
 
     if (method === "magic_link" && previous.email_verified) {
       return { kind: "email_already_verified", user } as const;
