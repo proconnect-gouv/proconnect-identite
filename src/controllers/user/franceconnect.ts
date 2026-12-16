@@ -30,27 +30,19 @@ import { logger, track } from "../../services/log";
 
 //
 
-export async function getFranceConnectController(
-  req: Request,
-  res: Response,
-  next: NextFunction,
-) {
-  try {
-    const displayCertificationDirigeantContent =
-      !!req.session.certificationDirigeantRequested;
-    const pageTitle = displayCertificationDirigeantContent
-      ? "Certification dirigeant"
-      : "Vérifier votre identité";
+export async function getFranceConnectController(req: Request, res: Response) {
+  const displayCertificationDirigeantContent =
+    !!req.session.certificationDirigeantRequested;
+  const pageTitle = displayCertificationDirigeantContent
+    ? "Certification dirigeant"
+    : "Vérifier votre identité";
 
-    return res.render("user/franceconnect", {
-      csrfToken: csrfToken(req),
-      pageTitle,
-      notifications: await getNotificationsFromRequest(req),
-      displayCertificationDirigeantContent,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/franceconnect", {
+    csrfToken: csrfToken(req),
+    pageTitle,
+    notifications: await getNotificationsFromRequest(req),
+    displayCertificationDirigeantContent,
+  });
 }
 
 export function getFranceConnectLoginCallbackMiddlewareFactory(
@@ -147,19 +139,14 @@ export function postFranceConnectLoginRedirectControllerFactory(
   return async function postFranceConnectLoginRedirectController(
     req: Request,
     res: Response,
-    next: NextFunction,
   ) {
-    try {
-      const { nonce, state } = createOidcChecks();
-      req.session.nonce = nonce;
-      req.session.state = state;
+    const { nonce, state } = createOidcChecks();
+    req.session.nonce = nonce;
+    req.session.state = state;
 
-      const url = await getFranceConnectRedirectUrl(nonce, state);
+    const url = await getFranceConnectRedirectUrl(nonce, state);
 
-      return res.redirect(url.toString());
-    } catch (error) {
-      next(error);
-    }
+    return res.redirect(url.toString());
   };
 }
 
@@ -171,25 +158,21 @@ export function useFranceConnectLogoutMiddlewareFactory(
     res: Response,
     next: NextFunction,
   ) {
-    try {
-      if (!req.session?.id_token_hint) {
-        return next();
-      }
-
-      const { state } = createOidcChecks();
-      req.session.state = state;
-      const [err, url] = await to(
-        getFranceConnectLogoutRedirectUrl(
-          req.session.id_token_hint,
-          post_logout_redirect_uri,
-          state,
-        ),
-      );
-      if (err) return next(err);
-      return res.redirect(url.href);
-    } catch (error) {
-      next(error);
+    if (!req.session?.id_token_hint) {
+      return next();
     }
+
+    const { state } = createOidcChecks();
+    req.session.state = state;
+    const [err, url] = await to(
+      getFranceConnectLogoutRedirectUrl(
+        req.session.id_token_hint,
+        post_logout_redirect_uri,
+        state,
+      ),
+    );
+    if (err) return next(err);
+    return res.redirect(url.href);
   };
 }
 

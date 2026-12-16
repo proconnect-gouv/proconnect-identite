@@ -31,94 +31,78 @@ import getNotificationsFromRequest from "../services/get-notifications-from-requ
 export const getDoubleAuthenticationController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-    const isTotpConfigured = await isTotpConfiguredForUser(user_id);
+  const isTotpConfigured = await isTotpConfiguredForUser(user_id);
 
-    if (isTotpConfigured) {
-      return res.redirect("/connection-and-account");
-    }
-
-    const isPasskeyConfigured = await isWebauthnConfiguredForUser(user_id);
-
-    return res.render("double-authentication-choice", {
-      pageTitle: "Connexion renforcée",
-      notifications: await getNotificationsFromRequest(req),
-      hideDontKnowOption: isPasskeyConfigured,
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
+  if (isTotpConfigured) {
+    return res.redirect("/connection-and-account");
   }
+
+  const isPasskeyConfigured = await isWebauthnConfiguredForUser(user_id);
+
+  return res.render("double-authentication-choice", {
+    pageTitle: "Connexion renforcée",
+    notifications: await getNotificationsFromRequest(req),
+    hideDontKnowOption: isPasskeyConfigured,
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const getIsTotpAppInstalledController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    if (req.query["radio-2fa"] === "dont-know") {
-      return res.redirect("/mfa-decision-helper");
-    }
-
-    return res.render("is-totp-app-installed", {
-      pageTitle: "Configurer un code à usage unique",
-      notifications: await getNotificationsFromRequest(req),
-    });
-  } catch (error) {
-    next(error);
+  if (req.query["radio-2fa"] === "dont-know") {
+    return res.redirect("/mfa-decision-helper");
   }
+
+  return res.render("is-totp-app-installed", {
+    pageTitle: "Configurer un code à usage unique",
+    notifications: await getNotificationsFromRequest(req),
+  });
 };
 
 export const getMfaDecisionHelperController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { "device-type": deviceType } = req.query;
+  const { "device-type": deviceType } = req.query;
 
-    switch (deviceType) {
-      case "mac":
-      case "windows-hello":
-        return res.redirect("/mfa-decision-helper/passkey");
-      case "other":
-        return res.redirect("/mfa-decision-helper/can-install-software");
-    }
-
-    const schema = z.object({
-      query: z.object({
-        manual: optionalBooleanSchema(),
-      }),
-    });
-    const {
-      query: { manual },
-    } = await schema.parseAsync({ query: req.query });
-
-    const step = getDeviceTypeStep(req.headers["user-agent"], manual);
-
-    if (step.kind === "redirect") {
-      return res.redirect(`/mfa-decision-helper/${step.to}?detected=true`);
-    }
-
-    return res.render("mfa-decision-helper/index", {
-      pageTitle: "Trouver la meilleure méthode de 2FA",
-      csrfToken: csrfToken(req),
-      showMacOption: step.showMacOption,
-    });
-  } catch (error) {
-    next(error);
+  switch (deviceType) {
+    case "mac":
+    case "windows-hello":
+      return res.redirect("/mfa-decision-helper/passkey");
+    case "other":
+      return res.redirect("/mfa-decision-helper/can-install-software");
   }
+
+  const schema = z.object({
+    query: z.object({
+      manual: optionalBooleanSchema(),
+    }),
+  });
+  const {
+    query: { manual },
+  } = await schema.parseAsync({ query: req.query });
+
+  const step = getDeviceTypeStep(req.headers["user-agent"], manual);
+
+  if (step.kind === "redirect") {
+    return res.redirect(`/mfa-decision-helper/${step.to}?detected=true`);
+  }
+
+  return res.render("mfa-decision-helper/index", {
+    pageTitle: "Trouver la meilleure méthode de 2FA",
+    csrfToken: csrfToken(req),
+    showMacOption: step.showMacOption,
+  });
 };
 
 export const getMfaDecisionHelperPasskeyController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
   const schema = z.object({
     query: z.object({
@@ -129,126 +113,98 @@ export const getMfaDecisionHelperPasskeyController = async (
     query: { detected },
   } = await schema.parseAsync({ query: req.query });
 
-  try {
-    return res.render("mfa-decision-helper/passkey", {
-      pageTitle: "Clé d'accès de votre ordinateur",
-      csrfToken: csrfToken(req),
-      notifications: await getNotificationsFromRequest(req),
-      detected,
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("mfa-decision-helper/passkey", {
+    pageTitle: "Clé d'accès de votre ordinateur",
+    csrfToken: csrfToken(req),
+    notifications: await getNotificationsFromRequest(req),
+    detected,
+  });
 };
 
 export const getMfaDecisionHelperCanInstallSoftwareController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const { "can-install-software": canInstallSoftware } = req.query;
+  const { "can-install-software": canInstallSoftware } = req.query;
 
-    switch (canInstallSoftware) {
-      case "yes":
-        return res.redirect(
-          "/mfa-decision-helper/can-install-software/software",
-        );
-      case "no":
-        return res.redirect(
-          "/mfa-decision-helper/can-install-software/smartphone",
-        );
-    }
-
-    const schema = z.object({
-      query: z.object({
-        detected: optionalBooleanSchema(),
-      }),
-    });
-    const {
-      query: { detected },
-    } = await schema.parseAsync({ query: req.query });
-
-    return res.render("mfa-decision-helper/can-install-software/index", {
-      pageTitle: "Choisir la meilleure méthode pour vous",
-      csrfToken: csrfToken(req),
-      notifications: await getNotificationsFromRequest(req),
-      detected,
-    });
-  } catch (error) {
-    next(error);
+  switch (canInstallSoftware) {
+    case "yes":
+      return res.redirect("/mfa-decision-helper/can-install-software/software");
+    case "no":
+      return res.redirect(
+        "/mfa-decision-helper/can-install-software/smartphone",
+      );
   }
+
+  const schema = z.object({
+    query: z.object({
+      detected: optionalBooleanSchema(),
+    }),
+  });
+  const {
+    query: { detected },
+  } = await schema.parseAsync({ query: req.query });
+
+  return res.render("mfa-decision-helper/can-install-software/index", {
+    pageTitle: "Choisir la meilleure méthode pour vous",
+    csrfToken: csrfToken(req),
+    notifications: await getNotificationsFromRequest(req),
+    detected,
+  });
 };
 
 export const getMfaDecisionHelperCanInstallSoftwareSoftwareController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    return res.render("mfa-decision-helper/can-install-software/software", {
-      pageTitle: "Codes à usage unique",
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("mfa-decision-helper/can-install-software/software", {
+    pageTitle: "Codes à usage unique",
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const getMfaDecisionHelperCanInstallSoftwareSmartphoneController =
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const { "can-install-app-on-smartphone": canInstallAppOnSmartphone } =
-        req.query;
+  async (req: Request, res: Response) => {
+    const { "can-install-app-on-smartphone": canInstallAppOnSmartphone } =
+      req.query;
 
-      switch (canInstallAppOnSmartphone) {
-        case "yes":
-          return res.redirect(
-            "/mfa-decision-helper/can-install-software/smartphone/app",
-          );
-        case "no":
-          return res.redirect(
-            "/mfa-decision-helper/can-install-software/external-help-needed",
-          );
-      }
-
-      return res.render("mfa-decision-helper/can-install-software/smartphone", {
-        pageTitle: "Choisir la meilleure méthode pour vous",
-        csrfToken: csrfToken(req),
-      });
-    } catch (error) {
-      next(error);
+    switch (canInstallAppOnSmartphone) {
+      case "yes":
+        return res.redirect(
+          "/mfa-decision-helper/can-install-software/smartphone/app",
+        );
+      case "no":
+        return res.redirect(
+          "/mfa-decision-helper/can-install-software/external-help-needed",
+        );
     }
+
+    return res.render("mfa-decision-helper/can-install-software/smartphone", {
+      pageTitle: "Choisir la meilleure méthode pour vous",
+      csrfToken: csrfToken(req),
+    });
   };
 
 export const getMfaDecisionHelperCanInstallSoftwareSmartphoneAppController =
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      return res.render(
-        "mfa-decision-helper/can-install-software/smartphone-app",
-        {
-          pageTitle: "Codes à usage unique",
-          csrfToken: csrfToken(req),
-        },
-      );
-    } catch (error) {
-      next(error);
-    }
+  async (req: Request, res: Response) => {
+    return res.render(
+      "mfa-decision-helper/can-install-software/smartphone-app",
+      {
+        pageTitle: "Codes à usage unique",
+        csrfToken: csrfToken(req),
+      },
+    );
   };
 
 export const getMfaDecisionHelperCanInstallSoftwareExternalHelpNeededController =
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      return res.render(
-        "mfa-decision-helper/can-install-software/external-help-needed",
-        {
-          pageTitle: "Intervention extérieure nécessaire",
-          csrfToken: csrfToken(req),
-        },
-      );
-    } catch (error) {
-      next(error);
-    }
+  async (req: Request, res: Response) => {
+    return res.render(
+      "mfa-decision-helper/can-install-software/external-help-needed",
+      {
+        pageTitle: "Intervention extérieure nécessaire",
+        csrfToken: csrfToken(req),
+      },
+    );
   };
 
 export const postSetForce2faController = async (
@@ -292,21 +248,17 @@ export const getVerifyRecoveryWordsController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-    if (!(await hasRecoveryWordsConfiguredForUser(user_id))) {
-      return next(new HttpErrors.UnprocessableEntity());
-    }
-
-    return res.render("verify-recovery-words", {
-      pageTitle: "Vérifier vos mots de secours",
-      notifications: await getNotificationsFromRequest(req),
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
+  if (!(await hasRecoveryWordsConfiguredForUser(user_id))) {
+    return next(new HttpErrors.UnprocessableEntity());
   }
+
+  return res.render("verify-recovery-words", {
+    pageTitle: "Vérifier vos mots de secours",
+    notifications: await getNotificationsFromRequest(req),
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const postVerifyRecoveryWordsController = async (
@@ -314,29 +266,25 @@ export const postVerifyRecoveryWordsController = async (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    const { id: user_id } = getUserFromAuthenticatedSession(req);
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-    if (!(await hasRecoveryWordsConfiguredForUser(user_id))) {
-      return next(new HttpErrors.UnprocessableEntity());
-    }
-
-    const schema = z.object({
-      recovery_words: dicewareWordsSchema(),
-    });
-
-    const { recovery_words } = await schema.parseAsync(req.body);
-
-    const isValid = await verifyRecoveryWordsForUser(user_id, recovery_words);
-
-    return res.redirect(
-      `/recovery-words-verification?notification=${
-        isValid ? "recovery_words_valid" : "invalid_recovery_words"
-      }`,
-    );
-  } catch (error) {
-    next(error);
+  if (!(await hasRecoveryWordsConfiguredForUser(user_id))) {
+    return next(new HttpErrors.UnprocessableEntity());
   }
+
+  const schema = z.object({
+    recovery_words: dicewareWordsSchema(),
+  });
+
+  const { recovery_words } = await schema.parseAsync(req.body);
+
+  const isValid = await verifyRecoveryWordsForUser(user_id, recovery_words);
+
+  return res.redirect(
+    `/recovery-words-verification?notification=${
+      isValid ? "recovery_words_valid" : "invalid_recovery_words"
+    }`,
+  );
 };
 
 export const getRecoverUserAccountController = async (

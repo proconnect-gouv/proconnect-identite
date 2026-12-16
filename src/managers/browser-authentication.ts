@@ -21,20 +21,16 @@ export const trustedBrowserMiddleware = (
   res: Response,
   next: NextFunction,
 ) => {
-  try {
-    if (req.headers.authorization) {
-      return next();
-    }
-    return cookieParser(SESSION_COOKIE_SECRET)(req, res, (e) => {
-      if (e) next(e);
-
-      setIsTrustedBrowserFromLoggedInSession(req);
-
-      next();
-    });
-  } catch (e) {
-    next(e);
+  if (req.headers.authorization) {
+    return next();
   }
+  return cookieParser(SESSION_COOKIE_SECRET)(req, res, (e) => {
+    if (e) next(e);
+
+    setIsTrustedBrowserFromLoggedInSession(req);
+
+    next();
+  });
 };
 
 export const isBrowserTrustedForUser = (req: Request): boolean => {
