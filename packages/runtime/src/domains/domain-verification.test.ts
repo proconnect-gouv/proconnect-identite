@@ -102,7 +102,7 @@ async function setup() {
   };
 }
 
-describe("changeEmailDomainVerification", () => {
+describe("domain.verified and domain.refused", () => {
   before(() => {
     mock.timers.enable({ apis: ["Date"], now: new Date("5555-05-05") });
   });
@@ -111,7 +111,7 @@ describe("changeEmailDomainVerification", () => {
     const { db, runtime } = await setup();
     const before = await snapshot(db);
 
-    const outcome = await runtime.changeEmailDomainVerification({
+    const outcome = await runtime.domain.verified.mutate({
       domain: "notfound.world",
       organization_id: 404,
       verification_type: "verified",
@@ -128,7 +128,7 @@ describe("changeEmailDomainVerification", () => {
   it("✅ replaces the domain states, promotes the domain members and journals the verification under the moderator and each promotion under the app", async () => {
     const { db, runtime } = await setup();
 
-    const outcome = await runtime.changeEmailDomainVerification({
+    const outcome = await runtime.domain.verified.mutate({
       domain: "darkangels.world",
       organization_id: 1,
       verification_type: "verified",
@@ -140,21 +140,10 @@ describe("changeEmailDomainVerification", () => {
         and(eq(table.domain, "darkangels.world"), eq(table.organization_id, 1)),
     });
     assert.deepEqual(outcome, {
-      kind: "domain_verification_changed",
       activity_id: 1,
-      email_domain: {
-        id: verified_domain?.id,
-        verification_type: "verified",
-      },
-      promoted_members: [
-        {
-          previous_verification_type:
-            "no_verification_means_for_entreprise_unipersonnelle",
-          user_id: 1,
-        },
-        { previous_verification_type: "domain_not_verified_yet", user_id: 2 },
-      ],
-      removed_members: [],
+      email_domain_id: verified_domain?.id,
+      kind: "domain_verified",
+      promoted_user_ids: [1, 2],
       replaced_verification_types: ["not_verified_yet", "refused"],
     });
     assert.deepEqual(
@@ -307,7 +296,7 @@ describe("changeEmailDomainVerification", () => {
   it("✅ refuses the domain, removes every member of the domain and journals the refusal under the moderator and each removal under the app", async () => {
     const { db, runtime } = await setup();
 
-    const outcome = await runtime.changeEmailDomainVerification({
+    const outcome = await runtime.domain.refused.mutate({
       domain: "darkangels.world",
       organization_id: 1,
       verification_type: "refused",
@@ -318,22 +307,7 @@ describe("changeEmailDomainVerification", () => {
       where: (table, { and, eq }) =>
         and(eq(table.domain, "darkangels.world"), eq(table.organization_id, 1)),
     });
-    assert.deepEqual(outcome, {
-      kind: "domain_verification_changed",
-      activity_id: 1,
-      email_domain: { id: refused_domain?.id, verification_type: "refused" },
-      promoted_members: [],
-      removed_members: [
-        {
-          previous_verification_type:
-            "no_verification_means_for_entreprise_unipersonnelle",
-          user_id: 1,
-        },
-        { previous_verification_type: "domain_not_verified_yet", user_id: 2 },
-        { previous_verification_type: "organization_dirigeant", user_id: 3 },
-      ],
-      replaced_verification_types: ["not_verified_yet", "refused"],
-    });
+    assert.deepEqual(outcome, { activity_id: 1, kind: "domain_refused" });
     assert.equal(refused_domain?.verified_at, null);
     assert.deepEqual(
       await db.query.users_organizations.findMany({
@@ -403,7 +377,7 @@ describe("changeEmailDomainVerification", () => {
     const before = await snapshot(db);
 
     await assert.rejects(
-      runtime.changeEmailDomainVerification({
+      runtime.domain.verified.mutate({
         domain: "darkangels.world",
         organization_id: 1,
         verification_type: "verified",

@@ -1,6 +1,9 @@
 //
 
-import { getMembershipChangesByDomainVerification } from "#src/services/organization";
+import {
+  getPromotedMembersByDomain,
+  getRemovedMembersByDomain,
+} from "#src/services/organization";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -58,34 +61,20 @@ const members = [
   ...other_domains,
 ];
 
-describe("getMembershipChangesByDomainVerification", () => {
-  it("should promote the unverified and super weak members of an approved domain", () => {
+describe("getPromotedMembersByDomain", () => {
+  it("should promote the unverified and super weak members of the domain", () => {
     assert.deepEqual(
-      getMembershipChangesByDomainVerification({
-        domain: "darkangels.world",
-        members,
-        verification_type: "verified",
-      }),
-      {
-        kind: "domain_approved",
-        promoted_members: unverified_darkangels,
-        verification_type: "verified",
-      },
+      getPromotedMembersByDomain({ domain: "darkangels.world", members }),
+      unverified_darkangels,
     );
   });
+});
 
-  it("should remove every member of a refused domain, whatever their link", () => {
+describe("getRemovedMembersByDomain", () => {
+  it("should remove every member of the domain, whatever their link", () => {
     assert.deepEqual(
-      getMembershipChangesByDomainVerification({
-        domain: "darkangels.world",
-        members,
-        verification_type: "refused",
-      }),
-      {
-        kind: "domain_refused",
-        removed_members: [...unverified_darkangels, ...verified_darkangels],
-        verification_type: "refused",
-      },
+      getRemovedMembersByDomain({ domain: "darkangels.world", members }),
+      [...unverified_darkangels, ...verified_darkangels],
     );
   });
 });
