@@ -2,13 +2,14 @@
 
 import { procedure } from "#src/procedure";
 import { users_organizations } from "@proconnect-gouv/proconnect.identite.database/drizzle";
+import { LinkEnum } from "@proconnect-gouv/proconnect.identite/types";
 import { sql } from "drizzle-orm";
 import * as z from "zod";
 
 //
 
 const joined = z.object({
-  inputs: z.object({ is_external: z.boolean(), verification_type: z.string() }),
+  inputs: z.object({ is_external: z.boolean(), verification_type: LinkEnum }),
   outcome: z.object({}),
 });
 

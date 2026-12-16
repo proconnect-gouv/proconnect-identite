@@ -2,7 +2,10 @@
 
 import { procedure } from "#src/procedure";
 import { users_organizations } from "@proconnect-gouv/proconnect.identite.database/drizzle";
-import { SuperWeakLinkEnum } from "@proconnect-gouv/proconnect.identite/types";
+import {
+  LinkEnum,
+  SuperWeakLinkEnum,
+} from "@proconnect-gouv/proconnect.identite/types";
 import { and, eq, sql } from "drizzle-orm";
 import * as z from "zod";
 
@@ -12,7 +15,7 @@ const updated = z.object({
   inputs: z.object({
     is_external: z.boolean().optional(),
     renew_verification: z.boolean().optional(),
-    verification_type: z.string().optional(),
+    verification_type: LinkEnum.optional(),
   }),
   outcome: z.object({
     previous: z.object({
@@ -79,16 +82,19 @@ export const memberUpdated = procedure
         ...(is_external === undefined ? {} : { is_external }),
         ...(verification_type === undefined ? {} : { verification_type }),
       };
+      const verified_type =
+        renew_verification === true
+          ? (verification_type ?? previous.verification_type)
+          : verification_type;
 
       await tx
         .update(users_organizations)
         .set({
           ...fields,
-          ...(verification_type === undefined
+          ...(verified_type === undefined
             ? {}
             : {
-                verified_at: SuperWeakLinkEnum.safeParse(verification_type)
-                  .success
+                verified_at: SuperWeakLinkEnum.safeParse(verified_type).success
                   ? null
                   : sql`now()`,
               }),
