@@ -8,10 +8,10 @@ commandTests:
       - 5s
       - npm
       - start
+    envVars:
+      - key: DEPLOY_ENV
+        value: e2e
     exitCode: 143
     expectedOutput:
       - node --import tsx/esm --import ./src/instrument.ts src/index.ts
       - application is listening on port 3000
-
-containerRunOptions:
-  envFile: .env.test

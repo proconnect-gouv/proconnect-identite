@@ -1,5 +1,204 @@
 # Changelog
 
+## [2026.12.9](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.8...2026.12.9) (2026-12-15)
+
+### Changements
+
+- 💄 La clé de configuration TOTP s’affiche désormais à côté du QR code, avec un bouton pour la copier
+
+### Modifié
+
+- 💄 Make TOTP configuration key accessible alongside the QR code ([#2595](https://github.com/proconnect-gouv/proconnect-identite/issues/2595)) ([ba7cf5f](https://github.com/proconnect-gouv/proconnect-identite/commit/ba7cf5fd8114bbdc9617c29fe7053e8f3a94f5b4))
+
+### Corrigé
+
+- 🔒 Ignore unknown X-Forwarded-Host values ([ed58a79](https://github.com/proconnect-gouv/proconnect-identite/commit/ed58a792703d5ffe17900a0ff51ec73a9acfc601))
+
+## [2026.12.8](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.7...2026.12.8) (2026-12-14)
+
+### Changements
+
+- ℹ️ Un domaine d’organisation ne garde plus de ligne « non vérifié » à côté de son statut « contact officiel ».
+
+### Modifié
+
+- ♻️ replace the VerifiedDeviceLink email template with AuthorizeDeviceXdaLink ([4b713d1](https://github.com/proconnect-gouv/proconnect-identite/commit/4b713d15860f65050f660bd42a53466e5fb8aa26))
+
+### Supprimé
+
+- 🔥 move ApiEntrepriseConnectionError out of the api_entreprise package ([#2671](https://github.com/proconnect-gouv/proconnect-identite/issues/2671)) ([fca023c](https://github.com/proconnect-gouv/proconnect-identite/commit/fca023ce69b61722b6d766fa87f19debc8923638))
+
+### Dépendances
+
+- :arrow_up: Bump oidc-provider and @types/oidc-provider ([63a6ffb](https://github.com/proconnect-gouv/proconnect-identite/commit/63a6ffbd072ced59e493c2bcf5b384960293812a))
+- ⬆️ Synchronisation du Grist contenant la liste des administrations ([#2668](https://github.com/proconnect-gouv/proconnect-identite/issues/2668)) ([8b4f10b](https://github.com/proconnect-gouv/proconnect-identite/commit/8b4f10bd84cba54b7258b15e7801d44a3e4de932))
+- ⬆️ Bump drizzle-orm from 0.44.0 to 0.45.4 ([#2663](https://github.com/proconnect-gouv/proconnect-identite/issues/2663)) ([9ab4e68](https://github.com/proconnect-gouv/proconnect-identite/commit/9ab4e6871dd28a3ed3dacd9a90d3742f664ab652))
+- ⬆️ Bump yargs from 18.0.0 to 18.2.0 ([#2665](https://github.com/proconnect-gouv/proconnect-identite/issues/2665)) ([53d68ce](https://github.com/proconnect-gouv/proconnect-identite/commit/53d68ce3cab34c77047b54f31f44b08d3f355d29))
+- ⬆️ Bump zx to v8.8.5 ([#2666](https://github.com/proconnect-gouv/proconnect-identite/issues/2666)) ([779fe05](https://github.com/proconnect-gouv/proconnect-identite/commit/779fe05c81900435aeb1d7bf8164ab347d106af7))
+- ⬆️ Bump reproducible-containers/buildkit-cache-dance from v3.0.0 to v3.4.0 ([#2664](https://github.com/proconnect-gouv/proconnect-identite/issues/2664)) ([a79a52d](https://github.com/proconnect-gouv/proconnect-identite/commit/a79a52d6a7345f57397f87912848d7a1735c3374))
+- ⬆️ Bump npm-run-all2 from 8.0.4 to 9.1.0 ([#2667](https://github.com/proconnect-gouv/proconnect-identite/issues/2667)) ([29144a7](https://github.com/proconnect-gouv/proconnect-identite/commit/29144a776d84ab66ae805889b4b38a16237f0132))
+- ⬆️ Bump concurrently from 10.0.6 to 10.1.0 ([#2658](https://github.com/proconnect-gouv/proconnect-identite/issues/2658)) ([f57cd6d](https://github.com/proconnect-gouv/proconnect-identite/commit/f57cd6df5a23886ab2007d7d79c8326cef346770))
+- ⬆️ Bump prettier ([#2661](https://github.com/proconnect-gouv/proconnect-identite/issues/2661)) ([46dd6c3](https://github.com/proconnect-gouv/proconnect-identite/commit/46dd6c309a55892a5dcc6d29b5e6562fdaed30b8))
+- ⬆️ Bump @changesets/cli from 3.0.3 to 3.1.0 ([#2657](https://github.com/proconnect-gouv/proconnect-identite/issues/2657)) ([64e094a](https://github.com/proconnect-gouv/proconnect-identite/commit/64e094a6b830f8acc422d7d16d5a9fea2ac1ca35))
+- ⬆️ Bump http-errors from 2.0.1 to 2.0.1 ([#2656](https://github.com/proconnect-gouv/proconnect-identite/issues/2656)) ([c02dc99](https://github.com/proconnect-gouv/proconnect-identite/commit/c02dc99502b20d598c4a9ff60d15fe7315e99291))
+- ⬆️ Bump cypress from 16.4.0 to 16.5.0 ([#2659](https://github.com/proconnect-gouv/proconnect-identite/issues/2659)) ([4ee4421](https://github.com/proconnect-gouv/proconnect-identite/commit/4ee4421ea35c62dcd177115fb93dab33cd7bc7a9))
+- ⬆️ Bump ghcr.io/proconnect-gouv/proconnect-test-client from a000b03 to 264b8ab ([#2655](https://github.com/proconnect-gouv/proconnect-identite/issues/2655)) ([af9b8b1](https://github.com/proconnect-gouv/proconnect-identite/commit/af9b8b15c1863fbb845d4950fb221fc07b765508))
+- ⬆️ Bump peter-evans/create-pull-request from v8.0.0 to v8.1.3 ([#2660](https://github.com/proconnect-gouv/proconnect-identite/issues/2660)) ([17e240e](https://github.com/proconnect-gouv/proconnect-identite/commit/17e240e01aa4aabcccbd6ede585a0e5e2143989d))
+
+### Divers
+
+- 🗃️ delete pending rows of official contact domains ([#2673](https://github.com/proconnect-gouv/proconnect-identite/issues/2673)) ([a0a4da6](https://github.com/proconnect-gouv/proconnect-identite/commit/a0a4da696f63d850d81056029d40435942a3005c))
+
+## [2026.12.7](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.6...2026.12.7) (2026-12-09)
+
+### Changements
+
+- 💄 Suppression du point après un email dans une notification afin d'éviter la confusion chez les utilisateurices
+
+### Modifié
+
+- 💄 Removes the point after the email address in the email verification notification ([#2653](https://github.com/proconnect-gouv/proconnect-identite/issues/2653)) ([f41d2bf](https://github.com/proconnect-gouv/proconnect-identite/commit/f41d2bf0e00da42719adff7f4f4fa78f9f6e00bc))
+
+## [2026.12.6](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.5...2026.12.6) (2026-12-09)
+
+### Changements
+
+- ℹ️ Les domaines vérifiés par courrier Trackdéchets n’apparaissent plus en double comme domaines vérifiés dans les organisations concernées.
+- ℹ️ Un domaine d’organisation ne garde plus une ligne périmée à côté de son statut actuel : « en attente » disparaît devant « vérifié », « externe » devant « courrier Trackdéchets », et entre « contact officiel » et « vérifié » seul le plus récent reste.
+
+### Modifié
+
+- 🔧 run the trackdechets duplicates deletion as the last migration ([343ce99](https://github.com/proconnect-gouv/proconnect-identite/commit/343ce9992a78869c80bff078f58bb431080db602))
+
+### Supprimé
+
+- ➖ remove @kitajs/ts-html-plugin ([#2649](https://github.com/proconnect-gouv/proconnect-identite/issues/2649)) ([ad55b1f](https://github.com/proconnect-gouv/proconnect-identite/commit/ad55b1fd308bf32f6d0dcb8c7533949a522c089d))
+
+### Dépendances
+
+- ⬆️ upgrade TypeScript from 5 to 6 ([8c57997](https://github.com/proconnect-gouv/proconnect-identite/commit/8c579975d0a780c0f9838ee1d26bc1974b3bcbb9))
+- ⬆️ Bump pkgroll from 2.22.0 to 2.29.1 ([#2651](https://github.com/proconnect-gouv/proconnect-identite/issues/2651)) ([b7fa8d9](https://github.com/proconnect-gouv/proconnect-identite/commit/b7fa8d96de47ff22d1eef9d30a45b00edf140bf5))
+- ⬆️ Bump openapi-typescript from 7.9.1 to 7.13.0 ([#2650](https://github.com/proconnect-gouv/proconnect-identite/issues/2650)) ([a6f8e3b](https://github.com/proconnect-gouv/proconnect-identite/commit/a6f8e3bfdc9b4c6d568a23459268696ddd157192))
+- ⬆️ Bump actions/labeler from v5.0.0 to v7.0.0 ([#2646](https://github.com/proconnect-gouv/proconnect-identite/issues/2646)) ([46d6b87](https://github.com/proconnect-gouv/proconnect-identite/commit/46d6b87f585e433898c127882ec3c779f294c329))
+- ⬆️ Bump docker/login-action from v4.0.0 to v4.8.0 ([#2642](https://github.com/proconnect-gouv/proconnect-identite/issues/2642)) ([0d00d88](https://github.com/proconnect-gouv/proconnect-identite/commit/0d00d88c0def534dbcf172d8bb7d92065183168b))
+- ⬆️ Bump docker/setup-buildx-action from v4.0.0 to v4.4.1 ([#2644](https://github.com/proconnect-gouv/proconnect-identite/issues/2644)) ([7a47103](https://github.com/proconnect-gouv/proconnect-identite/commit/7a47103e59b55399a3135f41f2aa29cc04154cd3))
+- ⬆️ Bump actions/setup-node from v7.0.0 to v7.2.0 ([#2641](https://github.com/proconnect-gouv/proconnect-identite/issues/2641)) ([f95556c](https://github.com/proconnect-gouv/proconnect-identite/commit/f95556c030492aad79ffeb834b5f4ce1bc136c87))
+- ⬆️ Bump docker/metadata-action from v6.0.0 to v6.2.0 ([#2643](https://github.com/proconnect-gouv/proconnect-identite/issues/2643)) ([69f90e3](https://github.com/proconnect-gouv/proconnect-identite/commit/69f90e343325b824f6ed9c4111b08a8e6d748f80))
+- ⬆️ Bump docker/setup-qemu-action from v4.0.0 to v4.4.0 ([#2645](https://github.com/proconnect-gouv/proconnect-identite/issues/2645)) ([d4f1c09](https://github.com/proconnect-gouv/proconnect-identite/commit/d4f1c0967f5c7414ca6041484eb2902da71e7789))
+- ⬆️ Bump actions/upload-artifact from v7.0.0 to v7.0.2 ([#2640](https://github.com/proconnect-gouv/proconnect-identite/issues/2640)) ([49cefdd](https://github.com/proconnect-gouv/proconnect-identite/commit/49cefdde89507f9df1ddc608b762021305657787))
+- ⬆️ Bump actions/checkout from v7.0.0 to v7.0.1 ([#2639](https://github.com/proconnect-gouv/proconnect-identite/issues/2639)) ([2348be6](https://github.com/proconnect-gouv/proconnect-identite/commit/2348be67fbf399eb9ea1cedb73917b5467e3e75a))
+- ⬆️ upgrade Node.js from 24 to 26 ([#2635](https://github.com/proconnect-gouv/proconnect-identite/issues/2635)) ([a62b2d0](https://github.com/proconnect-gouv/proconnect-identite/commit/a62b2d0e138197e12394b1c1b17de794659abeeb))
+
+### CI/CD
+
+- 💚 Fix the MFA user journeys spec path ([a67e585](https://github.com/proconnect-gouv/proconnect-identite/commit/a67e58597ccbc7312847cc89e6d1e13103298092))
+
+### Divers
+
+- 🗃️ delete superseded email domain rows ([ef5a287](https://github.com/proconnect-gouv/proconnect-identite/commit/ef5a287a1e9204626829ddd6b33da161dee42d63))
+- Pin cypress-io/github-action from v7.4.10 to ([#2637](https://github.com/proconnect-gouv/proconnect-identite/issues/2637)) ([0edc051](https://github.com/proconnect-gouv/proconnect-identite/commit/0edc0514d23fde5a339437bcfffac837b4cdf5fe))
+- 🗃️ delete verified duplicates of trackdechets domains ([5b0fb2c](https://github.com/proconnect-gouv/proconnect-identite/commit/5b0fb2c52cd7e142e3d172f7443d7cede2eaf43b))
+
+## [2026.12.5](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.4...2026.12.5) (2026-12-08)
+
+### Modifié
+
+- 🔧 take the dependency groups from the shared renovate preset ([#2624](https://github.com/proconnect-gouv/proconnect-identite/issues/2624)) ([cc90463](https://github.com/proconnect-gouv/proconnect-identite/commit/cc9046325a29bf7f9712768bd37ee645ff55786a))
+- 🔧 take the semver action pinning from the shared renovate preset ([#2623](https://github.com/proconnect-gouv/proconnect-identite/issues/2623)) ([a9d3035](https://github.com/proconnect-gouv/proconnect-identite/commit/a9d30359df4c8aacb047b76cc142ff965eee831a))
+- 🔧 group related renovate bumps and pin actions to full versions ([#2619](https://github.com/proconnect-gouv/proconnect-identite/issues/2619)) ([c6c78c9](https://github.com/proconnect-gouv/proconnect-identite/commit/c6c78c94855dd88e2f7cb0351135ef373f73eb0d))
+- 🔧 Remove SMTP sender addresses from preprod and sandbox files ([afbb4bb](https://github.com/proconnect-gouv/proconnect-identite/commit/afbb4bbf67111afdb9bfb4362189c69557919c8f))
+
+### Corrigé
+
+- 🐛 Answer 401 to an unreadable access token on the FranceConnect mock userinfo ([#2615](https://github.com/proconnect-gouv/proconnect-identite/issues/2615)) ([5ce4908](https://github.com/proconnect-gouv/proconnect-identite/commit/5ce49086adc7c34574b37ebc31b2cdefc807c260))
+- 🔒 Refuse requests larger than 16 KB on the testing server ([#2614](https://github.com/proconnect-gouv/proconnect-identite/issues/2614)) ([d5227ea](https://github.com/proconnect-gouv/proconnect-identite/commit/d5227ead81c79a4a1a857f5353d92191e9450f39))
+- 🔒 Return the identity of the signed-in visitor from the FranceConnect mock userinfo ([#2611](https://github.com/proconnect-gouv/proconnect-identite/issues/2611)) ([3f3d387](https://github.com/proconnect-gouv/proconnect-identite/commit/3f3d387b66d17d489447a33b83da0fa02173319f))
+- 🔒 Forbid scripts on every testing page ([#2609](https://github.com/proconnect-gouv/proconnect-identite/issues/2609)) ([18353cd](https://github.com/proconnect-gouv/proconnect-identite/commit/18353cde2e350e10bb54ff5c45abd0d31e76f3a9))
+- 🔒 Issue random codes from the FranceConnect mock and cap how many it keeps ([#2610](https://github.com/proconnect-gouv/proconnect-identite/issues/2610)) ([e0e21e3](https://github.com/proconnect-gouv/proconnect-identite/commit/e0e21e373214b939f375104f214a7354a6787356))
+- 🔒 Answer OAuth errors from the FranceConnect mock token endpoint ([#2608](https://github.com/proconnect-gouv/proconnect-identite/issues/2608)) ([3974946](https://github.com/proconnect-gouv/proconnect-identite/commit/397494617d3dc36ebca450374c449f9d0466f956))
+- 🔒 Only redirect to the host that called the FranceConnect mock ([#2607](https://github.com/proconnect-gouv/proconnect-identite/issues/2607)) ([7e5d7b0](https://github.com/proconnect-gouv/proconnect-identite/commit/7e5d7b0a8d21fa1e74aac2b4b9babcafb8ad7c9e))
+
+### Dépendances
+
+- :arrow_up: Bump @changesets/changelog-github from 0.6.0 to 2.0.0 ([#2597](https://github.com/proconnect-gouv/proconnect-identite/issues/2597)) ([e088fd2](https://github.com/proconnect-gouv/proconnect-identite/commit/e088fd26a690855240de9ee56cd68d19223a9dde))
+
+### Documentation
+
+- 📝 List the routes the testing server actually serves ([#2616](https://github.com/proconnect-gouv/proconnect-identite/issues/2616)) ([eafa7a9](https://github.com/proconnect-gouv/proconnect-identite/commit/eafa7a9c61dd42443fccf4c637f9733202518b50))
+
+### CI/CD
+
+- 👷 Record the MFA user journeys every evening ([db24e94](https://github.com/proconnect-gouv/proconnect-identite/commit/db24e941ba16a508bb19418a3f9bffc00aee8d3d))
+
+### Divers
+
+- Pin dependencies ([#2617](https://github.com/proconnect-gouv/proconnect-identite/issues/2617)) ([4870f8f](https://github.com/proconnect-gouv/proconnect-identite/commit/4870f8f2b626e8d46430b378a82b779132dbc72f))
+- 🤖 Configure Renovate ([#2426](https://github.com/proconnect-gouv/proconnect-identite/issues/2426)) ([65cd49c](https://github.com/proconnect-gouv/proconnect-identite/commit/65cd49c4ec772e06be29728e0832413ca51e308e))
+- 🔐 Add grist user to fixtures ([30e4d67](https://github.com/proconnect-gouv/proconnect-identite/commit/30e4d67fe502e34a20f1bb2239f7e5293c0e5427))
+
+## [2026.12.4](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.3...2026.12.4) (2026-12-07)
+
+### Modifié
+
+- 🔧 Version the showcase mocked API credentials ([4a02b6d](https://github.com/proconnect-gouv/proconnect-identite/commit/4a02b6d35658f74dcea383f97f88533712875586))
+
+## [2026.12.3](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.2...2026.12.3) (2026-12-07)
+
+### Changements
+
+- ✨ Si vous ne savez pas quelle méthode de connexion renforcée choisir, ProConnect vous recommande directement celle qui convient à votre ordinateur
+
+### Ajouté
+
+- ✨ add common free email domains to mostUsedFreeEmailDomains ([#2594](https://github.com/proconnect-gouv/proconnect-identite/issues/2594)) ([9b1432c](https://github.com/proconnect-gouv/proconnect-identite/commit/9b1432c7b9a74b4abedba917a840d084a274134c))
+- ✨ Redirect MFA decision helper based on detected OS ([#2551](https://github.com/proconnect-gouv/proconnect-identite/issues/2551)) ([ab62fe7](https://github.com/proconnect-gouv/proconnect-identite/commit/ab62fe704d236d06200dcc795146a2e2794c6388))
+
+### Modifié
+
+- ⚡ Index magic link tokens and authenticator user ids ([#2601](https://github.com/proconnect-gouv/proconnect-identite/issues/2601)) ([04cf4ef](https://github.com/proconnect-gouv/proconnect-identite/commit/04cf4ef49566cfcda5163012eacf506b2c2f5717))
+- 🔧 Require DEPLOY_ENV to start the app ([bf5a92d](https://github.com/proconnect-gouv/proconnect-identite/commit/bf5a92d6664b6c957992d94e76237f854a443383))
+- 🔧 Align env files across environments ([4158d74](https://github.com/proconnect-gouv/proconnect-identite/commit/4158d74471798b3920619a386e7b6029dec36df0))
+- 🔧 Move env defaults into per-environment .env files ([660a1a4](https://github.com/proconnect-gouv/proconnect-identite/commit/660a1a4b5a97fd4a2389728dd2bbf274778fa559))
+
+### Dépendances
+
+- :arrow_up: Bump @tsconfig/strictest from 2.0.8 to 2.0.9 ([#2596](https://github.com/proconnect-gouv/proconnect-identite/issues/2596)) ([004a522](https://github.com/proconnect-gouv/proconnect-identite/commit/004a522f5cb552b399087b76bbdd6fa29742d0af))
+- :arrow_up: Bump ts-pattern from 5.9.0 to 5.9.2 ([#2599](https://github.com/proconnect-gouv/proconnect-identite/issues/2599)) ([7dadd43](https://github.com/proconnect-gouv/proconnect-identite/commit/7dadd4395722e1e241374f3809bd6a752552f7ef))
+- ⬆️ Synchronisation du Grist contenant la liste des administrations ([#2592](https://github.com/proconnect-gouv/proconnect-identite/issues/2592)) ([f4cc749](https://github.com/proconnect-gouv/proconnect-identite/commit/f4cc749d5e82d394ac6c7144728f0c33ddb0da07))
+
+### CI/CD
+
+- 💚 Set DEPLOY_ENV in the container structure test ([9b9db8d](https://github.com/proconnect-gouv/proconnect-identite/commit/9b9db8d5ad5bbf62562a468eeb2e5a4f38aed47b))
+
+### Divers
+
+- Bump nixpkgs from `2786a2a` to `c555305` ([#2600](https://github.com/proconnect-gouv/proconnect-identite/issues/2600)) ([586270a](https://github.com/proconnect-gouv/proconnect-identite/commit/586270a848b1d6ab2e7cbdd83ef103f81697454f))
+
+## [2026.12.2](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.1...2026.12.2) (2026-12-03)
+
+### Divers
+
+- 💬 tell users to ignore the verified device email if they did not ask for it ([747afd5](https://github.com/proconnect-gouv/proconnect-identite/commit/747afd544070736823f2ff744dbd5ec837bfded3))
+- 💬 pass the full xda link to the verified device email ([422fb79](https://github.com/proconnect-gouv/proconnect-identite/commit/422fb799180c6e9fa8bea675683789a34fff6864))
+
+## [2026.12.1](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.0...2026.12.1) (2026-12-02)
+
+### Ajouté
+
+- ✨ Add an email template to notify a sign-in from a new XDA device ([eccfd87](https://github.com/proconnect-gouv/proconnect-identite/commit/eccfd878a510446a924ba34e9f4f1d5b9dfe1042))
+- ✨ accept private notes in crisp send-message type ([#2552](https://github.com/proconnect-gouv/proconnect-identite/issues/2552)) ([b057d1e](https://github.com/proconnect-gouv/proconnect-identite/commit/b057d1e0a9d4e93f52c137b6240b72763e105f0e))
+
+### Supprimé
+
+- 🔥 remove the npm token from the release workflow ([#2585](https://github.com/proconnect-gouv/proconnect-identite/issues/2585)) ([01ed18b](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6))
+
+### Dépendances
+
+- :arrow_up: Bump cross-spawn from 7.0.6 to 7.1.2 ([#2577](https://github.com/proconnect-gouv/proconnect-identite/issues/2577)) ([34fce99](https://github.com/proconnect-gouv/proconnect-identite/commit/34fce99fb17c7d78511cea7ec1cdd1dc65af8e02))
+- :arrow_up: Bump openid-client from 6.8.8 to 6.9.1 ([483008e](https://github.com/proconnect-gouv/proconnect-identite/commit/483008ef8777f277cde299e92a7ff6d92dd920aa))
+- :arrow_up: Bump rate-limiter-flexible from 11.2.3 to 11.5.0 ([c313b87](https://github.com/proconnect-gouv/proconnect-identite/commit/c313b87c8a508bb271219054dbb4429ec010438b))
+- :arrow_up: Bump axios from 1.20.0 to 1.21.1 ([7cda045](https://github.com/proconnect-gouv/proconnect-identite/commit/7cda04541b43b6490fab2b96cf92598f1473a387))
+
 ## [2026.12.0](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.11.5...2026.12.0) (2026-12-01)
 
 ### Dépendances

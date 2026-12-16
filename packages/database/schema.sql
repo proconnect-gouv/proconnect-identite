@@ -87,6 +87,10 @@ DROP INDEX IF EXISTS "public"."idx_users_oidc_clients_user_id_created_at";
 
 DROP INDEX IF EXISTS "public"."idx_users_oidc_clients_interaction_cid";
 
+DROP INDEX IF EXISTS "public"."idx_users_magic_link_token";
+
+DROP INDEX IF EXISTS "public"."idx_authenticators_user_id";
+
 DROP INDEX IF EXISTS "public"."idx_activity_logs_user_id_created_at";
 
 DROP INDEX IF EXISTS "public"."idx_activity_logs_organization_id_created_at";
@@ -706,6 +710,18 @@ CREATE INDEX "idx_activity_logs_organization_id_created_at" ON "public"."activit
 -- Name: idx_activity_logs_user_id_created_at; Type: INDEX; Schema: public; Owner: -
 --
 CREATE INDEX "idx_activity_logs_user_id_created_at" ON "public"."activity_logs" USING "btree" ("user_id", "created_at");
+
+--
+-- Name: idx_authenticators_user_id; Type: INDEX; Schema: public; Owner: -
+--
+CREATE INDEX "idx_authenticators_user_id" ON "public"."authenticators" USING "btree" ("user_id");
+
+--
+-- Name: idx_users_magic_link_token; Type: INDEX; Schema: public; Owner: -
+--
+CREATE INDEX "idx_users_magic_link_token" ON "public"."users" USING "btree" ("magic_link_token")
+WHERE
+  ("magic_link_token" IS NOT NULL);
 
 --
 -- Name: idx_users_oidc_clients_interaction_cid; Type: INDEX; Schema: public; Owner: -

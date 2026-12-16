@@ -1,5 +1,17 @@
 # @proconnect-gouv/proconnect.entreprise
 
+## 3.0.0
+
+### Major Changes
+
+- [#2671](https://github.com/proconnect-gouv/proconnect-identite/pull/2671) [`fca023c`](https://github.com/proconnect-gouv/proconnect-identite/commit/fca023ce69b61722b6d766fa87f19debc8923638) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔥 Suppression de `ApiEntrepriseConnectionError`, que le paquet ne lève jamais
+
+## 2.3.1
+
+### Patch Changes
+
+- [#2585](https://github.com/proconnect-gouv/proconnect-identite/pull/2585) [`01ed18b`](https://github.com/proconnect-gouv/proconnect-identite/commit/01ed18bd538420e4736e29311e7f4bd63b1eecc6) Thanks [@douglasduteil](https://github.com/douglasduteil)! - 🔒 Publication via npm trusted publishing (OIDC) au lieu d'un jeton npm
+
 ## 2.3.0
 
 ### Minor Changes

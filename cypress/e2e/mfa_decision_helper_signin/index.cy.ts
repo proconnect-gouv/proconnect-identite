@@ -1,7 +1,11 @@
+import { simulateOs } from "#cypress/support/simulate-os";
+
 describe("mfa decision helper (signin)", () => {
   before(cy.seed);
 
   it("should redirect to passkey recommendation when using a Mac", function () {
+    simulateOs("macOS");
+
     cy.visit("http://localhost:4000");
 
     cy.contains("Forcer une connexion a deux facteurs").click();
@@ -12,17 +16,15 @@ describe("mfa decision helper (signin)", () => {
 
     cy.contains("Continuer").click();
 
-    cy.contains("Travaillez-vous avec :");
-
-    cy.contains("Un ordinateur Mac").click();
-
-    cy.contains("Continuer").click();
+    cy.contains("Vous semblez utiliser un Mac");
 
     cy.contains("Clé d'accès de votre ordinateur");
     cy.contains("Recommandé pour vous");
   });
 
   it("should redirect to software TOTP recommendation", function () {
+    simulateOs("Linux");
+
     cy.visit("http://localhost:4000");
 
     cy.contains("Forcer une connexion a deux facteurs").click();
@@ -32,8 +34,7 @@ describe("mfa decision helper (signin)", () => {
     cy.contains("Je ne sais pas").click();
     cy.contains("Continuer").click();
 
-    cy.contains("Autre").click();
-    cy.contains("Continuer").click();
+    cy.contains("Vous ne semblez utiliser ni un Mac ni un ordinateur Windows");
 
     cy.contains(
       "Avez-vous le droit d'installer des logiciels ou extensions de navigateur sur votre poste ?",
@@ -52,6 +53,8 @@ describe("mfa decision helper (signin)", () => {
   });
 
   it("should redirect to smartphone app TOTP recommendation", function () {
+    simulateOs("Windows");
+
     cy.visit("http://localhost:4000");
 
     cy.contains("Forcer une connexion a deux facteurs").click();
@@ -81,6 +84,8 @@ describe("mfa decision helper (signin)", () => {
   });
 
   it("should redirect to external help needed page", function () {
+    simulateOs("Windows");
+
     cy.visit("http://localhost:4000");
 
     cy.contains("Forcer une connexion a deux facteurs").click();
@@ -103,6 +108,8 @@ describe("mfa decision helper (signin)", () => {
   });
 
   it("should allow restarting the flow from any step", function () {
+    simulateOs("Windows");
+
     cy.visit("http://localhost:4000");
 
     cy.contains("Forcer une connexion a deux facteurs").click();

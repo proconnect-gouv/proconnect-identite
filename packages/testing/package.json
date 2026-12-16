@@ -1,6 +1,6 @@
 {
   "name": "@proconnect-gouv/proconnect.testing",
-  "version": "2.1.1",
+  "version": "2.1.4",
   "homepage": "https://github.com/proconnect-gouv/proconnect-identite/tree/main/packages/testing#readme",
   "bugs": "https://github.com/proconnect-gouv/proconnect-identite/issues",
   "repository": {
@@ -38,15 +38,15 @@
   "dependencies": {
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.7.2",
-    "@proconnect-gouv/proconnect.api_entreprise": "2.3.0",
+    "@proconnect-gouv/proconnect.api_entreprise": "3.0.0",
     "hono": "^4.13.16"
   },
   "devDependencies": {
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
-    "@types/oidc-provider": "^9.5.0",
-    "@types/yargs": "^17.0.33",
-    "yargs": "^18.0.0",
-    "tsx": "^4.20.3"
+    "@types/oidc-provider": "^9.15.0",
+    "@types/yargs": "^17.0.35",
+    "yargs": "^18.2.0",
+    "tsx": "^4.23.15"
   },
   "publishConfig": {
     "access": "public",

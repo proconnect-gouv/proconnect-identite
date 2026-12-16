@@ -191,6 +191,13 @@ export class ApiAnnuaireConnectionError extends Error {
   }
 }
 
+export class ApiEntrepriseConnectionError extends Error {
+  constructor(message?: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = "ApiEntrepriseConnectionError";
+  }
+}
+
 export class WebauthnRegistrationFailedError extends Error {}
 
 export class WebauthnAuthenticationFailedError extends Error {

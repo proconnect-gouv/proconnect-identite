@@ -10,6 +10,7 @@ permissions:
   contents: read
 
 env:
+  DEPLOY_ENV: development
   DATABASE_URL: postgres://proconnect-identite:proconnect-identite@127.0.0.1:5432/proconnect-identite
   PGDATABASE: proconnect-identite
   PGHOST: 127.0.0.1
@@ -31,8 +32,8 @@ jobs:
         ports:
           - 5432:5432
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: "npm"
           node-version-file: package.json

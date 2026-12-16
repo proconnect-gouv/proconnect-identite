@@ -6,9 +6,7 @@ import {
   FranceConnectUserInfoResponseSchema,
   type FranceConnectUserInfoResponse,
 } from "@proconnect-gouv/proconnect.identite/types";
-import assert from "assert/strict";
 import { Hono } from "hono";
-import { secureHeaders } from "hono/secure-headers";
 import { CompactSign, generateKeyPair } from "jose";
 import { z } from "zod";
 import LogoutPage from "./logout.page.js";
@@ -23,9 +21,16 @@ export interface FranceConnectBindings {
 
 //
 
+const CODE_MAP_CAPACITY = 1_000;
 const CODE_MAP = new Map<
   string,
-  { client_id: string; nonce: string; state: string; redirect_uri: string }
+  {
+    client_id: string;
+    nonce: string;
+    state: string;
+    redirect_uri: string;
+    userinfo?: FranceConnectUserInfoResponse;
+  }
 >();
 
 const SUB_VALUE = "🎭 FranceConnect Sub";
@@ -52,7 +57,7 @@ const AuthorizationEndpointQueryParams = z.object({
   client_id: z.string(),
   nonce: z.string().min(22),
   prompt: z.string().default("login"),
-  redirect_uri: z.string(),
+  redirect_uri: z.url({ protocol: /^https?$/ }),
   response_type: z.string(),
   scope: z.string(),
   state: z.string().min(22),
@@ -60,17 +65,16 @@ const AuthorizationEndpointQueryParams = z.object({
 
 //
 
-let userinfo: FranceConnectUserInfoResponse;
+function sameHostUrl(uri: string, request_url: string) {
+  const url = new URL(uri);
+  return url.host === new URL(request_url).host ? url : null;
+}
 
 //
 
 export const TestingOidcFranceConnectRouter = new Hono<{
   Bindings: FranceConnectBindings;
 }>()
-  .onError((error, { text }) => {
-    console.error("[🎭] ", error);
-    return text(error.toString());
-  })
   .get("/healthz", ({ text }) => text("ok"))
   .get(
     "/api/v2/.well-known/openid-configuration",
@@ -79,10 +83,15 @@ export const TestingOidcFranceConnectRouter = new Hono<{
   .get(
     "/api/v2/authorize",
     zValidator("query", AuthorizationEndpointQueryParams),
-    async ({ req, redirect }) => {
+    async ({ req, redirect, text }) => {
       const { client_id, redirect_uri, state, nonce } = req.valid("query");
-      const codeValue = `_${Date.now()}`;
+      if (!sameHostUrl(redirect_uri, req.url))
+        return text("redirect_uri must be on this host", 400);
+
+      const codeValue = crypto.randomUUID();
       CODE_MAP.set(codeValue, { client_id, nonce, redirect_uri, state });
+      if (CODE_MAP.size > CODE_MAP_CAPACITY)
+        CODE_MAP.delete(CODE_MAP.keys().next().value ?? "");
 
       return redirect(`../../interaction/${codeValue}/login`);
     },
@@ -93,14 +102,16 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       "query",
       z.object({
         id_token_hint: z.string(),
-        post_logout_redirect_uri: z.string().url(),
+        post_logout_redirect_uri: z.url({ protocol: /^https?$/ }),
         state: z.string(),
       }),
     ),
-    ({ req }) => {
+    ({ req, text }) => {
       const { post_logout_redirect_uri, state } = req.valid("query");
 
-      const redirect_url = new URL(post_logout_redirect_uri);
+      const redirect_url = sameHostUrl(post_logout_redirect_uri, req.url);
+      if (!redirect_url)
+        return text("post_logout_redirect_uri must be on this host", 400);
       redirect_url.searchParams.set("state", state);
 
       const html = new TextEncoder().encode(
@@ -134,11 +145,11 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       const { code } = form;
 
       const codeObj = CODE_MAP.get(code);
-      assert.ok(codeObj);
+      if (!codeObj?.userinfo || codeObj.redirect_uri !== form.redirect_uri)
+        return json({ error: "invalid_grant" }, 400);
       CODE_MAP.delete(code);
 
-      const { client_id, nonce } = codeObj;
-      assert.equal(codeObj.redirect_uri, form.redirect_uri);
+      const { client_id, nonce, userinfo } = codeObj;
 
       const { privateKey } = await generateKeyPair("ES256");
 
@@ -161,7 +172,9 @@ export const TestingOidcFranceConnectRouter = new Hono<{
         .sign(privateKey);
 
       return json({
-        access_token: "==MOCK_FC_ACCESS_TOKEN==",
+        access_token: Buffer.from(JSON.stringify(userinfo)).toString(
+          "base64url",
+        ),
         token_type: "bearer",
         expires_in: 3600,
         id_token,
@@ -170,32 +183,40 @@ export const TestingOidcFranceConnectRouter = new Hono<{
       });
     },
   )
-  .get("/api/v2/userinfo", ({ json }) => json(userinfo))
+  .get("/api/v2/userinfo", ({ json, req, text }) => {
+    const access_token = req
+      .header("authorization")
+      ?.match(/^Bearer (.+)$/)?.[1];
+    if (!access_token) return text("Unauthorized", 401);
+    try {
+      return json(
+        JSON.parse(Buffer.from(access_token, "base64url").toString()),
+      );
+    } catch {
+      return text("Unauthorized", 401);
+    }
+  })
   .get(
     "/interaction/:code/login",
-    secureHeaders({
-      contentSecurityPolicy: {
-        styleSrcElem: ["'self'", "unpkg.com"],
-        imgSrc: ["'self'", "data:", "avataaars.io"],
-      },
-    }),
     zValidator("param", z.object({ code: z.string() })),
-    async ({ env: { ISSUER }, html, req }) => {
+    async ({ env: { ISSUER }, html, req, text }) => {
       const { code } = req.valid("param");
       const codeObj = CODE_MAP.get(code);
       if (!codeObj) throw new Error("Invalid authorization code");
 
-      const { redirect_uri } = codeObj;
-      const redirect_to_sp_params = new URLSearchParams({
+      const redirect_to_sp_url = sameHostUrl(codeObj.redirect_uri, req.url);
+      if (!redirect_to_sp_url)
+        return text("redirect_uri must be on this host", 400);
+      redirect_to_sp_url.search = new URLSearchParams({
         error: "access_denied",
         error_description: "User auth aborted",
         iss: ISSUER,
         state: codeObj.state,
-      });
+      }).toString();
       return html(
         SelectPage({
           citizens: Array.from(FRANCECONNECT_CITIZENS.values()),
-          redirect_to_sp_url: `${redirect_uri}?${redirect_to_sp_params}`,
+          redirect_to_sp_url: redirect_to_sp_url.href,
         }),
       );
     },
@@ -204,25 +225,24 @@ export const TestingOidcFranceConnectRouter = new Hono<{
     "/interaction/:code/login",
     zValidator("param", z.object({ code: z.string() })),
     zValidator("form", FranceConnectUserInfoResponseSchema),
-    async ({ env: { ISSUER }, req, redirect }) => {
+    async ({ env: { ISSUER }, req, redirect, text }) => {
       const { code } = req.valid("param");
       const codeObj = CODE_MAP.get(code);
       if (!codeObj) throw new Error("Invalid authorization code");
 
-      const info = req.valid("form");
+      const redirect_url = sameHostUrl(codeObj.redirect_uri, req.url);
+      if (!redirect_url) return text("redirect_uri must be on this host", 400);
 
-      userinfo = {
-        ...DEFAULT_USERINFO,
-        ...info,
-        sub: SUB_VALUE,
-      };
+      CODE_MAP.set(code, {
+        ...codeObj,
+        userinfo: { ...DEFAULT_USERINFO, ...req.valid("form"), sub: SUB_VALUE },
+      });
 
-      const { redirect_uri } = codeObj;
-      const redirectParams = new URLSearchParams({
+      redirect_url.search = new URLSearchParams({
         code,
         iss: ISSUER,
         state: codeObj.state,
-      });
-      return redirect(`${redirect_uri}?${redirectParams}`);
+      }).toString();
+      return redirect(redirect_url.href);
     },
   );

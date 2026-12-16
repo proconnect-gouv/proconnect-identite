@@ -1,6 +1,6 @@
 {
   "name": "@proconnect-gouv/proconnect.identite.database",
-  "version": "3.1.0",
+  "version": "3.1.2",
   "homepage": "https://github.com/proconnect-gouv/proconnect-identite/tree/master/packages/database#readme",
   "bugs": "https://github.com/proconnect-gouv/proconnect-identite/issues",
   "repository": {
@@ -44,11 +44,11 @@
     "drizzle-kit": "^0.31.11",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
-    "tsx": "^4.20.3",
-    "zx": "^8.5.5"
+    "tsx": "^4.23.15",
+    "zx": "^8.8.5"
   },
   "peerDependencies": {
-    "drizzle-orm": ">=0.44"
+    "drizzle-orm": ">=0.45.4"
   },
   "peerDependenciesMeta": {
     "drizzle-orm": {

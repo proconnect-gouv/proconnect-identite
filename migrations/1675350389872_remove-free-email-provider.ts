@@ -3,9 +3,6 @@ import { isEmpty } from "lodash-es";
 import type { ColumnDefinitions, MigrationBuilder } from "node-pg-migrate";
 import "../packages/core/types/is-disposable-email-domain.d.ts";
 
-const doNotValidateMail =
-  process.env["FEATURE_CHECK_EMAIL_DELIVERABILITY"] === "False";
-
 export const shorthands: ColumnDefinitions | undefined = undefined;
 
 export async function up(pgm: MigrationBuilder): Promise<void> {
@@ -41,17 +38,15 @@ ORDER BY id LIMIT 1 OFFSET $1`,
     ] = results;
 
     authorized_email_domains = authorized_email_domains.filter(
-      (d: string) => doNotValidateMail || !isFree(d),
+      (d: string) => !isFree(d),
     );
     external_authorized_email_domains =
-      external_authorized_email_domains.filter(
-        (d: string) => doNotValidateMail || !isFree(d),
-      );
+      external_authorized_email_domains.filter((d: string) => !isFree(d));
     verified_email_domains = verified_email_domains.filter(
-      (d: string) => doNotValidateMail || !isFree(d),
+      (d: string) => !isFree(d),
     );
     external_verified_email_domains = external_verified_email_domains.filter(
-      (d: string) => doNotValidateMail || !isFree(d),
+      (d: string) => !isFree(d),
     );
 
     await pgm.db.query(

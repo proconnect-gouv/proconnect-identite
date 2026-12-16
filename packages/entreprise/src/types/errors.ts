@@ -23,12 +23,6 @@ export class ApiEntrepriseError extends Error {
     assert.ok(value instanceof ApiEntrepriseError);
   }
 }
-export class ApiEntrepriseConnectionError extends Error {
-  constructor(...params: ConstructorParameters<typeof Error>) {
-    super(...params);
-    this.name = "ApiEntrepriseConnectionError";
-  }
-}
 export class ApiEntrepriseInvalidSiret extends Error {
   static assert(error: unknown): asserts error is ApiEntrepriseInvalidSiret {
     ApiEntrepriseError.assert(error);
