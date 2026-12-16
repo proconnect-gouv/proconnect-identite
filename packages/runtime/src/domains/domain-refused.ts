@@ -1,5 +1,6 @@
 //
 
+import { memberRemoved } from "#src/memberships";
 import { procedure } from "#src/procedure";
 import { users_organizations } from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import { getRemovedMembersByDomain } from "@proconnect-gouv/proconnect.identite/services/organization";
@@ -24,6 +25,7 @@ const refused = z.object({
 export const domainRefused = procedure
   .input(refused.shape.inputs.extend({ organization_id: z.number() }))
   .journal(refused)
+  .causes({ "member.removed": memberRemoved.context })
   .mutation(
     async ({ input: { domain, organization_id, verification_type }, tx }) => {
       const organization = await tx.query.organizations.findFirst({

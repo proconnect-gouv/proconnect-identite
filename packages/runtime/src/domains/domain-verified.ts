@@ -1,5 +1,6 @@
 //
 
+import { membershipActivities } from "#src/memberships";
 import { procedure } from "#src/procedure";
 import { users_organizations } from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import { getPromotedMembersByDomain } from "@proconnect-gouv/proconnect.identite/services/organization";
@@ -27,6 +28,7 @@ const verified = z.object({
 export const domainVerified = procedure
   .input(verified.shape.inputs.extend({ organization_id: z.number() }))
   .journal(verified)
+  .causes({ "member.promoted": membershipActivities["member.promoted"] })
   .mutation(
     async ({ input: { domain, organization_id, verification_type }, tx }) => {
       const organization = await tx.query.organizations.findFirst({
