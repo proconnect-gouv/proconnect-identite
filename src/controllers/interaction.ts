@@ -35,80 +35,76 @@ const { oidc_clients } = context.repository;
 export const interactionStartControllerFactory =
   (oidcProvider: Provider) =>
   async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const {
-        cid: interactionCid,
-        uid: interactionId,
-        params,
-        prompt,
-      } = await oidcProvider.interactionDetails(req, res);
-      const { client_id, login_hint, siret_hint, sp_name } =
-        params as OIDCContextParams;
+    const {
+      cid: interactionCid,
+      uid: interactionId,
+      params,
+      prompt,
+    } = await oidcProvider.interactionDetails(req, res);
+    const { client_id, login_hint, siret_hint, sp_name } =
+      params as OIDCContextParams;
 
-      req.session.certificationDirigeantRequested =
-        certificationDirigeantRequested(prompt);
-      // unlike the uid, the cid is shared by every interaction of one authorization request
-      req.session.interactionCid = interactionCid;
-      req.session.interactionId = interactionId;
-      req.session.pendingCertificationDirigeantOrganizationId = undefined;
-      req.session.redirectTo = `/interaction/${interactionId}/login`;
-      req.session.prompt = prompt;
-      req.session.spName = sp_name || undefined;
+    req.session.certificationDirigeantRequested =
+      certificationDirigeantRequested(prompt);
+    // unlike the uid, the cid is shared by every interaction of one authorization request
+    req.session.interactionCid = interactionCid;
+    req.session.interactionId = interactionId;
+    req.session.pendingCertificationDirigeantOrganizationId = undefined;
+    req.session.redirectTo = `/interaction/${interactionId}/login`;
+    req.session.prompt = prompt;
+    req.session.spName = sp_name || undefined;
 
-      const oidcClient = await oidc_clients.findByClientId(client_id);
-      req.session.authForProconnectFederation =
-        oidcClient?.is_proconnect_federation;
+    const oidcClient = await oidc_clients.findByClientId(client_id);
+    req.session.authForProconnectFederation =
+      oidcClient?.is_proconnect_federation;
 
-      if (login_hint) {
-        setLoginHintInUnauthenticatedSession(req, login_hint);
+    if (login_hint) {
+      setLoginHintInUnauthenticatedSession(req, login_hint);
+    }
+
+    if (siret_hint) {
+      const result = siretSchema().safeParse(siret_hint);
+      if (!result.success) {
+        return next(
+          new HttpErrors.BadRequest(
+            `Siret_hint ${siret_hint} is not valid (should be 14 digits)`,
+          ),
+        );
       }
+      setSiretHintInUnauthenticatedSession(req, siret_hint);
+    }
 
-      if (siret_hint) {
-        const result = siretSchema().safeParse(siret_hint);
-        if (!result.success) {
-          return next(
-            new HttpErrors.BadRequest(
-              `Siret_hint ${siret_hint} is not valid (should be 14 digits)`,
-            ),
-          );
-        }
-        setSiretHintInUnauthenticatedSession(req, siret_hint);
-      }
+    if (prompt.name === "login" && prompt.reasons.includes("login_prompt")) {
+      return res.redirect(`/users/start-sign-in`);
+    }
 
-      if (prompt.name === "login" && prompt.reasons.includes("login_prompt")) {
+    if (prompt.name === "login" || prompt.name === "choose_organization") {
+      if (
+        login_hint &&
+        isWithinAuthenticatedSession(req.session) &&
+        getUserFromAuthenticatedSession(req).email !== login_hint
+      ) {
         return res.redirect(`/users/start-sign-in`);
       }
 
-      if (prompt.name === "login" || prompt.name === "choose_organization") {
-        if (
-          login_hint &&
-          isWithinAuthenticatedSession(req.session) &&
-          getUserFromAuthenticatedSession(req).email !== login_hint
-        ) {
-          return res.redirect(`/users/start-sign-in`);
-        }
-
-        return res.redirect(`/interaction/${interactionId}/login`);
-      }
-
-      // Skip consent interaction since application consent is always granted
-      // Support for prompt=consent is still required by the spec.
-      if (prompt.name === "consent") {
-        return res.redirect(`/interaction/${interactionId}/login`);
-      }
-
-      if (prompt.name === "select_organization") {
-        return res.redirect(`/users/select-organization`);
-      }
-
-      if (prompt.name === "update_userinfo") {
-        return res.redirect(`/users/personal-information`);
-      }
-
-      return next(new Error(`unknown_interaction_name ${prompt.name}`));
-    } catch (error) {
-      return next(error);
+      return res.redirect(`/interaction/${interactionId}/login`);
     }
+
+    // Skip consent interaction since application consent is always granted
+    // Support for prompt=consent is still required by the spec.
+    if (prompt.name === "consent") {
+      return res.redirect(`/interaction/${interactionId}/login`);
+    }
+
+    if (prompt.name === "select_organization") {
+      return res.redirect(`/users/select-organization`);
+    }
+
+    if (prompt.name === "update_userinfo") {
+      return res.redirect(`/users/personal-information`);
+    }
+
+    return next(new Error(`unknown_interaction_name ${prompt.name}`));
   };
 
 export const interactionEndControllerFactory =
@@ -237,27 +233,22 @@ export const interactionEndControllerFactory =
   };
 
 export const interactionErrorControllerFactory =
-  (oidcProvider: Provider) =>
-  async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      clearInteractionSession(req);
+  (oidcProvider: Provider) => async (req: Request, res: Response) => {
+    clearInteractionSession(req);
 
-      const schema = z.object({
-        error: oidcErrorSchema(),
-        // Human-readable ASCII encoded text description of the error.
-        error_description: z
-          .string()
-          .regex(/^[\x20-\x7E]*$/)
-          .optional(),
-      });
+    const schema = z.object({
+      error: oidcErrorSchema(),
+      // Human-readable ASCII encoded text description of the error.
+      error_description: z
+        .string()
+        .regex(/^[\x20-\x7E]*$/)
+        .optional(),
+    });
 
-      const { error, error_description } = await schema.parseAsync(req.query);
+    const { error, error_description } = await schema.parseAsync(req.query);
 
-      await oidcProvider.interactionFinished(req, res, {
-        error,
-        error_description,
-      });
-    } catch (error) {
-      next(error);
-    }
+    await oidcProvider.interactionFinished(req, res, {
+      error,
+      error_description,
+    });
   };

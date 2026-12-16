@@ -14,22 +14,17 @@ const { organizations } = context.repository;
 export const getSelectOrganizationController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const userOrganizations = await organizations.findByUserId(
-      getUserFromAuthenticatedSession(req).id,
-    );
+  const userOrganizations = await organizations.findByUserId(
+    getUserFromAuthenticatedSession(req).id,
+  );
 
-    return res.render("user/select-organization", {
-      pageTitle: "Choisir une organisation",
-      notifications: await getNotificationsFromRequest(req),
-      userOrganizations,
-      csrfToken: csrfToken(req),
-    });
-  } catch (error) {
-    next(error);
-  }
+  return res.render("user/select-organization", {
+    pageTitle: "Choisir une organisation",
+    notifications: await getNotificationsFromRequest(req),
+    userOrganizations,
+    csrfToken: csrfToken(req),
+  });
 };
 
 export const postSelectOrganizationMiddleware = async (

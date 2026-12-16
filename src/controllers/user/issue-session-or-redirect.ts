@@ -1,5 +1,5 @@
 import { getTrustedReferrerPath } from "@proconnect-gouv/proconnect.core/security";
-import type { NextFunction, Request, Response } from "express";
+import type { Request, Response } from "express";
 import { HOST } from "../../config/env";
 import {
   logger,
@@ -21,33 +21,28 @@ const getRedirection = (redirectTo: string | undefined) => {
 export const issueSessionOrRedirectController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    logger_group(
-      "🎫",
-      req.method,
-      req.originalUrl,
-      issueSessionOrRedirectController.name,
-    );
+  logger_group(
+    "🎫",
+    req.method,
+    req.originalUrl,
+    issueSessionOrRedirectController.name,
+  );
 
-    const { redirectTo } = req.session;
-    const { code, url } = getRedirection(redirectTo);
+  const { redirectTo } = req.session;
+  const { code, url } = getRedirection(redirectTo);
 
-    logger.debug([code, "\n => redirect", url].join(" "));
-    logger.trace({ redirectTo, code, url });
-    logger_group_end();
+  logger.debug([code, "\n => redirect", url].join(" "));
+  logger.trace({ redirectTo, code, url });
+  logger_group_end();
 
-    if (code === "untrusted_redirect_to_in_session") {
-      track("session.redirect_to.untrusted", { redirect_to: redirectTo });
-    }
-    if (code === "trusted_redirect_to_in_session") {
-      // then delete referer value from session
-      req.session.redirectTo = undefined;
-    }
-
-    return res.redirect(url);
-  } catch (error) {
-    next(error);
+  if (code === "untrusted_redirect_to_in_session") {
+    track("session.redirect_to.untrusted", { redirect_to: redirectTo });
   }
+  if (code === "trusted_redirect_to_in_session") {
+    // then delete referer value from session
+    req.session.redirectTo = undefined;
+  }
+
+  return res.redirect(url);
 };

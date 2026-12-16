@@ -64,41 +64,36 @@ const { franceconnect_userinfo, moderations, organizations } =
 export const getJoinOrganizationController = async (
   req: Request,
   res: Response,
-  next: NextFunction,
 ) => {
-  try {
-    const schema = z.object({
-      siret_hint: z.string().optional(),
-      notification: z.string().optional(),
-      do_not_propose_suggestions: optionalBooleanSchema(),
-    });
+  const schema = z.object({
+    siret_hint: z.string().optional(),
+    notification: z.string().optional(),
+    do_not_propose_suggestions: optionalBooleanSchema(),
+  });
 
-    const { notification, siret_hint, do_not_propose_suggestions } =
-      await schema.parseAsync(req.query);
+  const { notification, siret_hint, do_not_propose_suggestions } =
+    await schema.parseAsync(req.query);
 
-    const { id: user_id, email } = getUserFromAuthenticatedSession(req);
+  const { id: user_id, email } = getUserFromAuthenticatedSession(req);
 
-    if (
-      !siret_hint &&
-      !notification &&
-      !do_not_propose_suggestions &&
-      (await doSuggestOrganizations({ user_id, email }))
-    ) {
-      return res.redirect("/users/organization-suggestions");
-    }
-
-    const emailDomain = getEmailDomain(email);
-
-    return res.render("user/join-organization", {
-      pageTitle: "Rejoindre une organisation",
-      notifications: await getNotificationsFromRequest(req),
-      csrfToken: csrfToken(req),
-      siretHint: siret_hint,
-      useGendarmerieSearchHint: emailDomain === "gendarmerie.interieur.gouv.fr",
-    });
-  } catch (error) {
-    next(error);
+  if (
+    !siret_hint &&
+    !notification &&
+    !do_not_propose_suggestions &&
+    (await doSuggestOrganizations({ user_id, email }))
+  ) {
+    return res.redirect("/users/organization-suggestions");
   }
+
+  const emailDomain = getEmailDomain(email);
+
+  return res.render("user/join-organization", {
+    pageTitle: "Rejoindre une organisation",
+    notifications: await getNotificationsFromRequest(req),
+    csrfToken: csrfToken(req),
+    siretHint: siret_hint,
+    useGendarmerieSearchHint: emailDomain === "gendarmerie.interieur.gouv.fr",
+  });
 };
 
 export const getOrganizationSuggestionsController = async (
@@ -475,23 +470,14 @@ export const getModerationRejectedController = async (
 export async function getCertificationDirigeantOrganizationNotCoveredError(
   req: Request,
   res: Response,
-  next: NextFunction,
 ) {
-  try {
-    return res.render(
-      "certification-dirigeant/organization-not-covered-error",
-      {
-        oidcError: oidcErrorSchema().enum.login_required,
-        oidcErrorDescription:
-          "Certification dirigeant: organization not covered",
-        interactionId: req.session.interactionId,
-        pageTitle: "Certification impossible",
-        use_dashboard_layout: false,
-      },
-    );
-  } catch (e) {
-    next(e);
-  }
+  return res.render("certification-dirigeant/organization-not-covered-error", {
+    oidcError: oidcErrorSchema().enum.login_required,
+    oidcErrorDescription: "Certification dirigeant: organization not covered",
+    interactionId: req.session.interactionId,
+    pageTitle: "Certification impossible",
+    use_dashboard_layout: false,
+  });
 }
 
 export async function getCertificationDirigeantCloseMatchError(
