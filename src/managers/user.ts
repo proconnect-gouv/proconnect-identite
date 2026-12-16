@@ -168,10 +168,15 @@ export const signupWithPassword = async (
     return { ...user, email_verified: false };
   }
 
-  return await users.create({
-    email,
-    encrypted_password: hashedPassword,
-  });
+  const { user: createdUser } = await runtime
+    .as({ type: "app", job: "user.signup" })
+    .user.created.mutate({
+      email,
+      encrypted_password: hashedPassword,
+      source: "password",
+    });
+
+  return createdUser;
 };
 
 export const sendEmailAddressVerificationEmail = async ({
@@ -495,9 +500,9 @@ export const sendSendMagicLinkEmail = async (
   let user = await users.findByEmail(email);
 
   if (isEmpty(user)) {
-    user = await users.create({
-      email,
-    });
+    ({ user } = await runtime
+      .as({ type: "app", job: "user.signup" })
+      .user.created.mutate({ email, source: "magic_link" }));
   }
 
   const magicLinkToken = generateToken();

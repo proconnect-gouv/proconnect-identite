@@ -19,7 +19,6 @@ import {
 } from "#src/repositories/organization";
 import { findRecoveryWordsByUserIdFactory } from "#src/repositories/recovery-words";
 import {
-  createUserFactory,
   findByEmailFactory,
   findByMagicLinkTokenFactory,
   findByIdFactory as findUserByIdFactory,
@@ -86,7 +85,6 @@ export function createContext({
         get: getUserOrganizationFactory({ pg }),
       },
       users: {
-        create: createUserFactory({ pg }),
         findByEmail: findByEmailFactory({ pg }),
         findById: findUserByIdFactory({ pg }),
         findByMagicLinkToken: findByMagicLinkTokenFactory({ pg }),

@@ -5,6 +5,7 @@ import * as schema from "@proconnect-gouv/proconnect.identite.database/drizzle";
 import { migrate as migratePglite } from "@proconnect-gouv/proconnect.identite.database/pglite/migrator";
 import {
   createIdentiteRuntime,
+  type Actor,
   type Procedures,
 } from "@proconnect-gouv/proconnect.identite.runtime";
 import { sql } from "drizzle-orm";
@@ -99,8 +100,10 @@ export async function insertMembership({
 }
 
 export async function given<AppProcedures extends Procedures>({
+  actor = { type: "user", user_id: 1 },
   procedures,
 }: {
+  actor?: Actor;
   procedures: AppProcedures &
     Parameters<
       typeof createIdentiteRuntime<{}, AppProcedures>
@@ -121,7 +124,6 @@ export async function given<AppProcedures extends Procedures>({
   await db.insert(schema.users).values({
     created_at: new Date("4444-04-04"),
     email: "jean.valjean@republic.fr",
-    id: 1,
     updated_at: new Date("4444-04-04"),
   });
 
@@ -136,7 +138,7 @@ export async function given<AppProcedures extends Procedures>({
       app: "proconnect-identite",
       db,
       procedures,
-    }).as({ type: "user", user_id: 1 }),
+    }).as(actor),
   };
 }
 
