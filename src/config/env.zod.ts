@@ -62,18 +62,32 @@ export const featureTogglesEnvSchema = z.object({
   FEATURE_USE_SECURITY_RESPONSE_HEADERS: zodTrueFalseBoolean(),
 });
 
+const SYMMETRIC_ENCRYPTION_KEY_ERROR = [
+  "Each SYMMETRIC_ENCRYPTION_KEY should be a base64-encoded 32 bytes long key!",
+  "Use crypto.randomBytes(32).toString('base64') to generate one.",
+].join(" ");
+
 export const secretEnvSchema = z.object({
   JWKS: z.preprocess(
     (val) => (typeof val === "string" ? JSON.parse(val) : val),
     z.object({ keys: z.array(z.any()) }),
   ),
   SESSION_COOKIE_SECRET: zCoerceArray(),
-  SYMMETRIC_ENCRYPTION_KEY: z.base64({
-    error: [
-      "The SYMMETRIC_ENCRYPTION_KEY environment variable should be 32 bytes long!",
-      "Use crypto.randomBytes(32).toString('base64') to generate one.",
-    ].join(" "),
-  }),
+  // Comma-separated list of keys: the first one encrypts, all of them decrypt.
+  // Put a new key first and keep the old one after it to rotate.
+  SYMMETRIC_ENCRYPTION_KEY: zCoerceArray().pipe(
+    z
+      .array(
+        z
+          .string()
+          .trim()
+          .pipe(z.base64({ error: SYMMETRIC_ENCRYPTION_KEY_ERROR }))
+          .refine((key) => Buffer.from(key, "base64").length === 32, {
+            error: SYMMETRIC_ENCRYPTION_KEY_ERROR,
+          }),
+      )
+      .min(1, { error: "SYMMETRIC_ENCRYPTION_KEY needs at least one key." }),
+  ),
 });
 
 export const paramsEnvSchema = z.object({

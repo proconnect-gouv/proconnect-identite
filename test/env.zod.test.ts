@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { parseEnv } from "node:util";
-import { envSchema } from "../src/config/env.zod";
+import { envSchema, secretEnvSchema } from "../src/config/env.zod";
 
 //
 
@@ -65,5 +65,31 @@ describe("env.zod", () => {
     const result = envSchema.safeParse(env);
 
     assert.equal(result.success, false);
+  });
+});
+
+describe("SYMMETRIC_ENCRYPTION_KEY", () => {
+  const schema = secretEnvSchema.shape.SYMMETRIC_ENCRYPTION_KEY;
+  const key = "aTrueRandom32BytesLongBase64EncodedStringAA=";
+  const otherKey = "bTrueRandom32BytesLongBase64EncodedStringBB=";
+
+  it("accepts a single key", () => {
+    assert.deepEqual(schema.parse(key), [key]);
+  });
+
+  it("accepts several keys, ignoring spaces around them", () => {
+    assert.deepEqual(schema.parse(`${otherKey}, ${key}`), [otherKey, key]);
+  });
+
+  it("rejects an empty value", () => {
+    assert.equal(schema.safeParse("").success, false);
+  });
+
+  it("rejects an empty key left by a trailing comma", () => {
+    assert.equal(schema.safeParse(`${otherKey},${key},`).success, false);
+  });
+
+  it("rejects a key that is not 32 bytes long", () => {
+    assert.equal(schema.safeParse("dG9vIHNob3J0").success, false);
   });
 });
