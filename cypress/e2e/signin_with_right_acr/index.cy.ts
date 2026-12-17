@@ -283,3 +283,33 @@ ORDER BY users_oidc_clients.id`;
     ]);
   });
 });
+
+describe("end an interaction without starting it", () => {
+  before(cy.seed);
+
+  it("should still require FranceConnect for an organization joined without proof", function () {
+    // ial0-aal1-oal0 joined an entreprise unipersonnelle without proof and has
+    // no FranceConnect identity: a service provider gets no code until then.
+    cy.visit("/");
+    cy.login("ial0-aal1-oal0@yopmail.com");
+    cy.visit("/users/select-organization");
+    cy.contains("button", "Continuer").click();
+
+    cy.visit("http://localhost:4000");
+    cy.updateCustomParams((customParams) => ({
+      ...customParams,
+      acr_values: "eidas1",
+    }));
+    cy.intercept(
+      { method: "GET", times: 1, url: "http://localhost:3000/interaction/*" },
+      { body: "interaction start skipped" },
+    ).as("interactionStart");
+    cy.get("button#custom-connection").click({ force: true });
+
+    cy.wait("@interactionStart").then(({ request }) =>
+      cy.visit(`${new URL(request.url).pathname}/login`),
+    );
+
+    cy.title().should("include", "Vérifier votre identité");
+  });
+});

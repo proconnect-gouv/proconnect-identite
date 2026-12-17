@@ -111,17 +111,28 @@ export const interactionEndControllerFactory =
   (oidcProvider: Provider) =>
   async (req: Request, res: Response, next: NextFunction) => {
     try {
+      const {
+        uid: interactionId,
+        prompt,
+        params,
+      } = await oidcProvider.interactionDetails(req, res);
+
+      // The navigation guards rely on session values written by the interaction
+      // start route; restart the interaction if they were written for another one.
+      if (interactionId !== req.session.interactionId) {
+        track("interaction.session.mismatch", {
+          interaction_id: interactionId,
+          session_interaction_id: req.session.interactionId,
+        });
+        return res.redirect(`/interaction/${interactionId}`);
+      }
+
       const user = getUserFromAuthenticatedSession(req);
 
       const amr = getSessionStandardizedAuthenticationMethodsReferences(req);
       const ts = user.last_sign_in_at
         ? epochTime(user.last_sign_in_at)
         : undefined;
-
-      const { prompt, params } = await oidcProvider.interactionDetails(
-        req,
-        res,
-      );
 
       // navigation guards guarantee organization selection
       const organizationId =
