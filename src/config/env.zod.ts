@@ -63,12 +63,20 @@ export const featureTogglesEnvSchema = z.object({
 });
 
 export const secretEnvSchema = z.object({
-  SYMMETRIC_ENCRYPTION_KEY: z.base64({
-    error: [
-      "The SYMMETRIC_ENCRYPTION_KEY environment variable should be 32 bytes long!",
-      "Use crypto.randomBytes(32).toString('base64') to generate one.",
-    ].join(" "),
-  }),
+  // Comma-separated list of keys: the first one encrypts, all of them decrypt.
+  // Put a new key first and keep the old one after it to rotate.
+  SYMMETRIC_ENCRYPTION_KEY: zCoerceArray().pipe(
+    z
+      .array(
+        z.base64({
+          error: [
+            "Each SYMMETRIC_ENCRYPTION_KEY should be 32 bytes long!",
+            "Use crypto.randomBytes(32).toString('base64') to generate one.",
+          ].join(" "),
+        }),
+      )
+      .min(1, { error: "SYMMETRIC_ENCRYPTION_KEY needs at least one key." }),
+  ),
   SESSION_COOKIE_SECRET: zCoerceArray(),
   JWKS: z.preprocess(
     (val) => (typeof val === "string" ? JSON.parse(val) : val),
