@@ -81,6 +81,9 @@ export async function createOidcProvider() {
     }),
   });
   oidcProvider.proxy = true;
+  // Scalingo's router appends the client IP to X-Forwarded-For: only the last
+  // entry is trusted, as with Express's `trust proxy` set to 1.
+  oidcProvider.app.maxIpsCount = 1;
   oidcProvider.use(connectionCountMiddleware);
   oidcProvider.use(async (ctx: KoaContextWithOIDC, next) => {
     Sentry.getIsolationScope().addEventProcessor((event) => {
