@@ -90,6 +90,10 @@ export const paramsEnvSchema = z.object({
     .number()
     .int()
     .nonnegative(),
+  IP_RATE_LIMITER_MAGIC_LINK_POINTS_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
   IP_RATE_LIMITER_RNE_PING_POINTS_PER_MINUTE: z.coerce
     .number()
     .int()
