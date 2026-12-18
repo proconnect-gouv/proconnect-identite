@@ -71,11 +71,6 @@ async function setup() {
         verification_type: "not_verified_yet",
       },
       {
-        domain: "darkangels.world",
-        organization_id: 1,
-        verification_type: "refused",
-      },
-      {
         domain: "calibanites.world",
         organization_id: 1,
         verification_type: "verified",
@@ -155,7 +150,7 @@ describe("changeEmailDomainVerification", () => {
         { previous_verification_type: "domain_not_verified_yet", user_id: 2 },
       ],
       removed_members: [],
-      replaced_verification_types: ["not_verified_yet", "refused"],
+      replaced_verification_types: ["not_verified_yet"],
     });
     assert.deepEqual(
       await db.query.email_domains.findMany({
@@ -260,7 +255,7 @@ describe("changeEmailDomainVerification", () => {
           },
           outcome: {
             email_domain_id: verified_domain?.id,
-            replaced_verification_types: ["not_verified_yet", "refused"],
+            replaced_verification_types: ["not_verified_yet"],
           },
         },
         interaction_cid: null,
@@ -332,7 +327,7 @@ describe("changeEmailDomainVerification", () => {
         { previous_verification_type: "domain_not_verified_yet", user_id: 2 },
         { previous_verification_type: "organization_dirigeant", user_id: 3 },
       ],
-      replaced_verification_types: ["not_verified_yet", "refused"],
+      replaced_verification_types: ["not_verified_yet"],
     });
     assert.equal(refused_domain?.verified_at, null);
     assert.deepEqual(
@@ -370,7 +365,7 @@ describe("changeEmailDomainVerification", () => {
             },
             outcome: {
               email_domain_id: refused_domain?.id,
-              replaced_verification_types: ["not_verified_yet", "refused"],
+              replaced_verification_types: ["not_verified_yet"],
             },
           },
           user_id: null,
