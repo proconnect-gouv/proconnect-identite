@@ -1,23 +1,60 @@
 .centered-container .loader {
-  border: 7px solid #c9d3df;
-  border-top-color: #53657d;
-  border-radius: 50%;
-  width: 70px;
-  height: 70px;
-  animation: spin 750ms linear infinite;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 1.5rem;
+  animation: loader-rotate 1.4s linear infinite;
+}
+
+.centered-container .loader circle {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.centered-container .loader .track {
+  stroke: var(--border-default-grey);
+}
+
+.centered-container .loader .arc {
+  stroke: var(--border-active-blue-france);
+  stroke-dasharray: 1 150;
+  animation: loader-dash 1.4s ease-in-out infinite;
 }
 
 .centered-container > .message {
-  margin-bottom: 10px;
-  font-style: italic;
-  text-align: center;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-title-grey);
 }
 
-@keyframes spin {
+@keyframes loader-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-dash {
   0% {
-    transform: rotate(0deg);
+    stroke-dasharray: 1 150;
+    stroke-dashoffset: 0;
+  }
+  50% {
+    stroke-dasharray: 90 150;
+    stroke-dashoffset: -35;
   }
   100% {
-    transform: rotate(360deg);
+    stroke-dasharray: 90 150;
+    stroke-dashoffset: -124;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .centered-container .loader {
+    animation-duration: 3s;
+  }
+
+  .centered-container .loader .arc {
+    stroke-dasharray: 40 150;
+    animation: none;
   }
 }
