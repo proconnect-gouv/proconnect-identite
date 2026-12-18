@@ -127,6 +127,10 @@ export const paramsEnvSchema = z.object({
     .number()
     .int()
     .nonnegative(),
+  MULTIPLE_2FA_SUGGESTION_RENEWAL_IN_MINUTES: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
   NODE_ENV: z.enum(["development", "production", "test"]),
   OFFICIAL_CONTACT_EMAIL_VERIFICATION_TOKEN_EXPIRATION_DURATION_IN_MINUTES:
     z.coerce.number().int().nonnegative(),

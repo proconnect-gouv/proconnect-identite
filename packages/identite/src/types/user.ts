@@ -20,6 +20,7 @@ export const UserSchema = z.object({
   last_sign_in_at: z.date().nullable(),
   magic_link_sent_at: z.date().nullable(),
   magic_link_token: z.string().nullable(),
+  multiple_2fa_suggestion_last_ignored_at: z.date().nullable(),
   needs_inclusionconnect_onboarding_help: z.boolean(),
   needs_inclusionconnect_welcome_page: z.boolean(),
   phone_number: z.string().nullable(),

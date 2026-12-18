@@ -98,3 +98,7 @@ input[readonly] {
 .text--medium {
   font-weight: 500 !important;
 }
+
+.form--contents {
+  display: contents;
+}
