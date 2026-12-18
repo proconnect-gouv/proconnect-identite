@@ -2,10 +2,14 @@
   <div class="message"><%= actionLabel; %></div>
   <p class="fr-sr-only">Chargement…</p>
   <div class="loader"></div>
-  <form action="<%= actionPath; %>" method="post" hidden>
+  <form action="<%= actionPath; %>" method="<%= locals.actionMethod || 'post'; %>" hidden>
+    <% if (locals.csrfToken) { %>
     <input type="hidden" name="xsrf" value="<%= csrfToken; %>" />
     <input type="hidden" name="_csrf" value="<%= csrfToken; %>" />
+    <% } %>
+    <% if (locals.inputName) { %>
     <input type="hidden" name="<%= inputName; %>" value="<%= inputValue %>" />
+    <% } %>
     <button type="submit" class="fr-btn"></button>
   </form>
   <script type="module" src="<%= js('autosubmit-form.js') %>"></script>
