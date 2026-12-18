@@ -1,9 +1,10 @@
 document.addEventListener(
   "DOMContentLoaded",
   function () {
+    // leave the browser time to paint the loader before navigating away
     setTimeout(() => {
       document.forms[0].submit();
-    }, 1000);
+    }, 100);
   },
   false,
 );

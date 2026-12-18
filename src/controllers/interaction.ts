@@ -226,9 +226,17 @@ export const interactionEndControllerFactory =
       );
       result.consent = { grantId };
 
+      const { spName } = req.session;
       clearInteractionSession(req);
 
-      await oidcProvider.interactionFinished(req, res, result);
+      const resumeUrl = await oidcProvider.interactionResult(req, res, result);
+
+      return res.render("autosubmit-form", {
+        pageTitle: "Redirection en cours",
+        actionLabel: spName ? `Redirection vers ${spName}…` : "Redirection…",
+        actionPath: resumeUrl,
+        actionMethod: "get",
+      });
     } catch (error) {
       if (error instanceof errors.SessionNotFound) {
         // we may have taken to long to provide a session to the user since he has been redirected
