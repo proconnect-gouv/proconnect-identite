@@ -57,7 +57,7 @@ export const recordAuthorizationRequest = async ({
     sp_name = params.sp_name;
   }
 
-  const user_ip_address = requestHeaders["x-forwarded-for"]?.toString() || null;
+  const user_ip_address = requestHeaders["x-real-ip"]?.toString() || null;
 
   return await oidc_clients.upsertAuthorizationRequest({
     user_id,
@@ -108,7 +108,7 @@ export const recordAuthorizationRequestAtSignIn = async ({
       sid: null,
       sp_name: params.sp_name ?? null,
       user_id,
-      user_ip_address: req.headers["x-forwarded-for"]?.toString() || null,
+      user_ip_address: req.headers["x-real-ip"]?.toString() || null,
     });
   } catch (error) {
     logger.error(error);
@@ -152,7 +152,7 @@ export const recordSignOut = async ({
       sid,
       sp_name: last_request?.sp_name ?? null,
       user_id,
-      user_ip_address: requestHeaders["x-forwarded-for"]?.toString() || null,
+      user_ip_address: requestHeaders["x-real-ip"]?.toString() || null,
     });
   } catch (error) {
     logger.error(error);
