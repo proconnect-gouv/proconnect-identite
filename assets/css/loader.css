@@ -21,6 +21,41 @@
   animation: loader-dash 1.4s ease-in-out infinite;
 }
 
+/* shown in December instead of the ring */
+.centered-container .loader-snowflake {
+  margin-bottom: 1.5rem;
+  overflow: visible;
+}
+
+.centered-container .loader-snowflake .arms {
+  stroke: var(--border-active-blue-france);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform-origin: 32px 32px;
+  animation: loader-rotate 4s linear infinite;
+}
+
+.centered-container .loader-snowflake .snow {
+  fill: var(--border-default-blue-france);
+  animation: loader-snow-fall 1.8s linear infinite;
+}
+
+.centered-container .loader-snowflake .snow:nth-of-type(2) {
+  animation-delay: 0.6s;
+}
+
+.centered-container .loader-snowflake .snow:nth-of-type(3) {
+  animation-delay: 1.2s;
+}
+
+.centered-container .loader-snowflake .snow:nth-of-type(4) {
+  animation-delay: 0.3s;
+}
+
+.centered-container .loader-snowflake .snow:nth-of-type(5) {
+  animation-delay: 0.9s;
+}
+
 .centered-container > .message {
   font-size: 1.125rem;
   font-weight: 500;
@@ -48,6 +83,20 @@
   }
 }
 
+@keyframes loader-snow-fall {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(68px);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .centered-container .loader {
     animation-duration: 3s;
@@ -56,5 +105,14 @@
   .centered-container .loader .arc {
     stroke-dasharray: 40 150;
     animation: none;
+  }
+
+  .centered-container .loader-snowflake .arms {
+    animation-duration: 12s;
+  }
+
+  .centered-container .loader-snowflake .snow {
+    animation: none;
+    opacity: 0.6;
   }
 }

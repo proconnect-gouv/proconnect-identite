@@ -1,9 +1,23 @@
 <link rel="stylesheet" href="<%= css('loader.css') %>" />
 <div class="centered-container">
+  <% if (new Date().getMonth() === 11) { %>
+  <svg class="loader-snowflake" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+    <circle class="snow" cx="6" cy="0" r="2" />
+    <circle class="snow" cx="58" cy="0" r="2.5" />
+    <circle class="snow" cx="14" cy="0" r="1.5" />
+    <circle class="snow" cx="50" cy="0" r="1.5" />
+    <circle class="snow" cx="32" cy="-6" r="1.8" />
+    <g class="arms">
+      <path d="M32 10v44M13 21l38 22M13 43l38-22" />
+      <path d="M27 13l5 5 5-5M27 51l5-5 5 5M14 27l7-2-2-7M50 37l-7 2 2 7M14 37l7 2-2 7M50 27l-7-2 2-7" />
+    </g>
+  </svg>
+  <% } else { %>
   <svg class="loader" width="56" height="56" viewBox="0 0 50 50" fill="none" aria-hidden="true">
     <circle class="track" cx="25" cy="25" r="22" />
     <circle class="arc" cx="25" cy="25" r="22" />
   </svg>
+  <% } %>
   <p class="message" role="status"><%= actionLabel; %></p>
   <form action="<%= actionPath; %>" method="<%= locals.actionMethod || 'post'; %>" hidden>
     <% if (locals.csrfToken) { %>
