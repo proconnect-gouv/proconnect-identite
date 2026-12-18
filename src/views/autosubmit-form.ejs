@@ -1,7 +1,10 @@
+<link rel="stylesheet" href="<%= css('loader.css') %>" />
 <div class="centered-container">
-  <div class="message"><%= actionLabel; %></div>
-  <p class="fr-sr-only">Chargement…</p>
-  <div class="loader"></div>
+  <svg class="loader" width="56" height="56" viewBox="0 0 50 50" fill="none" aria-hidden="true">
+    <circle class="track" cx="25" cy="25" r="22" />
+    <circle class="arc" cx="25" cy="25" r="22" />
+  </svg>
+  <p class="message" role="status"><%= actionLabel; %></p>
   <form action="<%= actionPath; %>" method="<%= locals.actionMethod || 'post'; %>" hidden>
     <% if (locals.csrfToken) { %>
     <input type="hidden" name="xsrf" value="<%= csrfToken; %>" />
@@ -13,5 +16,4 @@
     <button type="submit" class="fr-btn"></button>
   </form>
   <script type="module" src="<%= js('autosubmit-form.js') %>"></script>
-  <link rel="stylesheet" href="<%= css('loader.css') %>" />
 </div>
