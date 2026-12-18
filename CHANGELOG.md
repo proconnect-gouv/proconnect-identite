@@ -1,5 +1,49 @@
 # Changelog
 
+## [2026.12.10](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.9...2026.12.10) (2026-12-18)
+
+### Changements
+
+- ✨ Ajout d’une méthode de connexion renforcée simplifié : avec un code à usage unique, une clé d’accès s’ajoute directement depuis « Compte et connexion », et avec une clé d’accès, l’option « Je ne sais pas » n’est plus proposée
+
+### Ajouté
+
+- ✨ Show a snowflake loader in December ([251c981](https://github.com/proconnect-gouv/proconnect-identite/commit/251c9810622b9ec569a249482962e2c9dd14796f))
+- ✨ Add a passkey directly from the account page when a TOTP is configured ([#2669](https://github.com/proconnect-gouv/proconnect-identite/issues/2669)) ([88e5c16](https://github.com/proconnect-gouv/proconnect-identite/commit/88e5c161f1fcd42017704e4ed648f510513a85ca))
+
+### Modifié
+
+- 💄 Modernize the autosubmit loader ([d48f550](https://github.com/proconnect-gouv/proconnect-identite/commit/d48f550905dee5362bfda5163d5c7c87ae82e8df))
+- 💄 Show a loader while redirecting to the service provider ([2e71e9f](https://github.com/proconnect-gouv/proconnect-identite/commit/2e71e9f86a83e14bbb2db4a668c491d47b574c53))
+
+### Corrigé
+
+- 🔒 Require Node.js 26.15.1 to fix the JSON.parse vulnerability ([af857ae](https://github.com/proconnect-gouv/proconnect-identite/commit/af857ae518880a3d5138dea6c47be76f75f9fb33))
+- 🔒 Trust only the proxy headers Scalingo sets ([69ac799](https://github.com/proconnect-gouv/proconnect-identite/commit/69ac79952418a2917ff69d8a16dc656272c0e3eb))
+- 🔒 Bind the session to the interaction it ends ([3d37d4f](https://github.com/proconnect-gouv/proconnect-identite/commit/3d37d4f4365139cb2a2ff3b994435fafcd19e819))
+
+### Supprimé
+
+- 🔥 ci: remove the monthly lockfile refresh workflow ([#2696](https://github.com/proconnect-gouv/proconnect-identite/issues/2696)) ([ab47fd4](https://github.com/proconnect-gouv/proconnect-identite/commit/ab47fd439dc87999f6e12273059458ac26d3158d))
+- 🔥 Remove the session.authorizations organization fallback ([976d0bc](https://github.com/proconnect-gouv/proconnect-identite/commit/976d0bc093c3a0c587d3fc3ede4d8c9d138b41b0))
+- 🔥 drop catch blocks that only forward errors to next ([#2694](https://github.com/proconnect-gouv/proconnect-identite/issues/2694)) ([ab04ea2](https://github.com/proconnect-gouv/proconnect-identite/commit/ab04ea205d3fb48dfb2faf30eb3d470f4d352556))
+- ➖ replace moment and moment-timezone with Intl and Temporal ([fb3acaa](https://github.com/proconnect-gouv/proconnect-identite/commit/fb3acaa2323a22daa875bf367f7c69452e4e5f90))
+
+### Dépendances
+
+- ⬆️ Bump @types/cookie-parser from 1.4.9 to 1.4.10 ([#2678](https://github.com/proconnect-gouv/proconnect-identite/issues/2678)) ([a4f174d](https://github.com/proconnect-gouv/proconnect-identite/commit/a4f174da51ca29624248b9dc3a07ee49723b5bd5))
+- ⬆️ Bump @types/lodash from 4.17.24 to 4.17.28 ([#2679](https://github.com/proconnect-gouv/proconnect-identite/issues/2679)) ([59e472e](https://github.com/proconnect-gouv/proconnect-identite/commit/59e472ed0fb5c5667e321ecd86d180da3afeb78b))
+- ⬆️ Bump @types/nodemailer from 7.0.11 to 7.0.12 ([#2680](https://github.com/proconnect-gouv/proconnect-identite/issues/2680)) ([731b784](https://github.com/proconnect-gouv/proconnect-identite/commit/731b784a1b0c9b860a322251020d2676146c2523))
+- ⬆️ Bump @types/qrcode from 1.5.6 to 1.5.6 ([#2681](https://github.com/proconnect-gouv/proconnect-identite/issues/2681)) ([ebb9878](https://github.com/proconnect-gouv/proconnect-identite/commit/ebb98787f1e8a3c613174cea80bb1a9ccc4120f3))
+- ⬆️ Bump @changesets/changelog-github from 2.0.0 to 2.0.1 ([#2677](https://github.com/proconnect-gouv/proconnect-identite/issues/2677)) ([f82b68d](https://github.com/proconnect-gouv/proconnect-identite/commit/f82b68d035157ceaf210a77ef2f8286be51f937e))
+- ⬆️ Bump @types/yargs from 17.0.33 to 17.0.35 ([#2682](https://github.com/proconnect-gouv/proconnect-identite/issues/2682)) ([8fc381a](https://github.com/proconnect-gouv/proconnect-identite/commit/8fc381aeb3f0402c7ee54e4bb265d41174e34beb))
+- ⬆️ Bump proconnect-gouv/release-action from v1.3.2 to v1.3.3 ([#2683](https://github.com/proconnect-gouv/proconnect-identite/issues/2683)) ([d79214d](https://github.com/proconnect-gouv/proconnect-identite/commit/d79214da943fc0a70d581541b5587febb81010b8))
+- ⬆️ Bump vite from 7.3.7 to 7.3.8 ([850f788](https://github.com/proconnect-gouv/proconnect-identite/commit/850f788a124f5e146998bd5a04ae89596477e74d))
+
+### Divers
+
+- 🔊 track each reset-password, magic-link and email-code send per account ([#2533](https://github.com/proconnect-gouv/proconnect-identite/issues/2533)) ([9635967](https://github.com/proconnect-gouv/proconnect-identite/commit/9635967542641b020a5cd33e986663f87a33ac34))
+
 ## [2026.12.9](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.8...2026.12.9) (2026-12-15)
 
 ### Changements
