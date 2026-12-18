@@ -157,19 +157,26 @@ export const signupWithPassword = async (
 
   if (!isEmpty(user)) {
     // force email verification after setting a password for the first time for an existing user
-    await runtime.as({ type: "user", user_id: user.id }).changePassword({
-      encrypted_password: hashedPassword,
-      source: "signup",
-      user_id: user.id,
-    });
+    await runtime
+      .as({ type: "user", user_id: user.id })
+      .user.password_changed.mutate({
+        encrypted_password: hashedPassword,
+        source: "signup",
+        user_id: user.id,
+      });
 
     return { ...user, email_verified: false };
   }
 
-  return await users.create({
-    email,
-    encrypted_password: hashedPassword,
-  });
+  const { user: createdUser } = await runtime
+    .as({ type: "app", job: "user.signup" })
+    .user.created.mutate({
+      email,
+      encrypted_password: hashedPassword,
+      source: "password",
+    });
+
+  return createdUser;
 };
 
 export const sendEmailAddressVerificationEmail = async ({
@@ -464,12 +471,11 @@ export const verifyEmail = async (
     throw new InvalidTokenError();
   }
 
-  return await users.update(user.id, {
-    email_verified: true,
-    email_verified_at: new Date(),
-    verify_email_token: null,
-    verify_email_sent_at: null,
-  });
+  const { user: updatedUser } = await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.email_verified.mutate({ method: "code", token, user_id: user.id });
+
+  return updatedUser;
 };
 
 export const needsEmailVerificationRenewal = async (
@@ -494,9 +500,9 @@ export const sendSendMagicLinkEmail = async (
   let user = await users.findByEmail(email);
 
   if (isEmpty(user)) {
-    user = await users.create({
-      email,
-    });
+    ({ user } = await runtime
+      .as({ type: "app", job: "user.signup" })
+      .user.created.mutate({ email, source: "magic_link" }));
   }
 
   const magicLinkToken = generateToken();
@@ -546,12 +552,15 @@ export const loginWithMagicLink = async (token: string): Promise<User> => {
     throw new InvalidMagicLinkError();
   }
 
-  return await users.update(user.id, {
-    email_verified: true,
-    email_verified_at: new Date(),
-    magic_link_token: null,
-    magic_link_sent_at: null,
-  });
+  const { user: updatedUser } = await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.email_verified.mutate({
+      method: "magic_link",
+      token,
+      user_id: user.id,
+    });
+
+  return updatedUser;
 };
 
 export const sendResetPasswordEmail = async (
@@ -631,11 +640,13 @@ export const changePassword = async (token: string, password: string) => {
 
   const hashedPassword = await hashPassword(password);
 
-  await runtime.as({ type: "user", user_id: user.id }).changePassword({
-    encrypted_password: hashedPassword,
-    source: "reset_password",
-    user_id: user.id,
-  });
+  await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.password_changed.mutate({
+      encrypted_password: hashedPassword,
+      source: "reset_password",
+      user_id: user.id,
+    });
 
   await sendMail({
     to: [user.email],
@@ -648,23 +659,6 @@ export const changePassword = async (token: string, password: string) => {
   });
 
   return { id: user.id };
-};
-
-export const updatePersonalInformationsForRegistration = async (
-  userId: number,
-  {
-    given_name,
-    family_name,
-    job,
-  }: Pick<User, "given_name" | "family_name" | "job">,
-): Promise<User> => {
-  const isUserVerified = await franceconnect_userinfo.find(userId);
-  const names = isUserVerified ? {} : { given_name, family_name };
-
-  return users.update(userId, {
-    ...names,
-    job,
-  });
 };
 
 export async function hasValidFranceConnectIdentity(userId: number) {
@@ -689,7 +683,7 @@ export async function lastFranceConnectIdentityUpdate(userId: number) {
 export async function disconnectFranceConnectIdentity(userId: number) {
   return await runtime
     .as({ type: "user", user_id: userId })
-    .disconnectFranceConnect({ user_id: userId });
+    .franceconnect.disconnected.mutate({ user_id: userId });
 }
 
 export async function needsFranceConnectIdentityRenewal(userId: number) {
@@ -702,7 +696,7 @@ export async function updateFranceConnectUserInfo(
 ) {
   const outcome = await runtime
     .as({ type: "user", user_id: userId })
-    .connectFranceConnect({ user_id: userId, user_info: userInfo });
+    .franceconnect.connected.mutate({ user_id: userId, user_info: userInfo });
 
   if (outcome.kind === "user_not_found") {
     throw new NotFoundError();

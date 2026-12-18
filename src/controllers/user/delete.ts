@@ -12,7 +12,7 @@ export const postDeleteUserController = async (req: Request, res: Response) => {
 
   const deletion = await runtime
     .as({ type: "user", user_id })
-    .deleteUser({ user_id });
+    .user.deleted.mutate({ user_id });
 
   await destroyAuthenticatedSession(req);
 

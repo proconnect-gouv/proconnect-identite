@@ -1,12 +1,11 @@
 //
 
-import type { ActivityOf, ContextsOf } from "#src/activity";
 import {
   CertificationDirigeantDataSource,
   compareCriteria,
   MatchCriteria,
-  type processCertificationDirigeantFactory,
 } from "@proconnect-gouv/proconnect.identite/managers/certification";
+import type { IdentityVector } from "@proconnect-gouv/proconnect.identite/types";
 import * as z from "zod";
 
 //
@@ -15,6 +14,11 @@ const ComparedValue = z.object({
   compared: z.string().nullable(),
   raw: z.string().nullable(),
 });
+
+const CloseMatchDiff = z.partialRecord(
+  MatchCriteria,
+  z.object({ franceconnect: ComparedValue, source: ComparedValue }),
+);
 
 export const certificationDirigeantActivities = {
   "certification_dirigeant.certified": z.object({
@@ -26,10 +30,7 @@ export const certificationDirigeantActivities = {
   "certification_dirigeant.close_matched": z.object({
     inputs: z.object({}),
     outcome: z.object({
-      diff: z.partialRecord(
-        MatchCriteria,
-        z.object({ franceconnect: ComparedValue, source: ComparedValue }),
-      ),
+      diff: CloseMatchDiff,
       source: CertificationDirigeantDataSource,
     }),
   }),
@@ -48,56 +49,16 @@ export const certificationDirigeantActivities = {
 
 //
 
-type CertificationDirigeantResult = Awaited<
-  ReturnType<ReturnType<typeof processCertificationDirigeantFactory>>
->;
-
-export function getCertificationDirigeantActivity(
-  result: CertificationDirigeantResult,
-): ActivityOf<ContextsOf<typeof certificationDirigeantActivities>> {
-  switch (result.cause) {
-    case "organisation_not_covered":
-      return {
-        action: "certification_dirigeant.not_covered",
-        context: { inputs: {}, outcome: {} },
-      };
-    case "exact_match":
-      return {
-        action: "certification_dirigeant.certified",
-        context: { inputs: {}, outcome: { source: result.details.source } },
-      };
-    case "close_match":
-      return {
-        action: "certification_dirigeant.close_matched",
-        context: {
-          inputs: {},
-          outcome: {
-            diff: Object.fromEntries(
-              compareCriteria(result.details.identity, result.details.dirigeant)
-                .filter(({ matched }) => !matched)
-                .map(({ criterion, franceconnect, source }) => [
-                  criterion,
-                  { franceconnect, source },
-                ]),
-            ),
-            source: result.details.source,
-          },
-        },
-      };
-    case "below_threshold":
-    case "no_candidates":
-      return {
-        action: "certification_dirigeant.not_matched",
-        context: {
-          inputs: {},
-          outcome: { reason: result.cause, source: result.details.source },
-        },
-      };
-    default:
-      return assert_never(result);
-  }
-}
-
-function assert_never(value: never): never {
-  throw new Error(`Unhandled certification result: ${JSON.stringify(value)}`);
+export function closeMatchDiff(
+  identity: IdentityVector,
+  dirigeant: IdentityVector,
+): z.output<typeof CloseMatchDiff> {
+  return Object.fromEntries(
+    compareCriteria(identity, dirigeant)
+      .filter(({ matched }) => !matched)
+      .map(({ criterion, franceconnect, source }) => [
+        criterion,
+        { franceconnect, source },
+      ]),
+  );
 }

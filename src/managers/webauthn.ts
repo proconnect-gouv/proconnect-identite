@@ -16,7 +16,7 @@ import {
   verifyRegistrationResponse,
   type WebAuthnCredential,
 } from "@simplewebauthn/server";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { isEmpty } from "lodash-es";
 import { AssertionError } from "node:assert";
 import { APPLICATION_NAME, HOST, WEBSITE_IDENTIFIER } from "../config/env";
@@ -24,11 +24,10 @@ import {
   WebauthnAuthenticationFailedError,
   WebauthnRegistrationFailedError,
 } from "../config/errors";
-import { context, db } from "../connectors/context";
+import { context, db, runtime } from "../connectors/context";
 import { getAuthenticatorFriendlyName } from "../connectors/github-passkey-authenticator-aaguids";
 import { formatDate } from "../services/date-format";
 import { logger, track } from "../services/log";
-import { disableForce2fa, is2FACapable } from "./2fa";
 
 const { authenticators, users } = context.repository;
 
@@ -89,58 +88,41 @@ export const getUserAuthenticators = async (email: string) => {
 };
 
 export const deleteUserAuthenticator = async (
-  email: string,
+  user_id: number,
   credential_id: string,
 ) => {
-  const user = await users.findByEmail(email);
+  const outcome = await runtime
+    .as({ type: "user", user_id })
+    .user.passkey_removed.mutate({ credential_id, user_id });
 
-  if (isEmpty(user)) {
+  if (outcome.kind === "passkey_not_found") {
     throw new NotFoundError();
   }
 
-  const authenticator = await authenticators.find(user.id, credential_id);
-
-  if (isEmpty(authenticator)) {
-    throw new NotFoundError();
-  }
-
-  const hasBeenDeleted = await authenticators.delete(user.id, credential_id);
-
-  if (!hasBeenDeleted) {
-    throw new NotFoundError();
-  }
-
-  if (!(await is2FACapable(user.id))) {
-    await disableForce2fa(user.id);
-  }
-
-  return getAuthenticatorDisplayName(authenticator);
+  return getAuthenticatorDisplayName(outcome.previous);
 };
 
-export const deleteAllUserAuthenticators = async (user_id: number) => {
-  await authenticators.deleteAllByUserId(user_id);
-
-  if (!(await is2FACapable(user_id))) {
-    await disableForce2fa(user_id);
-  }
-};
 export const renameUserAuthenticator = async (
   user_id: number,
   credential_id: string,
   display_name: string | null,
 ) => {
-  const authenticator = await authenticators.rename(
-    user_id,
-    credential_id,
-    display_name,
-  );
+  const [authenticator] = await db
+    .update(schema.authenticators)
+    .set({ display_name })
+    .where(
+      and(
+        eq(schema.authenticators.user_id, user_id),
+        eq(schema.authenticators.credential_id, credential_id),
+      ),
+    )
+    .returning({ credential_id: schema.authenticators.credential_id });
 
-  if (isEmpty(authenticator)) {
+  if (!authenticator) {
     throw new NotFoundError();
   }
-
-  return authenticator;
 };
+
 export const getRegistrationOptions = async (email: string) => {
   const user = await users.findByEmail(email);
 
@@ -240,22 +222,20 @@ export const verifyRegistration = async ({
   const friendlyName = await getAuthenticatorFriendlyName(aaguid);
   const display_name = friendlyName || `Clé ${credential_id.substring(0, 10)}`;
 
-  // Save the authenticator info so that we can get it by user ID later
-  await authenticators.create({
-    user_id: user.id,
-    authenticator: {
+  await runtime
+    .as({ type: "user", user_id: user.id })
+    .user.passkey_added.mutate({
+      aaguid,
+      counter,
+      credential_backed_up,
+      credential_device_type,
       credential_id,
       credential_public_key,
-      counter,
-      credential_device_type,
-      credential_backed_up,
-      transports,
       display_name,
-      last_used_at: null,
-      usage_count: 0,
+      transports,
+      user_id: user.id,
       user_verified,
-    },
-  });
+    });
 
   return { userVerified: user_verified, updatedUser, key_name: display_name };
 };

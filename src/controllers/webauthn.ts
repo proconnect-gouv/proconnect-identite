@@ -39,9 +39,9 @@ export const deletePasskeyController = async (req: Request, res: Response) => {
   });
   const { credential_id } = schema.parse(req.params);
 
-  const { email, id: user_id } = getUserFromAuthenticatedSession(req);
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
 
-  const key_name = await deleteUserAuthenticator(email, credential_id);
+  const key_name = await deleteUserAuthenticator(user_id, credential_id);
 
   await sendDeleteAccessKeyMail({
     user_id,
