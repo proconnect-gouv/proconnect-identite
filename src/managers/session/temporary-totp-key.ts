@@ -1,6 +1,9 @@
 import type { Request } from "express";
 import { SYMMETRIC_ENCRYPTION_KEY } from "../../config/env";
-import { UserNotLoggedInError } from "../../config/errors";
+import {
+  SymmetricEncryptionError,
+  UserNotLoggedInError,
+} from "../../config/errors";
 import {
   decryptSymmetric,
   encryptSymmetric,
@@ -26,10 +29,21 @@ export const getTemporaryTotpKey = (req: Request) => {
     return null;
   }
 
-  return decryptSymmetric(
-    SYMMETRIC_ENCRYPTION_KEY,
-    req.session.temporaryEncryptedTotpKey,
-  );
+  try {
+    return decryptSymmetric(
+      SYMMETRIC_ENCRYPTION_KEY,
+      req.session.temporaryEncryptedTotpKey,
+    );
+  } catch (error) {
+    // The key was encrypted with a key that has since been removed from
+    // SYMMETRIC_ENCRYPTION_KEY: drop it so that the user starts again
+    // instead of getting an error on every page load.
+    if (error instanceof SymmetricEncryptionError) {
+      deleteTemporaryTotpKey(req);
+      return null;
+    }
+    throw error;
+  }
 };
 export const deleteTemporaryTotpKey = (req: Request) => {
   delete req.session.temporaryEncryptedTotpKey;
