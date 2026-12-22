@@ -14,8 +14,8 @@ INSERT INTO
     encrypted_totp_key,
     totp_key_verified_at,
     force_2fa,
-    multiple_2fa_suggestion_last_ignored_at,
-    multiple_2fa_suggestion_ignored_count
+    passkey_suggestion_last_ignored_at,
+    passkey_suggestion_ignored_count
   )
 VALUES
   (

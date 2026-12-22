@@ -2,10 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import HttpErrors from "http-errors";
 import { z } from "zod";
 import { UserIsNot2faCapableError } from "../../config/errors";
-import {
-  ignoreMultipleTwoFactorsSuggestion,
-  is2FACapable,
-} from "../../managers/2fa";
+import { ignorePasskeySuggestion, is2FACapable } from "../../managers/2fa";
 import { isUserInAdministrationEtat } from "../../managers/organization/main";
 import {
   createRecoveryWordsForUser,
@@ -261,22 +258,22 @@ export const getMfaDecisionHelperCanInstallSoftwareSmartphoneAppController =
     );
   };
 
-export const getMultipleTwoFactorsSuggestionController = async (
+export const getPasskeySuggestionController = async (
   req: Request,
   res: Response,
 ) => {
-  return res.render("user/multiple-2fa-suggestion", {
+  return res.render("user/passkey-suggestion", {
     pageTitle: "Et si vous ajoutiez une clé d’accès ?",
     csrfToken: csrfToken(req),
   });
 };
-export const postMultipleTwoFactorsSuggestionIgnoreMiddleware = async (
+export const postPasskeySuggestionIgnoreMiddleware = async (
   req: Request,
   _res: Response,
   next: NextFunction,
 ) => {
   const { id: user_id } = getUserFromAuthenticatedSession(req);
-  await ignoreMultipleTwoFactorsSuggestion(user_id);
+  await ignorePasskeySuggestion(user_id);
 
   return next();
 };

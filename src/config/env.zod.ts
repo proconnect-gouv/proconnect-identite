@@ -78,14 +78,6 @@ export const secretEnvSchema = z.object({
 
 export const paramsEnvSchema = z.object({
   ACCESS_LOG_PATH: z.string().optional(),
-  ADDITIONAL_2FA_SUGGESTION_INTERVAL_IN_MINUTES: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
-  ADDITIONAL_2FA_SUGGESTION_MAX_IGNORE_COUNT: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
   API_IP_RATE_LIMITER_POINTS_PER_MINUTE: z.coerce.number().int().nonnegative(),
   APPLICATION_NAME: z.string(),
   APP_IP_RATE_LIMITER_POINTS_PER_MINUTE: z.coerce.number().int().nonnegative(),
@@ -138,6 +130,8 @@ export const paramsEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "production", "test"]),
   OFFICIAL_CONTACT_EMAIL_VERIFICATION_TOKEN_EXPIRATION_DURATION_IN_MINUTES:
     z.coerce.number().int().nonnegative(),
+  PASSKEY_SUGGESTION_INTERVAL_IN_MINUTES: z.coerce.number().int().nonnegative(),
+  PASSKEY_SUGGESTION_MAX_IGNORE_COUNT: z.coerce.number().int().nonnegative(),
   PORT: z.coerce.number().int().nonnegative(),
   RECENT_LOGIN_INTERVAL_IN_SECONDS: z.coerce.number().int().nonnegative(),
   RESET_PASSWORD_TOKEN_EXPIRATION_DURATION_IN_MINUTES: z.coerce

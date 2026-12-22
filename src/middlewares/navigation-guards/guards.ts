@@ -300,7 +300,7 @@ export const userDoesNotNeedPasskeySuggestionGuard = async (
     isWithinTwoFactorAuthenticatedSession(req) &&
     (await shouldSuggestPasskey(user_id))
   ) {
-    return haltTo("/users/multiple-2fa-suggestion");
+    return haltTo("/users/passkey-suggestion");
   }
 
   return pass("user_does_not_need_passkey_suggestion");

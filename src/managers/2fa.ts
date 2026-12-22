@@ -1,7 +1,7 @@
 import {
-  ADDITIONAL_2FA_SUGGESTION_INTERVAL_IN_MINUTES,
-  ADDITIONAL_2FA_SUGGESTION_MAX_IGNORE_COUNT,
   FORCE_2FA_FOR_SIRETS,
+  PASSKEY_SUGGESTION_INTERVAL_IN_MINUTES,
+  PASSKEY_SUGGESTION_MAX_IGNORE_COUNT,
 } from "../config/env";
 import { UserIsNot2faCapableError } from "../config/errors";
 import { context } from "../connectors/context";
@@ -21,28 +21,22 @@ export const shouldSuggestPasskey = async (user_id: number) => {
   if (!recoveryWords) return false;
 
   if (
-    !isExpired(
-      recoveryWords.created_at,
-      ADDITIONAL_2FA_SUGGESTION_INTERVAL_IN_MINUTES,
-    )
+    !isExpired(recoveryWords.created_at, PASSKEY_SUGGESTION_INTERVAL_IN_MINUTES)
   ) {
     return false;
   }
 
   const {
-    multiple_2fa_suggestion_ignored_count,
-    multiple_2fa_suggestion_last_ignored_at,
+    passkey_suggestion_ignored_count,
+    passkey_suggestion_last_ignored_at,
   } = await users.getById(user_id);
-  if (
-    multiple_2fa_suggestion_ignored_count >=
-    ADDITIONAL_2FA_SUGGESTION_MAX_IGNORE_COUNT
-  ) {
+  if (passkey_suggestion_ignored_count >= PASSKEY_SUGGESTION_MAX_IGNORE_COUNT) {
     return false;
   }
 
   return isExpired(
-    multiple_2fa_suggestion_last_ignored_at,
-    ADDITIONAL_2FA_SUGGESTION_INTERVAL_IN_MINUTES,
+    passkey_suggestion_last_ignored_at,
+    PASSKEY_SUGGESTION_INTERVAL_IN_MINUTES,
   );
 };
 
@@ -90,13 +84,11 @@ export const enableForce2fa = async (user_id: number) => {
   return await users.update(user_id, { force_2fa: true });
 };
 
-export const ignoreMultipleTwoFactorsSuggestion = async (user_id: number) => {
-  const { multiple_2fa_suggestion_ignored_count } =
-    await users.getById(user_id);
+export const ignorePasskeySuggestion = async (user_id: number) => {
+  const { passkey_suggestion_ignored_count } = await users.getById(user_id);
 
   await users.update(user_id, {
-    multiple_2fa_suggestion_last_ignored_at: new Date(),
-    multiple_2fa_suggestion_ignored_count:
-      multiple_2fa_suggestion_ignored_count + 1,
+    passkey_suggestion_last_ignored_at: new Date(),
+    passkey_suggestion_ignored_count: passkey_suggestion_ignored_count + 1,
   });
 };
