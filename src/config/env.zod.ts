@@ -82,6 +82,10 @@ export const paramsEnvSchema = z.object({
     .number()
     .int()
     .nonnegative(),
+  ADDITIONAL_2FA_SUGGESTION_MAX_IGNORE_COUNT: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
   IP_RATE_LIMITER_DEFAULT_POINTS_PER_MINUTE: z.coerce
     .number()
     .int()

@@ -497,7 +497,8 @@ CREATE TABLE "public"."users" (
   "totp_key_verified_at" timestamp with time zone,
   "force_2fa" boolean DEFAULT false NOT NULL,
   "totp_display_name" character varying(50),
-  "multiple_2fa_suggestion_last_ignored_at" timestamp with time zone
+  "multiple_2fa_suggestion_last_ignored_at" timestamp with time zone,
+  "multiple_2fa_suggestion_ignored_count" integer DEFAULT 0 NOT NULL
 );
 
 --

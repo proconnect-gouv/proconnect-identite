@@ -90,4 +90,14 @@ describe("sign-in with passkey suggestion", () => {
     cy.visit("/connection-and-account");
     cy.title().should("include", "Compte et connexion");
   });
+
+  it("should not suggest a passkey anymore once it has been ignored 3 times", function () {
+    cy.visit("http://localhost:4000");
+    cy.get("button.proconnect-button").click();
+
+    cy.mfaLogin("totp-ignored-max-times@yopmail.com");
+
+    cy.contains("standard-client");
+    cy.contains('"email": "totp-ignored-max-times@yopmail.com"');
+  });
 });

@@ -41,6 +41,7 @@ suite("findByEmailFactory", () => {
       last_sign_in_at: null,
       magic_link_sent_at: null,
       magic_link_token: null,
+      multiple_2fa_suggestion_ignored_count: 0,
       multiple_2fa_suggestion_last_ignored_at: null,
       needs_inclusionconnect_onboarding_help: false,
       needs_inclusionconnect_welcome_page: false,

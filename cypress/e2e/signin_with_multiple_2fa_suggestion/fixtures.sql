@@ -14,7 +14,8 @@ INSERT INTO
     encrypted_totp_key,
     totp_key_verified_at,
     force_2fa,
-    multiple_2fa_suggestion_last_ignored_at
+    multiple_2fa_suggestion_last_ignored_at,
+    multiple_2fa_suggestion_ignored_count
   )
 VALUES
   (
@@ -32,7 +33,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    NULL
+    NULL,
+    0
   ),
   (
     2,
@@ -49,7 +51,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    CURRENT_TIMESTAMP - INTERVAL '5 days'
+    CURRENT_TIMESTAMP - INTERVAL '5 days',
+    0
   ),
   (
     3,
@@ -66,7 +69,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    CURRENT_TIMESTAMP - INTERVAL '61 days'
+    CURRENT_TIMESTAMP - INTERVAL '61 days',
+    0
   ),
   (
     4,
@@ -83,7 +87,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    NULL
+    NULL,
+    0
   ),
   (
     5,
@@ -100,7 +105,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    NULL
+    NULL,
+    0
   ),
   (
     6,
@@ -117,7 +123,8 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     true,
-    NULL
+    NULL,
+    0
   ),
   (
     7,
@@ -134,7 +141,26 @@ VALUES
     'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
     CURRENT_TIMESTAMP,
     false,
-    NULL
+    NULL,
+    0
+  ),
+  (
+    8,
+    'totp-ignored-max-times@yopmail.com',
+    true,
+    CURRENT_TIMESTAMP,
+    '$2a$10$kzY3LINL6..50Fy9shWCcuNlRfYq0ft5lS.KCcJ5PzrhlWfKK4NIO',
+    CURRENT_TIMESTAMP,
+    CURRENT_TIMESTAMP,
+    'Jean',
+    'Jean',
+    '0123456789',
+    'Sbire',
+    'kuOSXGk68H2B3pYnph0uyXAHrmpbWaWyX/iX49xVaUc=.VMPBZSO+eAng7mjS.cI2kRY9rwhXchcKiiaMZIg==',
+    CURRENT_TIMESTAMP,
+    true,
+    CURRENT_TIMESTAMP - INTERVAL '61 days',
+    3
   );
 
 INSERT INTO
@@ -184,7 +210,8 @@ VALUES
   (4, 1, false, 'domain'),
   (5, 1, false, 'domain'),
   (6, 1, false, 'domain'),
-  (7, 1, false, 'domain');
+  (7, 1, false, 'domain'),
+  (8, 1, false, 'domain');
 
 INSERT INTO
   oidc_clients (
@@ -253,6 +280,11 @@ VALUES
   ),
   (
     7,
+    '$2b$10$E7tPKTrJLqVCfxns4QZUMekfHtN5lgpjk9gRBkWkrtmBCnz4oT1Uu',
+    CURRENT_TIMESTAMP - INTERVAL '61 days'
+  ),
+  (
+    8,
     '$2b$10$E7tPKTrJLqVCfxns4QZUMekfHtN5lgpjk9gRBkWkrtmBCnz4oT1Uu',
     CURRENT_TIMESTAMP - INTERVAL '61 days'
   );

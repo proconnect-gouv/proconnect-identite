@@ -86,6 +86,7 @@ export const users = pgTable(
       withTimezone: true,
       mode: "date",
     }),
+    multiple_2fa_suggestion_ignored_count: integer().default(0).notNull(),
   },
   (table) => [
     index("idx_users_magic_link_token")
