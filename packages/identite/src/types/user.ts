@@ -22,6 +22,8 @@ export const UserSchema = z.object({
   magic_link_token: z.string().nullable(),
   needs_inclusionconnect_onboarding_help: z.boolean(),
   needs_inclusionconnect_welcome_page: z.boolean(),
+  passkey_suggestion_ignored_count: z.number().int(),
+  passkey_suggestion_last_ignored_at: z.date().nullable(),
   phone_number: z.string().nullable(),
   reset_password_sent_at: z.date().nullable(),
   reset_password_token: z.string().nullable(),

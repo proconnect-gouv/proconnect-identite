@@ -17,6 +17,7 @@ import {
   doesOrganizationRequireForced2fa,
   is2FACapable,
   shouldForce2faForUser,
+  shouldSuggestPasskey,
 } from "../../managers/2fa";
 import { isBrowserTrustedForUser } from "../../managers/browser-authentication";
 import { selectOrganization } from "../../managers/organization/main";
@@ -284,6 +285,25 @@ export const userHasSeenRecoveryWordsIncentiveGuard = async (
   }
 
   return haltTo("/users/recovery-words-incentive");
+};
+export const userDoesNotNeedPasskeySuggestionGuard = async (
+  prev: Pass<RequestContext>,
+) => {
+  const {
+    data: { req },
+    pass,
+    haltTo,
+  } = prev;
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+  if (
+    isWithinTwoFactorAuthenticatedSession(req) &&
+    (await shouldSuggestPasskey(user_id))
+  ) {
+    return haltTo("/users/passkey-suggestion");
+  }
+
+  return pass("user_does_not_need_passkey_suggestion");
 };
 
 export const userHasSeenInclusionconnectOnboardingHelpGuard = async (

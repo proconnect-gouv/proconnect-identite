@@ -45,7 +45,8 @@ export const getDoubleAuthenticationController = async (
   return res.render("double-authentication-choice", {
     pageTitle: "Connexion renforcée",
     notifications: await getNotificationsFromRequest(req),
-    hideDontKnowOption: isPasskeyConfigured,
+    showTotpOption: true,
+    showDontKnowOption: !isPasskeyConfigured,
     csrfToken: csrfToken(req),
   });
 };

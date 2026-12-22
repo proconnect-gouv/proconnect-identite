@@ -2,12 +2,14 @@ import type { NextFunction, Request, Response } from "express";
 import HttpErrors from "http-errors";
 import { z } from "zod";
 import { UserIsNot2faCapableError } from "../../config/errors";
+import { ignorePasskeySuggestion, is2FACapable } from "../../managers/2fa";
 import { isUserInAdministrationEtat } from "../../managers/organization/main";
 import {
   createRecoveryWordsForUser,
   markRecoveryWordsIncentiveAsSeen,
 } from "../../managers/recovery-words";
 import { getUserFromAuthenticatedSession } from "../../managers/session/authenticated";
+import { isTotpConfiguredForUser } from "../../managers/totp";
 import { csrfToken } from "../../middlewares/csrf-protection";
 import { optionalBooleanSchema } from "../../services/custom-zod-schemas";
 import { getDeviceTypeStep } from "../../services/detect-platform";
@@ -17,11 +19,19 @@ export const getTwoFactorsAuthenticationChoiceController = async (
   req: Request,
   res: Response,
 ) => {
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+
+  const isTotpConfigured = await isTotpConfiguredForUser(user_id);
+  const hasAny2faMethod = await is2FACapable(user_id);
+
   return res.render("user/double-authentication-choice", {
     pageTitle: "Choisir un mode de connexion renforcée",
     csrfToken: csrfToken(req),
     notifications: await getNotificationsFromRequest(req),
     spName: req.session.spName,
+    showTotpOption: !isTotpConfigured,
+    showDontKnowOption: !hasAny2faMethod,
+    showExtraSecurityStepAlert: !hasAny2faMethod,
   });
 };
 
@@ -247,3 +257,23 @@ export const getMfaDecisionHelperCanInstallSoftwareSmartphoneAppController =
       },
     );
   };
+
+export const getPasskeySuggestionController = async (
+  req: Request,
+  res: Response,
+) => {
+  return res.render("user/passkey-suggestion", {
+    pageTitle: "Et si vous ajoutiez une clé d’accès ?",
+    csrfToken: csrfToken(req),
+  });
+};
+export const postPasskeySuggestionIgnoreMiddleware = async (
+  req: Request,
+  _res: Response,
+  next: NextFunction,
+) => {
+  const { id: user_id } = getUserFromAuthenticatedSession(req);
+  await ignorePasskeySuggestion(user_id);
+
+  return next();
+};

@@ -77,9 +77,11 @@ import {
   getMfaDecisionHelperCanInstallSoftwareSoftwareController,
   getMfaDecisionHelperController,
   getMfaDecisionHelperPasskeyController,
+  getPasskeySuggestionController,
   getRecoveryWordsIncentiveController,
   getTwoFactorsAuthenticationChoiceController,
   post2faSuccessfullyConfiguredMiddleware,
+  postPasskeySuggestionIgnoreMiddleware,
   postRecoveryWordsSetupController,
   postRecoveryWordsSkipMiddleware,
 } from "../controllers/user/two-factors-authentication-configuration";
@@ -269,6 +271,22 @@ export const userRouter = () => {
     userCanSetupMfaGuardMiddleware,
     csrfProtectionMiddleware,
     post2faSuccessfullyConfiguredMiddleware,
+    userComplyWithAllRequirementsGuardMiddleware,
+    issueSessionOrRedirectController,
+  );
+
+  userRouter.get(
+    "/passkey-suggestion",
+    userCanSetupMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    getPasskeySuggestionController,
+  );
+
+  userRouter.post(
+    "/passkey-suggestion/ignore",
+    userCanSetupMfaGuardMiddleware,
+    csrfProtectionMiddleware,
+    postPasskeySuggestionIgnoreMiddleware,
     userComplyWithAllRequirementsGuardMiddleware,
     issueSessionOrRedirectController,
   );

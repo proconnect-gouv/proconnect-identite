@@ -3,6 +3,7 @@ import {
   browserIsTrustedGuard,
   isUserGuard,
   userBelongsToHintedOrganizationGuard,
+  userDoesNotNeedPasskeySuggestionGuard,
   userHasAtLeastOneOrganizationGuard,
   userHasPersonalInformationsGuard,
   userHasSeenInclusionconnectOnboardingHelpGuard,
@@ -43,6 +44,9 @@ export const userCanAccessAppGuard = async (prev: Pass<RequestContext>) => {
   if (!Pass.is_passing(context)) return context;
 
   context = await userHasSeenRecoveryWordsIncentiveGuard(context);
+  if (!Pass.is_passing(context)) return context;
+
+  context = await userDoesNotNeedPasskeySuggestionGuard(context);
   if (!Pass.is_passing(context)) return context;
 
   return userHasSeenInclusionconnectOnboardingHelpGuard(context);

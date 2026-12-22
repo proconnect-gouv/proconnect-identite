@@ -82,6 +82,11 @@ export const users = pgTable(
     totp_key_verified_at: timestamp({ withTimezone: true, mode: "date" }),
     force_2fa: boolean().default(false).notNull(),
     totp_display_name: varchar({ length: 50 }),
+    passkey_suggestion_last_ignored_at: timestamp({
+      withTimezone: true,
+      mode: "date",
+    }),
+    passkey_suggestion_ignored_count: integer().default(0).notNull(),
   },
   (table) => [
     index("idx_users_magic_link_token")

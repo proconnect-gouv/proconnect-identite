@@ -1,0 +1,54 @@
+<div class="fr-callout fr-icon-alert-line" id="webauthn-not-supported" hidden>
+  <p class="fr-callout__title fr-h4">
+    Impossible de créer une clé d’accès sur cet appareil
+  </p>
+  <p class="fr-callout__text">
+    Assurez-vous que le système d’exploitation de votre appareil est à jour, que
+    le verrouillage de l’écran et le Bluetooth sont activés, et que vous
+    utilisez un navigateur compatible.
+  </p>
+</div>
+
+<div
+  class="fr-alert fr-alert--error fr-mb-2w"
+  id="webauthn-alert-error"
+  hidden
+></div>
+
+<h1 class="fr-h4">
+  <span aria-hidden="true">🛡️</span> Et si vous ajoutiez une clé d’accès ?
+</h1>
+
+<p>
+  Si votre application d'authentification est indisponible ou que vous la
+  désinstallez par erreur, une clé d’accès vous assurerait l’accès à votre
+  compte et à vos documents.
+</p>
+
+<div class="fr-btns-group">
+  <button class="fr-btn" id="webauthn-registration-button" type="button">
+    Ajouter une clé d’accès
+  </button>
+  <form
+    method="post"
+    action="/users/passkey-suggestion/ignore"
+    class="form--contents"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <button type="submit" class="fr-btn fr-btn--secondary">
+      Ignorer pour le moment
+    </button>
+  </form>
+</div>
+
+<form
+  id="webauthn-registration-response-form"
+  action="/users/passkeys/verify-registration"
+  method="post"
+  hidden
+>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+  <input type="hidden" name="webauthn_registration_response_string" />
+  <button type="submit" class="fr-btn"></button>
+</form>
+<script type="module" src="<%= js('webauthn-registration.js') %>"></script>

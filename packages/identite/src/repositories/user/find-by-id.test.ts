@@ -45,6 +45,8 @@ suite("findByIdFactory", () => {
       magic_link_token: null,
       needs_inclusionconnect_onboarding_help: false,
       needs_inclusionconnect_welcome_page: false,
+      passkey_suggestion_ignored_count: 0,
+      passkey_suggestion_last_ignored_at: null,
       phone_number: "i",
       reset_password_sent_at: null,
       reset_password_token: null,
