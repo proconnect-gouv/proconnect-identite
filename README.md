@@ -182,6 +182,8 @@ After each merge to `main`, the action opens or updates the pull request `🔖 r
 
 Review and merge it when you want to ship. The action then creates the tag, the GitHub release and the `release/<version>` branch. Deploy that branch to your environments.
 
+The full deployment process is described in French in [deployment.md](deployment.md).
+
 ### Packages
 
 | Package                                                                    | Version                                                                                                                                                                  | Downloads                                                                                      | Changelog                                       |
