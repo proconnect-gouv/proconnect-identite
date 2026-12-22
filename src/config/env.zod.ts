@@ -31,9 +31,9 @@ export const connectorEnvSchema = z.object({
   INSEE_API_URL: z.url(),
   INSEE_API_USERNAME: z.string(),
   REDIS_URL: z.url(),
+  RNE_API_BASE_URL: z.url(),
   RNE_API_PASSWORD: z.string(),
   RNE_API_USERNAME: z.string(),
-  RNE_API_BASE_URL: z.url(),
   RNE_API_HTTP_CLIENT_TIMEOUT: z.coerce.number().int().nonnegative(),
   SENTRY_DSN: z.string(),
   SMTP_FROM: z.string(),
@@ -63,17 +63,17 @@ export const featureTogglesEnvSchema = z.object({
 });
 
 export const secretEnvSchema = z.object({
+  JWKS: z.preprocess(
+    (val) => (typeof val === "string" ? JSON.parse(val) : val),
+    z.object({ keys: z.array(z.any()) }),
+  ),
+  SESSION_COOKIE_SECRET: zCoerceArray(),
   SYMMETRIC_ENCRYPTION_KEY: z.base64({
     error: [
       "The SYMMETRIC_ENCRYPTION_KEY environment variable should be 32 bytes long!",
       "Use crypto.randomBytes(32).toString('base64') to generate one.",
     ].join(" "),
   }),
-  SESSION_COOKIE_SECRET: zCoerceArray(),
-  JWKS: z.preprocess(
-    (val) => (typeof val === "string" ? JSON.parse(val) : val),
-    z.object({ keys: z.array(z.any()) }),
-  ),
 });
 
 export const paramsEnvSchema = z.object({
@@ -83,22 +83,6 @@ export const paramsEnvSchema = z.object({
     .int()
     .nonnegative(),
   ADDITIONAL_2FA_SUGGESTION_MAX_IGNORE_COUNT: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
-  IP_RATE_LIMITER_DEFAULT_POINTS_PER_MINUTE: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
-  IP_RATE_LIMITER_EXTERNAL_POINTS_PER_MINUTE: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
-  IP_RATE_LIMITER_MACHINE_POINTS_PER_MINUTE: z.coerce
-    .number()
-    .int()
-    .nonnegative(),
-  IP_RATE_LIMITER_RNE_PING_POINTS_PER_MINUTE: z.coerce
     .number()
     .int()
     .nonnegative(),
@@ -121,6 +105,22 @@ export const paramsEnvSchema = z.object({
   FORCE_2FA_FOR_SIRETS: zCoerceArray(),
   HOST: z.url(),
   HTTP_CLIENT_TIMEOUT: z.coerce.number().int().nonnegative(),
+  IP_RATE_LIMITER_DEFAULT_POINTS_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
+  IP_RATE_LIMITER_EXTERNAL_POINTS_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
+  IP_RATE_LIMITER_MACHINE_POINTS_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
+  IP_RATE_LIMITER_RNE_PING_POINTS_PER_MINUTE: z.coerce
+    .number()
+    .int()
+    .nonnegative(),
   LOG_LEVEL: z.enum(["trace", "debug", "info", "warn", "error", "fatal"]),
   MAGIC_LINK_TOKEN_EXPIRATION_DURATION_IN_MINUTES: z.coerce
     .number()
