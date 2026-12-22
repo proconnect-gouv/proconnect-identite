@@ -10,5 +10,12 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": []
+  "ignore": [],
+  "changedFilePatterns": [
+    "**",
+    "!**/*.test.ts",
+    "!**/*.test.tsx",
+    "!**/*.snapshot",
+    "!**/tests/**"
+  ]
 }

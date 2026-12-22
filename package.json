@@ -55,6 +55,7 @@
     "update-matomo-container": "tsx scripts/update-matomo-container.ts",
     "reencrypt-totp-keys": "tsx scripts/reencrypt-totp-keys.ts",
     "update-organization-info": "tsx scripts/update-organizations-info.ts",
+    "changeset:check": "tsx scripts/check-changesets.ts",
     "version-packages": "changeset version && npm install --package-lock-only",
     "watch:assets": "NODE_ENV=development vite build --clearScreen false --watch",
     "watch:ejs": "CHOKIDAR_USEPOLLING=true copy-and-watch --clean --watch \"src/views/**/*.ejs\" src/views/*.ejs build/views/",
