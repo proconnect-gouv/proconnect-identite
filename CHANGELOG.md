@@ -1,5 +1,19 @@
 # Changelog
 
+## [2026.12.11](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.10...2026.12.11) (2026-12-22)
+
+### Changements
+
+- ✨ Les utilisateurices ayant configuré un code à usage unique sont invité·es à ajouter une clé d’accès, au plus une fois par mois et trois fois au total
+
+### Ajouté
+
+- ✨ Suggest adding a passkey to TOTP users every month ([#2148](https://github.com/proconnect-gouv/proconnect-identite/issues/2148)) ([2993b67](https://github.com/proconnect-gouv/proconnect-identite/commit/2993b67830dbb4c42693d014148cf89b2e41d7e1))
+
+### Documentation
+
+- 📝 Add changeset for passkey suggestion ([#2705](https://github.com/proconnect-gouv/proconnect-identite/issues/2705)) ([3e8da44](https://github.com/proconnect-gouv/proconnect-identite/commit/3e8da44557d0d806cc9e8c896e5b052f7941c509))
+
 ## [2026.12.10](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.9...2026.12.10) (2026-12-18)
 
 ### Changements
