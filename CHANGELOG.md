@@ -1,5 +1,22 @@
 # Changelog
 
+## [2026.12.12](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.11...2026.12.12) (2026-12-23)
+
+### Dépendances
+
+- ⬆️ Bump hono from 4.13.16 to 4.13.28 [SECURITY] ([ed36be9](https://github.com/proconnect-gouv/proconnect-identite/commit/ed36be9b34f775e3a3bcb7ea1faa849e5bd4f5cf))
+
+### CI/CD
+
+- 👷 check that every changed package is covered by a changeset on pull requests ([10c29cc](https://github.com/proconnect-gouv/proconnect-identite/commit/10c29cc39269db478ebeff918e6bcf2b0817715d))
+
+### Divers
+
+- Bump postcss-selector-parser from 7.1.6 to 7.2.1 ([2c1c19f](https://github.com/proconnect-gouv/proconnect-identite/commit/2c1c19f84728897a24dba521fd053dadb4dde272))
+- 🔐 support several keys in SYMMETRIC_ENCRYPTION_KEY and re-encrypt TOTP keys ([6c838f2](https://github.com/proconnect-gouv/proconnect-identite/commit/6c838f207158ad4cb09d7670d3c1397cf4a84cf3))
+- 🛡️ rate limit magic link sign-in attempts by ip ([2cd4db7](https://github.com/proconnect-gouv/proconnect-identite/commit/2cd4db74d9b97acaa45fae274f571dece5b4d3db))
+- Bump semver from 7.8.5 to 7.8.6 ([9bdaf0e](https://github.com/proconnect-gouv/proconnect-identite/commit/9bdaf0e29631b34ff4c9398fb3ec8a1fd3830add))
+
 ## [2026.12.11](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.10...2026.12.11) (2026-12-22)
 
 ### Changements
