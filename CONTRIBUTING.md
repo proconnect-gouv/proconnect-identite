@@ -68,6 +68,15 @@ Thank you for your interest in contributing! We welcome improvements, bug fixes,
 - Link related Trello cards using the Trello Power-Up.
 - Feel free to include illustrative GIFs to demonstrate changes.
 
+### Changesets
+
+The packages in `packages/` are published on npm with [changesets](https://github.com/changesets/changesets).
+
+- A PR that changes packages must include a changeset covering each of them: run `npx changeset` and commit the generated file in `.changeset/`.
+- If the change does not need a release (e.g. internal refactoring), run `npx changeset --empty` instead.
+- Changes to test files (`*.test.ts`, `*.test.tsx`, snapshots, `tests/`) do not require a changeset.
+- The `🦋 Changeset` CI check fails when a changed package is not covered by a changeset. Run `npm run changeset:check` to check locally.
+
 ---
 
 ## Questions or Help

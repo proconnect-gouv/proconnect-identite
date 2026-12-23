@@ -1,0 +1,40 @@
+name: 🦋 Changeset
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  changeset:
+    name: 🦋 Changeset
+    # Skip the "🔖 Version Packages" PR (it consumes the changesets) and dependency bumps from bots
+    if: >-
+      github.head_ref != 'changeset-release/main' &&
+      github.actor != 'renovate[bot]' &&
+      github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: "npm"
+          node-version-file: package.json
+      - run: npm ci
+        env:
+          CYPRESS_INSTALL_BINARY: 0
+          NPM_CONFIG_AUDIT: false
+          NPM_CONFIG_FUND: false
+          NPM_CONFIG_UPDATE_NOTIFIER: false
+      - name: Check that every changed package is covered by a changeset
+        run: |
+          if ! npm run --silent changeset:check -- origin/main; then
+            echo "::error title=Missing changeset::This PR changes packages that are not covered by a changeset. Run \`npx changeset\` and commit the generated file, or \`npx changeset --empty\` if no release is needed. See CONTRIBUTING.md."
+            exit 1
+          fi
