@@ -12,34 +12,47 @@ const { APP, SCALINGO_POSTGRESQL_URL = "", METABASE_DB_URL = "" } = process.env;
 const SRC_DB_URL = SCALINGO_POSTGRESQL_URL;
 const DEST_DB_URL = METABASE_DB_URL;
 
+// These functions return SQL: the values are anonymized by Postgres.
+
+function masked(column: string) {
+  return `'**********' as ${column}`;
+}
+
+// marie.dupont@example.com => anonymous@example.com
+function anonymizedEmail(column: string) {
+  return `'anonymous@' || substring(${column} from '@(.*)$') as ${column}`;
+}
+
+//
+
 const tables = [
   {
     name: "users",
     select: `
       SELECT
         id,
-        'anonymous@' || substring(email from '@(.*)$') as email,
-        '**********' as encrypted_password,
-        '**********' as reset_password_token,
+        ${anonymizedEmail("email")},
+        ${masked("encrypted_password")},
+        ${masked("reset_password_token")},
         reset_password_sent_at,
         sign_in_count,
         last_sign_in_at,
         created_at,
         updated_at,
         email_verified,
-        '**********' as verify_email_token,
+        ${masked("verify_email_token")},
         verify_email_sent_at,
         'anonymous' as given_name,
         'anonymous' as family_name,
-        '**********' as phone_number,
-        '**********' as job,
-        '**********' as magic_link_token,
+        ${masked("phone_number")},
+        ${masked("job")},
+        ${masked("magic_link_token")},
         magic_link_sent_at,
         email_verified_at,
-        '**********' as current_challenge,
+        ${masked("current_challenge")},
         needs_inclusionconnect_welcome_page,
         needs_inclusionconnect_onboarding_help,
-        '**********' as encrypted_totp_key,
+        ${masked("encrypted_totp_key")},
         totp_key_verified_at,
         force_2fa
       FROM users`,
@@ -138,7 +151,7 @@ const tables = [
         moderated_at,
         status,
         ${getAnonymizedModeratorsAsJsonb()} ->> moderated_by as moderated_by,
-        '**********' as ticket_id,
+        ${masked("ticket_id")},
         end_user_reason,
         allow_editing
       FROM moderations`,
@@ -150,8 +163,8 @@ const tables = [
       SELECT
         id,
         client_name,
-        '**********' as client_id,
-        '**********' as client_secret,
+        ${masked("client_id")},
+        ${masked("client_secret")},
         redirect_uris,
         created_at,
         updated_at,
