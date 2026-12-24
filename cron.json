@@ -1,7 +1,7 @@
 {
   "jobs": [
     {
-      "command": "0 2 * * * scripts/create-anonymized-copy-of-database.sh",
+      "command": "0 2 * * * node --import tsx/esm scripts/create-anonymized-copy-of-database.ts",
       "size": "S"
     }
   ]
