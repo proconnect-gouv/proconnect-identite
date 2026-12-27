@@ -148,7 +148,7 @@
     "@electric-sql/pglite": "^0.5.16",
     "@fullhuman/postcss-purgecss": "^8.0.0",
     "@gouvfr/dsfr": "^1.14.2",
-    "@kitajs/html": "^4.2.9",
+    "@kitajs/html": "^4.2.13",
     "@proconnect-gouv/proconnect.devtools.typescript": "workspace:*",
     "@proconnect-gouv/proconnect.testing": "workspace:*",
     "@types/cookie-parser": "^1.4.10",
