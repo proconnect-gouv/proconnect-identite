@@ -57,7 +57,7 @@
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
     "@proconnect-gouv/proconnect.insee": "^2.0.1",
     "@proconnect-gouv/proconnect.registre_national_entreprises": "^4.1.1",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
     "await-to-js": "^3.0.0",
     "node-pg-migrate": "^8.0.3",
