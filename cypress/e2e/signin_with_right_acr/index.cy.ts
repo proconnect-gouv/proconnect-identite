@@ -296,10 +296,6 @@ describe("end an interaction without starting it", () => {
     cy.contains("button", "Continuer").click();
 
     cy.visit("http://localhost:4000");
-    cy.updateCustomParams((customParams) => ({
-      ...customParams,
-      acr_values: "eidas1",
-    }));
     cy.intercept(
       { method: "GET", times: 1, url: "http://localhost:3000/interaction/*" },
       { body: "interaction start skipped" },

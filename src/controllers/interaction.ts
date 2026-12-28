@@ -24,7 +24,6 @@ import {
   acrFromAssuranceLevels,
   certificationDirigeantRequested,
   isAcrSatisfied,
-  isThereAnyRequestedAcr,
 } from "../services/acr-checks";
 import { oidcErrorSchema, siretSchema } from "../services/custom-zod-schemas";
 import epochTime from "../services/epoch-time";
@@ -144,14 +143,6 @@ export const interactionEndControllerFactory =
       let currentAcr: string | null;
 
       if (
-        params?.["acr_values"] === "eidas1" &&
-        !isThereAnyRequestedAcr(prompt)
-      ) {
-        // Previously, OIDC clients were required to include `acr_values=eidas1` as a query parameter in the /authorize request.
-        // Some clients may still expect the returned ACR to be "eidas1" for successful authentication.
-        // We maintain this legacy behavior until all OIDC clients have been properly migrated.
-        currentAcr = "eidas1";
-      } else if (
         certificationDirigeantRequested(prompt) &&
         (await doesAcrSatisfiesCertificationDirigeantRequirements(
           req,

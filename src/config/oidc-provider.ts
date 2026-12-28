@@ -146,7 +146,23 @@ export const oidcProviderConfiguration = ({
   clientDefaults: {
     token_endpoint_auth_method: "client_secret_post",
   },
-  extraParams: ["sp_name", "siret_hint"],
+  extraParams: {
+    // Only the `acr` claim is supported. When `acr_values` is set, oidc-provider
+    // overwrites the requested `acr` claim with a non-essential one, which
+    // would silently drop the client requirement. This validator runs before
+    // that step, on every authorization request, so we unset the parameter here.
+    acr_values: (ctx, acr_values, client) => {
+      if (acr_values === undefined) return;
+      // TODO: remove this log once no client sends acr_values anymore
+      track("oidc.request.acr_values_ignored", {
+        acr_values,
+        client_id: client.clientId,
+      });
+      ctx.oidc.params!["acr_values"] = undefined;
+    },
+    siret_hint: null,
+    sp_name: null,
+  },
   features: {
     claimsParameter: { enabled: true },
     devInteractions: { enabled: false },
