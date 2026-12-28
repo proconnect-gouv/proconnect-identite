@@ -39,7 +39,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.16",
     "@proconnect-gouv/proconnect.devtools.typescript": "1.0.0",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "drizzle-orm": "^0.45.4",
     "tsx": "^4.23.15"
   },
