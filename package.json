@@ -122,7 +122,7 @@
     "drizzle-orm": "^0.45.4",
     "ejs": "^7.0.2",
     "express": "^5.2.0",
-    "express-session": "^1.18.2",
+    "express-session": "^1.19.0",
     "helmet": "^8.3.1",
     "html-to-text": "^10.0.1",
     "http-errors": "^2.0.1",
