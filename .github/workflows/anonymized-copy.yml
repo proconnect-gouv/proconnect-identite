@@ -3,7 +3,7 @@ name: 🕵️ Anonymized copy script test
 on:
   push:
     paths:
-      - scripts/create-anonymized-copy-of-database.sh
+      - scripts/create-anonymized-copy-of-database.ts
       - .github/workflows/anonymized-copy.yml
 
 permissions:
@@ -59,7 +59,7 @@ jobs:
           # the script grants SELECT to this role at the end, as in production
           psql --dbname=postgres --command="CREATE ROLE metabase"
       - name: 🕵️ Create the anonymized copy
-        run: sh scripts/create-anonymized-copy-of-database.sh
+        run: node --import tsx/esm scripts/create-anonymized-copy-of-database.ts
         env:
           APP: proconnect-identite
           SCALINGO_POSTGRESQL_URL: postgres://proconnect-identite:proconnect-identite@127.0.0.1:5432/proconnect-identite

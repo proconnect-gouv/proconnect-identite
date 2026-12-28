@@ -36,4 +36,4 @@ More details about changesets can be found here:
 [/README.md#document-your-change-in-packages](/README.md#document-your-change-in-packages)
 
 Keep in mind that schema updates can impact published data. Check the publication script before pushing the migration:
-`scripts/create-anonymized-copy-of-database.sh`
+`scripts/create-anonymized-copy-of-database.ts`
