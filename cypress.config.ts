@@ -49,6 +49,14 @@ export default defineConfig({
     // We've imported your old cypress plugins here.
     // You may want to clean this up later by importing these.
     setupNodeEvents(on, config) {
+      on("before:browser:launch", (browser, launchOptions) => {
+        if (browser.family === "chromium") {
+          launchOptions.args.push(
+            "--host-resolver-rules=MAP localhost 127.0.0.1",
+          );
+        }
+        return launchOptions;
+      });
       on("task", {
         async seed(scope: string) {
           await redis_delete("*");
