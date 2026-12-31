@@ -1,28 +1,33 @@
-describe("sign-in with a client requiring legacy acr_values=eidas1", () => {
+describe("sign-in with a client sending the unsupported acr_values parameter", () => {
   before(cy.seed);
   beforeEach(() => {
     cy.visit("http://localhost:4000");
+  });
 
+  it("should ignore acr_values and not return any acr", function () {
     cy.updateCustomParams((customParams) => ({
       ...customParams,
       acr_values: "eidas1",
     }));
-  });
-
-  it("should return eidas1 for a user without 2FA and verified domain", function () {
     cy.get("button#custom-connection").click({ force: true });
 
     cy.login("ial2-aal1@yopmail.com");
 
-    cy.contains('"acr": "eidas1"');
+    cy.contains('"email": "ial2-aal1@yopmail.com"');
+    cy.contains('"acr":').should("not.exist");
   });
 
-  it("should return eidas1 for a dirigeant", function () {
+  it("should still enforce the essential acr claim", function () {
+    cy.setRequestedAcrs(["eidas1-mfa"]);
+    cy.updateCustomParams((customParams) => ({
+      ...customParams,
+      acr_values: "eidas1",
+    }));
     cy.get("button#custom-connection").click({ force: true });
 
-    cy.login("certification-dirigeant@yopmail.com");
+    cy.login("ial2-aal1@yopmail.com");
 
-    cy.contains('"acr": "eidas1"');
+    cy.contains("Code à usage unique");
   });
 });
 

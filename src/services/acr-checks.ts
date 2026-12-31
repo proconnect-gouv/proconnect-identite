@@ -95,21 +95,6 @@ export const certificationDirigeantRequested = (prompt: PromptDetail) => {
   );
 };
 
-export const isThereAnyRequestedAcr = (prompt: PromptDetail) => {
-  return areAcrsRequestedInPrompt({
-    prompt,
-    acrs: [
-      "eidas0",
-      "eidas0-mfa",
-      "eidas1",
-      "eidas1-mfa",
-      // This is a legacy ACR level.
-      // It should be removed once the certification dirigeant is controlled with the `roles` claims.
-      "https://proconnect.gouv.fr/assurance/certification-dirigeant",
-    ],
-  });
-};
-
 export const isAcrSatisfied = (
   prompt: PromptDetail | undefined,
   currentAcr: string | null,
