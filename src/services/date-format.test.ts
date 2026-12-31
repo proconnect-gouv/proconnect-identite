@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { before, describe, it, mock } from "node:test";
-import { formatDate } from "./date-format";
+import { formatDate, formatDateTime } from "./date-format";
 
 describe("formatDate", () => {
   before(() =>
@@ -38,5 +38,14 @@ describe("formatDate", () => {
     const date = new Date("2026-03-27T23:30:00.000Z");
     const formattedDate = formatDate(date);
     assert.equal(formattedDate, "28/03/2026");
+  });
+});
+
+describe("formatDateTime", () => {
+  it("should format a date and time in Paris timezone", () => {
+    assert.equal(
+      formatDateTime(new Date("2027-01-15T17:00:00.000Z")),
+      "15/01/2027 à 18:00 (heure de Paris)",
+    );
   });
 });

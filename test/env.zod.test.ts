@@ -5,7 +5,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
 import { parseEnv } from "node:util";
-import { envSchema, secretEnvSchema } from "../src/config/env.zod";
+import {
+  envSchema,
+  featureTogglesEnvSchema,
+  secretEnvSchema,
+} from "../src/config/env.zod";
 
 //
 
@@ -92,4 +96,41 @@ describe("SYMMETRIC_ENCRYPTION_KEY", () => {
   it("rejects a key that is not 32 bytes long", () => {
     assert.equal(schema.safeParse("dG9vIHNob3J0").success, false);
   });
+});
+
+describe("FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL", () => {
+  const schema = featureTogglesEnvSchema.pick({
+    FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL: true,
+  });
+
+  it("accepts a missing or empty value", () => {
+    assert.equal(
+      schema.parse({}).FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL,
+      undefined,
+    );
+    assert.equal(
+      schema.parse({ FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL: "" })
+        .FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL,
+      undefined,
+    );
+  });
+
+  it("parses a date with a timezone", () => {
+    assert.deepEqual(
+      schema.parse({
+        FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL: "2027-01-15T18:00:00+01:00",
+      }).FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL,
+      new Date("2027-01-15T17:00:00.000Z"),
+    );
+  });
+
+  for (const value of ["True", "2027-01-15", "2027-01-15T18:00:00"]) {
+    it(`rejects "${value}"`, () => {
+      assert.equal(
+        schema.safeParse({ FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL: value })
+          .success,
+        false,
+      );
+    });
+  }
 });

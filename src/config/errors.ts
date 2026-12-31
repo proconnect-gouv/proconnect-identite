@@ -151,6 +151,13 @@ export class InvalidCredentialsError extends Error {}
 
 export class EmailUnavailableError extends Error {}
 
+export class AccountCreationBlockedError extends Error {
+  constructor(public email: string) {
+    super("Account creation is temporarily blocked");
+    this.name = "AccountCreationBlockedError";
+  }
+}
+
 export class WeakPasswordError extends Error {}
 
 export class LeakedPasswordError extends Error {}

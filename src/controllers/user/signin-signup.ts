@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { FEATURE_DISPLAY_TEST_ENV_WARNING } from "../../config/env";
 import {
+  AccountCreationBlockedError,
   EmailUnavailableError,
   InvalidCredentialsError,
   InvalidEmailError,
@@ -23,7 +24,9 @@ import {
   startLogin,
 } from "../../managers/user";
 import { csrfToken } from "../../middlewares/csrf-protection";
+import { getAccountCreationBlockedUntil } from "../../services/account-creation-block";
 import { emailSchema } from "../../services/custom-zod-schemas";
+import { formatDateTime } from "../../services/date-format";
 import getNotificationsFromRequest, {
   getNotificationLabelFromRequest,
 } from "../../services/get-notifications-from-request";
@@ -54,7 +57,12 @@ export const getStartSignInController = async (
   const hasEmailError =
     (await getNotificationLabelFromRequest(req)) === "invalid_email";
 
+  const accountCreationBlockedUntil = getAccountCreationBlockedUntil();
+
   return res.render("user/start-sign-in", {
+    accountCreationBlockedNotice:
+      accountCreationBlockedUntil &&
+      formatDateTime(accountCreationBlockedUntil),
     pageTitle: "S'inscrire ou se connecter",
     notifications: !hasEmailError && (await getNotificationsFromRequest(req)),
     hasEmailError,
@@ -100,6 +108,15 @@ export const postStartSignInController = async (
       return res.redirect("/users/sign-up");
     }
   } catch (error) {
+    if (error instanceof AccountCreationBlockedError) {
+      setPartialUserFromUnauthenticatedSession(req, {
+        email: error.email,
+        needsInclusionconnectWelcomePage: false,
+        hasWebauthnConfigured: false,
+      });
+      return res.redirect("/users/account-creation-blocked");
+    }
+
     if (error instanceof InvalidEmailError) {
       const didYouMeanQueryParam = error?.didYouMean
         ? `&did_you_mean=${encodeURIComponent(error.didYouMean)}`
@@ -118,6 +135,24 @@ export const postStartSignInController = async (
 
     next(error);
   }
+};
+
+export const getAccountCreationBlockedController = async (
+  req: Request,
+  res: Response,
+) => {
+  const accountCreationBlockedUntil = getAccountCreationBlockedUntil();
+
+  if (!accountCreationBlockedUntil) {
+    return res.redirect("/users/start-sign-in");
+  }
+
+  return res.render("user/account-creation-blocked", {
+    pageTitle: "Création de compte temporairement suspendue",
+    blockedUntil: formatDateTime(accountCreationBlockedUntil),
+    changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
+    email: getEmailFromUnauthenticatedSession(req),
+  });
 };
 
 export const getInclusionconnectWelcomeController = async (
@@ -235,6 +270,9 @@ export const postSignUpController = async (
 
     next();
   } catch (error) {
+    if (error instanceof AccountCreationBlockedError) {
+      return res.redirect("/users/account-creation-blocked");
+    }
     if (error instanceof EmailUnavailableError) {
       return res.redirect(
         `/users/start-sign-in?notification=email_unavailable`,

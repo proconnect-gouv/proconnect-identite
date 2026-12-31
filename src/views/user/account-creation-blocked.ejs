@@ -1,0 +1,12 @@
+<div>
+    <h1 class="fr-h3">Création de compte temporairement suspendue</h1>
+    <p>
+        Aucun compte ProConnect n’est associé à l’adresse <strong><%= email; %></strong>.
+        Pour des raisons de sécurité, la création de nouveaux comptes est suspendue jusqu’au <%= blockedUntil; %>.
+    </p>
+    <p>
+        Si vous avez déjà un compte, vérifiez que l’adresse saisie est correcte.
+        Sinon, merci de réessayer après cette date.
+    </p>
+    <%- include('../partials/change-email-button.ejs', {mustReturnToPCF: changeEmailButtonMustReturnToPCF}) %>
+</div>

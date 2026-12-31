@@ -72,6 +72,7 @@ jobs:
           - signin_with_webauthn
           - signin_with_webauthn_enrollment
           - signin_with_webauthn_without_uv
+          - signup_blocked
           - signup_entreprise_unipersonnelle
           - signup_from_standard_client
           - signup_with_certification_dirigeant

@@ -5,6 +5,9 @@
     <%- include('partials/skiplinks.ejs'); %>
     <div id="loader-bar"></div>
     <%- include('partials/header.ejs'); %>
+    <% if (locals.accountCreationBlockedNotice) { %>
+        <%- include('partials/account-creation-blocked-notice.ejs', { blockedUntil: accountCreationBlockedNotice }); %>
+    <% } %>
     <% if (locals.use_dashboard_layout) { %>
         <main role="main" id="main" tabindex="-1">
             <%- body; %>

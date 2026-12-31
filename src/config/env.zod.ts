@@ -45,6 +45,9 @@ export const featureTogglesEnvSchema = z.object({
   FEATURE_ADD_TEST_PREFIX_TO_MAIL_SUBJECT: zodTrueFalseBoolean(),
   FEATURE_ALLOW_INSECURE_REQUESTS_TO_FRANCECONNECT: zodTrueFalseBoolean(),
   FEATURE_AUTHENTICATE_BROWSER: zodTrueFalseBoolean(),
+  // ISO 8601 date with a timezone, e.g. 2027-01-15T18:00:00+01:00.
+  // Leave empty to allow account creation.
+  FEATURE_BLOCK_ACCOUNT_CREATION_UNTIL: zOptionalDatetime(),
   FEATURE_BYPASS_MODERATION: zodTrueFalseBoolean(),
   FEATURE_CONSIDER_ALL_EMAIL_DOMAINS_AS_FREE: zodTrueFalseBoolean(),
   FEATURE_CONSIDER_ALL_EMAIL_DOMAINS_AS_NON_FREE: zodTrueFalseBoolean(),
@@ -183,6 +186,15 @@ export const envSchema = z
 
 export function zodTrueFalseBoolean() {
   return z.enum(["True", "False"]).transform((v: string) => v === "True");
+}
+
+export function zOptionalDatetime() {
+  return z
+    .union([
+      z.literal("").transform(() => undefined),
+      z.iso.datetime({ offset: true }).transform((value) => new Date(value)),
+    ])
+    .optional();
 }
 
 export function zCoerceArray() {

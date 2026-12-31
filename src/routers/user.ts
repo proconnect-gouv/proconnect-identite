@@ -58,6 +58,7 @@ import {
   postSelectOrganizationMiddleware,
 } from "../controllers/user/select-organization";
 import {
+  getAccountCreationBlockedController,
   getInclusionconnectWelcomeController,
   getSignInController,
   getSignUpController,
@@ -149,6 +150,12 @@ export const userRouter = () => {
     isUserGuardMiddleware,
     csrfProtectionMiddleware,
     postStartSignInController,
+  );
+
+  userRouter.get(
+    "/account-creation-blocked",
+    userCanBePromptedForCredentialsGuardMiddleware,
+    getAccountCreationBlockedController,
   );
 
   userRouter.get(
