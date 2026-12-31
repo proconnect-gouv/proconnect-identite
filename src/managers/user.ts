@@ -42,6 +42,7 @@ import {
   VERIFY_EMAIL_TOKEN_EXPIRATION_DURATION_IN_MINUTES,
 } from "../config/env";
 import {
+  AccountCreationBlockedError,
   EmailUnavailableError,
   InvalidCredentialsError,
   InvalidEmailError,
@@ -55,11 +56,19 @@ import { context, db, runtime } from "../connectors/context";
 import { isEmailSafeToSendTransactional } from "../connectors/debounce";
 import { sendMail } from "../connectors/mail";
 import { hasPasswordBeenPwned } from "../connectors/pwnedpasswords";
+import { getAccountCreationBlockedUntil } from "../services/account-creation-block";
 import { isExpired } from "../services/is-expired";
 import { track } from "../services/log";
 import { isWebauthnConfiguredForUser } from "./webauthn";
 
 const { franceconnect_userinfo, users } = context.repository;
+
+const assertAccountCreationIsAllowed = (email: string) => {
+  if (!getAccountCreationBlockedUntil()) return;
+
+  track("account_creation.blocked", { email });
+  throw new AccountCreationBlockedError(email);
+};
 
 export const startLogin = async (
   email: string,
@@ -83,6 +92,8 @@ export const startLogin = async (
         user?.needs_inclusionconnect_welcome_page,
     };
   }
+
+  assertAccountCreationIsAllowed(email);
 
   const isInWhiteList = await db.query.email_deliverability_whitelist.findFirst(
     {
@@ -143,6 +154,10 @@ export const signupWithPassword = async (
 
   if (!isEmpty(user) && !isEmpty(user.encrypted_password)) {
     throw new EmailUnavailableError();
+  }
+
+  if (isEmpty(user)) {
+    assertAccountCreationIsAllowed(email);
   }
 
   if (!isPasswordSecure(password, email)) {
@@ -494,6 +509,8 @@ export const sendSendMagicLinkEmail = async (
   let user = await users.findByEmail(email);
 
   if (isEmpty(user)) {
+    assertAccountCreationIsAllowed(email);
+
     user = await users.create({
       email,
     });

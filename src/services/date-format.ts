@@ -15,6 +15,9 @@ const weekdayFormat = new Intl.DateTimeFormat("fr-FR", {
 const getCalendarDay = (date: Date) =>
   date.toTemporalInstant().toZonedDateTimeISO(timeZone).toPlainDate();
 
+export const formatDateTime = (date: Date): string =>
+  `${dateFormat.format(date)} à ${timeFormat.format(date)} (heure de Paris)`;
+
 export const formatDate = (date: Date): string => {
   const daysAgo = getCalendarDay(date).until(getCalendarDay(new Date())).days;
   const time = timeFormat.format(date);

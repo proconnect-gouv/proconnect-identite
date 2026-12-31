@@ -1,7 +1,11 @@
 import type { NextFunction, Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { HOST } from "../../config/env";
-import { InvalidEmailError, InvalidMagicLinkError } from "../../config/errors";
+import {
+  AccountCreationBlockedError,
+  InvalidEmailError,
+  InvalidMagicLinkError,
+} from "../../config/errors";
 import { createAuthenticatedSession } from "../../managers/session/authenticated";
 import { getEmailFromUnauthenticatedSession } from "../../managers/session/unauthenticated";
 import {
@@ -23,6 +27,10 @@ export const postSendMagicLinkController = async (
 
     return res.redirect(`/users/magic-link-sent`);
   } catch (error) {
+    if (error instanceof AccountCreationBlockedError) {
+      return res.redirect("/users/account-creation-blocked");
+    }
+
     if (error instanceof InvalidEmailError) {
       return res.redirect(`/users/start-sign-in?notification=invalid_email`);
     }
