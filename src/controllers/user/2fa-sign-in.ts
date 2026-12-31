@@ -40,6 +40,7 @@ export const get2faSignInController = async (req: Request, res: Response) => {
     hasCodeError,
     csrfToken: csrfToken(req),
     email,
+    changeEmailButtonMustReturnToPCF: req.session.authForProconnectFederation,
     showsTotpSection,
     showsPasskeySection,
     showsRecoveryWordsSection,

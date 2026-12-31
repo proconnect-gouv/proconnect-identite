@@ -8,10 +8,5 @@
         Si vous avez déjà un compte, vérifiez que l’adresse saisie est correcte.
         Sinon, merci de réessayer après cette date.
     </p>
-    <% if (changeEmailButtonMustReturnToPCF) { %>
-        <button class="fr-btn go-back-link" type="button">Changer d’adresse email</button>
-        <script type="module" src="<%= js('go-back.js') %>"></script>
-    <% } else { %>
-        <a class="fr-btn" href="/users/start-sign-in">Changer d’adresse email</a>
-    <% } %>
+    <%- include('../partials/change-email-button.ejs', {mustReturnToPCF: changeEmailButtonMustReturnToPCF}) %>
 </div>

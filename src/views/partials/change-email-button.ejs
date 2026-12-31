@@ -1,0 +1,20 @@
+<% if (mustReturnToPCF) { %>
+    <button
+            class="fr-btn <%= locals.additionnalClass; %> go-back-link"
+            title="Changer d’adresse email"
+            id="change-email-address"
+            type="button"
+    >
+        Changer d’adresse email
+    </button>
+    <script type="module" src="<%= js('go-back.js') %>"></script>
+<% } else { %>
+    <a
+            class="fr-btn <%= locals.additionnalClass; %>"
+            title="Changer d’adresse email"
+            href="/users/start-sign-in"
+            id="change-email-address"
+    >
+        Changer d’adresse email
+    </a>
+<% } %>
