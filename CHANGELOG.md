@@ -1,5 +1,38 @@
 # Changelog
 
+## [2026.12.12](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.11...2026.12.12) (2026-12-31)
+
+### Ajouté
+
+- ✨ allow temporarily blocking account creation ([0567550](https://github.com/proconnect-gouv/proconnect-identite/commit/056755003ff7b3e6de28e3ae02583ea14e172450))
+
+### Modifié
+
+- ♻️ share the change email button between views ([6fd7f11](https://github.com/proconnect-gouv/proconnect-identite/commit/6fd7f1153ba7adcecbc3ca454c8ccba58d77cf9c))
+
+### Dépendances
+
+- ⬆️ Bump hono ([73add3a](https://github.com/proconnect-gouv/proconnect-identite/commit/73add3a8a5845571567cbbd53eb6f3218f8671a1))
+- ⬆️ Bump helmet from 8.3.0 to 8.3.1 ([9babc2a](https://github.com/proconnect-gouv/proconnect-identite/commit/9babc2a25d3de3978d90e4a0e245c7a0eaafbeab))
+- ⬆️ Bump cypress-io/github-action from v7.4.10 to v7.4.11 ([827ced5](https://github.com/proconnect-gouv/proconnect-identite/commit/827ced59a9a2322033ba667e715cbaf477af9025))
+- ⬆️ Bump bcryptjs from 3.0.2 to 3.0.3 ([bd08e0c](https://github.com/proconnect-gouv/proconnect-identite/commit/bd08e0c087b3be10e009a4c17921183a183b2ba1))
+- ⬆️ Bump @types/node from 26.6.11 to 26.6.12 ([4ae5cce](https://github.com/proconnect-gouv/proconnect-identite/commit/4ae5ccece686800b5afca986f1388b3e6e123499))
+- ⬆️ Bump @kitajs/html to v4.2.13 ([5ab7bf3](https://github.com/proconnect-gouv/proconnect-identite/commit/5ab7bf336d6de90ac8c75c80ebad20179004ae54))
+- ⬆️ Bump ghcr.io/proconnect-gouv/proconnect-test-client from 264b8ab to 7dd133c ([db12a5d](https://github.com/proconnect-gouv/proconnect-identite/commit/db12a5def0a9a0a7ddd5c83c0fdc29044477049c))
+- ⬆️ Bump axios [SECURITY] ([4b0e195](https://github.com/proconnect-gouv/proconnect-identite/commit/4b0e195fa31f42ff56b0b519c9c23628a0bcfd25))
+- ⬆️ Bump hono from 4.13.16 to 4.13.28 [SECURITY] ([ed36be9](https://github.com/proconnect-gouv/proconnect-identite/commit/ed36be9b34f775e3a3bcb7ea1faa849e5bd4f5cf))
+
+### CI/CD
+
+- 👷 check that every changed package is covered by a changeset on pull requests ([10c29cc](https://github.com/proconnect-gouv/proconnect-identite/commit/10c29cc39269db478ebeff918e6bcf2b0817715d))
+
+### Divers
+
+- Bump postcss-selector-parser from 7.1.6 to 7.2.1 ([2c1c19f](https://github.com/proconnect-gouv/proconnect-identite/commit/2c1c19f84728897a24dba521fd053dadb4dde272))
+- 🔐 support several keys in SYMMETRIC_ENCRYPTION_KEY and re-encrypt TOTP keys ([6c838f2](https://github.com/proconnect-gouv/proconnect-identite/commit/6c838f207158ad4cb09d7670d3c1397cf4a84cf3))
+- 🛡️ rate limit magic link sign-in attempts by ip ([2cd4db7](https://github.com/proconnect-gouv/proconnect-identite/commit/2cd4db74d9b97acaa45fae274f571dece5b4d3db))
+- Bump semver from 7.8.5 to 7.8.6 ([9bdaf0e](https://github.com/proconnect-gouv/proconnect-identite/commit/9bdaf0e29631b34ff4c9398fb3ec8a1fd3830add))
+
 ## [2026.12.11](https://github.com/proconnect-gouv/proconnect-identite/compare/2026.12.10...2026.12.11) (2026-12-22)
 
 ### Changements
